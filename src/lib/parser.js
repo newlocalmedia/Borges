@@ -8,6 +8,7 @@
 
 import {
 	markBibtexAnnotationParagraphs,
+	markBibtexCaseProtection,
 	normalizeBibtexCsl,
 	renameBibtexCityField,
 } from './bibtex-fields';
@@ -198,8 +199,10 @@ const PARSER_BACKENDS = {
 	},
 	bibtex: async ( value ) => {
 		const cite = await Cite.async(
-			markBibtexAnnotationParagraphs(
-				renameBibtexCityField( normalizeBibtexInput( value ) )
+			markBibtexCaseProtection(
+				markBibtexAnnotationParagraphs(
+					renameBibtexCityField( normalizeBibtexInput( value ) )
+				)
 			)
 		);
 		const cslItems = cite.get( { type: 'json' } );
@@ -494,6 +497,10 @@ export async function parsePastedInput(
 		return result;
 	}
 
+	// A blank-line chunk that is JSON is read as CSL-JSON, like a paste that is
+	// only JSON, instead of falling through to the free-text heuristics (#309).
+	const jsonChunks = [];
+
 	let detected = segmentPastedInput( input ).flatMap( ( segment ) => {
 		if ( segment.bibtex ) {
 			return [
@@ -511,7 +518,16 @@ export async function parsePastedInput(
 			.split( /\n\s*\n/ )
 			.map( ( c ) => c.trim() )
 			.filter( Boolean )
-			.flatMap( splitChunkIntoDetectedItems );
+			.flatMap( ( chunk ) => {
+				const chunkDocument = parseJsonDocument( chunk );
+
+				if ( chunkDocument ) {
+					jsonChunks.push( { chunk, chunkDocument } );
+					return [];
+				}
+
+				return splitChunkIntoDetectedItems( chunk, { styleKey } );
+			} );
 	} );
 	let overflowItems = [];
 
@@ -642,6 +658,23 @@ export async function parsePastedInput(
 
 		entries.push( ...resolvedItem.entries );
 	}
+
+	jsonChunks.forEach( ( { chunk, chunkDocument } ) => {
+		const jsonResult = readCslJsonDocument(
+			chunkDocument,
+			existingDoiSet,
+			chunk
+		);
+
+		entries.push( ...jsonResult.entries );
+		errors.push( ...jsonResult.errors );
+		skippedDuplicateCount += jsonResult.skippedDuplicateCount;
+		truncated = truncated || jsonResult.truncated;
+
+		if ( jsonResult.remainingInput ) {
+			remainingSegments.push( jsonResult.remainingInput );
+		}
+	} );
 
 	if ( ! deferFormatting && entries.length ) {
 		await formatParsedEntries( entries, styleKey );

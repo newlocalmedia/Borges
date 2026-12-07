@@ -35,9 +35,10 @@ import { useCitationUpdates } from './hooks/use-citation-updates';
 import { CitationEntryBody } from './components/citation-entry-body';
 import { RepeatedAuthorMarkControl } from './components/repeated-author-mark-control';
 import { HeadingAlignControl } from './components/heading-align-control';
-import { useBlockNotices } from './hooks/use-block-notices';
+import { SNACKBAR_NOTICE_ID, useBlockNotices } from './hooks/use-block-notices';
 import { useCitationEditorState } from './hooks/use-citation-editor-state';
 import { useEntryFocus } from './hooks/use-entry-focus';
+import { useEntryScrollAnchor } from './hooks/use-entry-scroll-anchor';
 import { useCitationReorder } from './hooks/use-citation-reorder';
 import { useBibliographyExportActions } from './hooks/use-bibliography-export-actions';
 import { useCitationImportActions } from './hooks/use-citation-import-actions';
@@ -119,7 +120,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		repeatedAuthorMark = 'style',
 	} = attributes;
 	const selectableStyles = useMemo( () => getSelectableStyles(), [] );
-	const blockProps = useBlockProps();
+	const captureScrollAnchor = useEntryScrollAnchor();
+	const blockProps = useBlockProps( {
+		onPointerDownCapture: captureScrollAnchor,
+		onKeyDownCapture: captureScrollAnchor,
+	} );
 	const headingPlaceholder = getHeadingPlaceholder( citationStyle );
 	const HeadingTag = getHeadingTag( headingLevel );
 	const listStyleDefinition = getStyleDefinition( citationStyle );
@@ -214,13 +219,20 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		queueFocus,
 	} );
 
-	const { getPlan, updateCitations } = useCitationUpdates( clientId );
-	const { createNotice } = useDispatch( noticesStore );
+	const { getPlan, prepareNotes, updateCitations } =
+		useCitationUpdates( clientId );
+	const { createNotice, removeNotice } = useDispatch( noticesStore );
 
 	// After a style change, offer to bring the post's citations along.
 	const handleStyleSelect = useCallback(
 		async ( nextStyle ) => {
 			await handleCitationStyleChange( nextStyle );
+
+			// Citations in footnotes are judged against full notes, which
+			// may have to be fetched first; without them, count the rest.
+			try {
+				await prepareNotes();
+			} catch {}
 
 			const { counts } = getPlan();
 
@@ -228,6 +240,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				return;
 			}
 
+			// This snackbar says the style changed too, so it replaces the
+			// block's "Style changed to …" confirmation rather than stacking
+			// a second snackbar under it.
+			removeNotice( SNACKBAR_NOTICE_ID );
 			createNotice(
 				'info',
 				sprintf(
@@ -260,6 +276,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			createNotice,
 			getPlan,
 			handleCitationStyleChange,
+			prepareNotes,
+			removeNotice,
 			updateCitations,
 		]
 	);
@@ -882,7 +900,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { showAnnotations: value } )
 						}
 						help={ __(
-							'Print each entry’s annotation under it, for an annotated bibliography. Add annotations with the Edit fields button.',
+							'Display each entry’s annotation under it, for an annotated bibliography. Add annotations with the Edit fields button.',
 							'borges-bibliography-builder'
 						) }
 					/>

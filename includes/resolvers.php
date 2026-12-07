@@ -2,10 +2,10 @@
 /**
  * Remote metadata resolvers behind the editor-only REST routes.
  *
- * Resolves PubMed (PMID), PubMed Central (PMCID), arXiv, and ISBN
- * identifiers to CSL-JSON through fixed upstream endpoints: NCBI's
- * Literature Citation Exporter, the arXiv API, Open Library, and Google
- * Books. Every request goes through `wp_safe_remote_get()` to a constant
+ * Resolves PubMed (PMID), PubMed Central (PMCID), arXiv, ISBN, and DataCite
+ * DOI identifiers to CSL-JSON through fixed upstream endpoints: NCBI's
+ * Literature Citation Exporter, the arXiv API, Open Library, Google Books,
+ * and DataCite's content negotiation service. Every request goes through `wp_safe_remote_get()` to a constant
  * host with an identifier already validated against a strict pattern, and
  * results are cached by outcome (success, not found, failure).
  *
@@ -57,6 +57,22 @@ const BIBLIOGRAPHY_BUILDER_INTERNET_ARCHIVE_HOST = 'https://archive.org';
 const BIBLIOGRAPHY_BUILDER_GOOGLE_BOOKS_API = 'https://www.googleapis.com/books/v1/volumes';
 
 /**
+ * DataCite's link-based content negotiation for CSL-JSON: the DOI is appended
+ * to this path, so no `Accept` header is needed. It answers only for DOIs
+ * registered with DataCite (Zenodo, figshare, Dryad, many repositories), and
+ * 404 for the rest. The editor asks it only after Crossref has no record.
+ *
+ * @link https://support.datacite.org/docs/datacite-content-resolver
+ */
+const BIBLIOGRAPHY_BUILDER_DATACITE_CSL_API = 'https://api.datacite.org/dois/application/vnd.citationstyles.csl+json/';
+
+/**
+ * Longest DOI the DataCite route accepts. Real DOIs are far shorter; the cap
+ * keeps a pasted paragraph from becoming a request path.
+ */
+const BIBLIOGRAPHY_BUILDER_DOI_MAX_LENGTH = 300;
+
+/**
  * Modern (2301.00001) and legacy (hep-th/9901001, math.GT/0309136) arXiv IDs,
  * with an optional version suffix.
  */
@@ -66,6 +82,21 @@ const BIBLIOGRAPHY_BUILDER_ARXIV_ID_PATTERN = '#^(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[
  * HTTP timeout for external PMID, PMCID, and arXiv resolution requests.
  */
 const BIBLIOGRAPHY_BUILDER_PUBMED_TIMEOUT = 10;
+
+/**
+ * User-Agent the resolvers send upstream, unless filtered.
+ *
+ * The robot detection on arXiv's API answers anonymous-looking clients with
+ * HTTP 403, and arXiv, NCBI, and Open Library all ask API clients to identify
+ * themselves. WordPress's default (`WordPress/<version>; <site URL>`) names the
+ * site but not the software making the request, so the resolvers name the
+ * plugin and where to find it instead. The site URL is left out on purpose: the upstream
+ * services do not need to know which site is citing a work.
+ *
+ * @link https://info.arxiv.org/help/api/tou.html
+ */
+const BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT = 'BorgesBibliographyBuilder'
+	. ' (WordPress plugin; +https://wordpress.org/plugins/borges-bibliography-builder/)';
 
 /**
  * Largest upstream response body the resolvers read, in bytes. Every record
@@ -344,6 +375,7 @@ function bibliography_builder_resolve_remote_csl( $url, $cache_key, $code_prefix
 			'timeout'             => BIBLIOGRAPHY_BUILDER_PUBMED_TIMEOUT,
 			'redirection'         => 3,
 			'limit_response_size' => BIBLIOGRAPHY_BUILDER_RESOLVER_MAX_RESPONSE_BYTES,
+			'user-agent'          => bibliography_builder_resolver_user_agent(),
 		)
 	);
 
@@ -470,6 +502,33 @@ function bibliography_builder_rest_resolve_pmid( WP_REST_Request $request ) {
 			),
 		)
 	);
+}
+
+/**
+ * The User-Agent header the resolvers send to every upstream service.
+ *
+ * Defaults to `BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT`. A site that has
+ * arranged access with a provider, or wants to add a contact address as arXiv
+ * and NCBI suggest for heavy use, can change it with the
+ * `bibliography_builder_resolver_user_agent` filter. An empty or non-string
+ * filter result falls back to the default, so no request goes out without
+ * identifying the plugin.
+ *
+ * @return string User-Agent header value.
+ */
+function bibliography_builder_resolver_user_agent() {
+	/**
+	 * Filters the User-Agent sent to the citation metadata services.
+	 *
+	 * @param string $user_agent Default User-Agent naming the plugin.
+	 */
+	$user_agent = apply_filters( 'bibliography_builder_resolver_user_agent', BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT );
+
+	if ( ! is_string( $user_agent ) || '' === trim( $user_agent ) ) {
+		return BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT;
+	}
+
+	return trim( $user_agent );
 }
 
 /**
@@ -799,6 +858,7 @@ function bibliography_builder_open_library_author_names( $isbn13 ) {
 		array(
 			'timeout'     => BIBLIOGRAPHY_BUILDER_PUBMED_TIMEOUT,
 			'redirection' => 3,
+			'user-agent'  => bibliography_builder_resolver_user_agent(),
 		)
 	);
 
@@ -1763,4 +1823,179 @@ function bibliography_builder_rest_resolve_archive( WP_REST_Request $request ) {
 	}
 
 	return rest_ensure_response( $csl );
+}
+
+/**
+ * Reduce pasted DOI input to a bare, lowercase DOI.
+ *
+ * Accepts a `doi:` label or a doi.org link. DOIs are case-insensitive, so the
+ * lowercase form is both the cache key and the stored value. The suffix may
+ * hold any printable character except whitespace and the HTML-significant
+ * `"`, `<`, and `>`, which no registered DOI uses in practice.
+ *
+ * @param mixed $value Raw DOI input.
+ * @return string The DOI, or an empty string when the input is not one.
+ */
+function bibliography_builder_normalize_doi( $value ) {
+	if ( ! is_string( $value ) ) {
+		return '';
+	}
+
+	$doi = trim( $value );
+	$doi = (string) preg_replace( '#^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)#i', '', $doi );
+	$doi = strtolower( $doi );
+
+	if ( strlen( $doi ) > BIBLIOGRAPHY_BUILDER_DOI_MAX_LENGTH ) {
+		return '';
+	}
+
+	if ( ! preg_match( '#^10\.\d{4,9}/[^\s"<>]+$#u', $doi ) ) {
+		return '';
+	}
+
+	return $doi;
+}
+
+/**
+ * Build the cache key for one DataCite DOI resolution.
+ *
+ * Hashed, since a DOI can be longer than a transient name allows.
+ *
+ * @param string $doi Normalized DOI.
+ * @return string
+ */
+function bibliography_builder_get_datacite_cache_key( $doi ) {
+	return 'datacite_' . md5( $doi );
+}
+
+/**
+ * Map DataCite's CSL-JSON for one DOI to the record Borges stores.
+ *
+ * DataCite already answers in CSL, so this only tidies it:
+ *
+ * - drops `id` (a doi.org URL that would collide with Borges's own entry ID),
+ *   `categories` (subject keywords), `copyright` (the license name), and
+ *   `abstract` (never displayed, and long enough to bloat the block);
+ * - stores the requested DOI, lowercase, instead of DataCite's uppercase form;
+ * - turns a name with only a `family` part into a `literal` one, because
+ *   DataCite sends organizations ("The pandas development team") that way,
+ *   and citeproc would otherwise sort and abbreviate them as surnames;
+ * - falls back to `document` for a type CSL does not define, as the Crossref
+ *   path does, so an unusual type never blocks the import.
+ *
+ * `publisher` is kept as DataCite sends it: for datasets and software that is
+ * the repository (Zenodo, Dryad), which is where APA 7 and Chicago put it.
+ *
+ * @param string $body Response body.
+ * @param string $doi  Normalized DOI that was requested.
+ * @return array|string|null CSL-JSON item, `not_found` for an empty answer
+ *                           (DataCite's 204), or null for an unusable one.
+ */
+function bibliography_builder_datacite_csl_to_record( $body, $doi ) {
+	if ( '' === trim( $body ) ) {
+		return 'not_found';
+	}
+
+	$data = json_decode( $body, true );
+
+	if ( ! is_array( $data ) || empty( $data['title'] ) || ! is_string( $data['title'] ) ) {
+		return null;
+	}
+
+	unset( $data['id'], $data['categories'], $data['copyright'], $data['abstract'] );
+
+	$data['DOI'] = $doi;
+
+	if ( ! isset( $data['type'] ) || ! in_array( $data['type'], bibliography_builder_get_known_csl_types(), true ) ) {
+		$data['type'] = 'document';
+	}
+
+	foreach ( array( 'author', 'editor' ) as $role ) {
+		if ( ! isset( $data[ $role ] ) ) {
+			continue;
+		}
+
+		if ( ! is_array( $data[ $role ] ) ) {
+			unset( $data[ $role ] );
+			continue;
+		}
+
+		$names = array();
+
+		foreach ( $data[ $role ] as $name ) {
+			if ( ! is_array( $name ) ) {
+				continue;
+			}
+
+			$has_given  = isset( $name['given'] ) && is_string( $name['given'] ) && '' !== trim( $name['given'] );
+			$has_family = isset( $name['family'] ) && is_string( $name['family'] ) && '' !== trim( $name['family'] );
+
+			if ( ! $has_given && $has_family ) {
+				$name = array( 'literal' => trim( $name['family'] ) );
+			}
+
+			$names[] = $name;
+		}
+
+		if ( empty( $names ) ) {
+			unset( $data[ $role ] );
+		} else {
+			$data[ $role ] = $names;
+		}
+	}
+
+	return $data;
+}
+
+/**
+ * REST callback that resolves a DataCite DOI to CSL-JSON.
+ *
+ * The editor calls it only after Crossref reports no record for a DOI, so
+ * DOIs for datasets, software, and repository deposits resolve too. The DOI
+ * travels as a query argument because it contains a slash.
+ *
+ * @param WP_REST_Request $request REST request.
+ * @return WP_REST_Response|WP_Error
+ */
+function bibliography_builder_rest_resolve_datacite( WP_REST_Request $request ) {
+	$doi = bibliography_builder_normalize_doi( isset( $request['doi'] ) ? $request['doi'] : '' );
+
+	if ( '' === $doi ) {
+		return new WP_Error(
+			'bibliography_builder_datacite_invalid',
+			__( 'Invalid DOI.', 'borges-bibliography-builder' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	// Encode each part of the suffix but keep its slashes: DataCite reads the
+	// DOI from the path, and an encoded slash is not the same DOI there.
+	$path = str_replace( '%2F', '/', rawurlencode( $doi ) );
+
+	return bibliography_builder_resolve_remote_csl(
+		BIBLIOGRAPHY_BUILDER_DATACITE_CSL_API . $path,
+		bibliography_builder_get_datacite_cache_key( $doi ),
+		'bibliography_builder_datacite',
+		array(
+			'unreachable'      => __(
+				'The DataCite metadata service could not be reached.',
+				'borges-bibliography-builder'
+			),
+			'not_found'        => __(
+				'The DOI is not registered with DataCite.',
+				'borges-bibliography-builder'
+			),
+			'upstream'         => __(
+				'The DataCite metadata service returned an error.',
+				'borges-bibliography-builder'
+			),
+			'invalid_response' => __(
+				'The DataCite metadata service returned an invalid response.',
+				'borges-bibliography-builder'
+			),
+		),
+		static function ( string $body ) use ( $doi ) {
+			return bibliography_builder_datacite_csl_to_record( $body, $doi );
+		}
+	);
 }

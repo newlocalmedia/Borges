@@ -256,11 +256,30 @@
 		box-sizing: border-box;
 	}
 
+	// Numbered entries hang their text with a negative text-indent; the
+	// "Editing: …" label must not inherit it, or it overlaps the number.
 	.bibliography-builder-edit-label {
 		display: block;
 		margin: 0 0 0.25em;
 		font-size: 0.9em;
 		line-height: 1.4;
+		text-indent: 0;
+	}
+
+	// "Press Enter to save or Escape to cancel." under the edit field, and
+	// the structured form's one-line description: help text, in place of the
+	// notices above the list that moved it.
+	.bibliography-builder-edit-help,
+	.bibliography-builder-structured-edit-description {
+		margin: 0.25em 0 0;
+		font-size: 12px;
+		line-height: 1.4;
+		color: #757575;
+		text-indent: 0;
+	}
+
+	.bibliography-builder-structured-edit-description {
+		margin: 0;
 	}
 
 	.bibliography-builder-structured-edit {

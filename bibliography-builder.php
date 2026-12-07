@@ -1,14 +1,14 @@
 <?php
 /**
  * Plugin Name:       Borges Bibliography Builder
- * Plugin URI:        https://github.com/dknauss/Borges/
- * Description:       Create accessible bibliographies from DOI, PubMed, BibTeX, CSL-JSON, and free text; export RIS.
- * Version:           1.21.0
+ * Plugin URI:        https://github.com/newlocalmedia/Borges/
+ * Description:       Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Just paste a DOI.
+ * Version:           1.23.1
  * Requires at least: 6.4
  * Tested up to:      7.2
  * Requires PHP:      8.1
- * Author:            Dan Knauss
- * Author URI:        https://dan.knauss.ca/
+ * Author:            New Local Media
+ * Author URI:        https://newlocalmedia.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       borges-bibliography-builder
@@ -41,6 +41,13 @@ const BIBLIOGRAPHY_BUILDER_MAX_FORMAT_ITEMS = 200;
  * Maximum formatter request payload size.
  */
 const BIBLIOGRAPHY_BUILDER_MAX_FORMAT_BYTES = 1048576;
+
+/**
+ * Maximum length, in characters, of one pinpoint in a full-note request.
+ *
+ * @since 1.24.0
+ */
+const BIBLIOGRAPHY_BUILDER_MAX_LOCATOR_LENGTH = 100;
 
 /**
  * Maximum length of any single CSL string field.
@@ -232,6 +239,23 @@ function bibliography_builder_rest_archive_permissions_check() {
 }
 
 /**
+ * Permission callback for editor-only DataCite DOI resolver requests.
+ *
+ * @return true|WP_Error
+ */
+function bibliography_builder_rest_datacite_permissions_check() {
+	if ( current_user_can( 'edit_posts' ) ) {
+		return true;
+	}
+
+	return new WP_Error(
+		'bibliography_builder_datacite_forbidden',
+		__( 'Sorry, you are not allowed to resolve DataCite DOIs.', 'borges-bibliography-builder' ),
+		array( 'status' => 403 )
+	);
+}
+
+/**
  * Register REST routes.
  *
  * @return void
@@ -267,6 +291,21 @@ function bibliography_builder_register_rest_routes() {
 						'borges-bibliography-builder'
 					),
 					'type'        => 'string',
+				),
+				'layout'   => array(
+					'description' => __(
+						'"bibliography" (the default), or "citation" for full footnotes (notes styles only).',
+						'borges-bibliography-builder'
+					),
+					'type'        => 'string',
+					'enum'        => array( 'bibliography', 'citation' ),
+				),
+				'locators' => array(
+					'description' => __(
+						'With "citation": a pinpoint per item, by position; "" for none.',
+						'borges-bibliography-builder'
+					),
+					'type'        => 'array',
 				),
 			),
 		)
@@ -596,6 +635,38 @@ function bibliography_builder_register_rest_routes() {
 			),
 		)
 	);
+
+	// DataCite DOI resolver: the editor's fallback when Crossref has no record
+	// for a DOI. Registered after the others so their route indices stay stable.
+	register_rest_route(
+		'bibliography/v1',
+		'/datacite',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => 'bibliography_builder_rest_resolve_datacite',
+			'permission_callback' => 'bibliography_builder_rest_datacite_permissions_check',
+			'args'                => array(
+				'doi' => array(
+					'description'       => __(
+						'DOI registered with DataCite to resolve to CSL-JSON.',
+						'borges-bibliography-builder'
+					),
+					'type'              => 'string',
+					'required'          => true,
+					'validate_callback' =>
+						/**
+						 * Validates the DOI parameter.
+						 *
+						 * @param mixed $value Value to check.
+						 * @return bool
+						 */
+						static function ( $value ) {
+							return '' !== bibliography_builder_normalize_doi( $value );
+						},
+				),
+			),
+		)
+	);
 }
 
 
@@ -701,6 +772,7 @@ require_once __DIR__ . '/includes/coins-enrichment.php';
 require_once __DIR__ . '/includes/microformats.php';
 require_once __DIR__ . '/includes/output-defaults.php';
 require_once __DIR__ . '/includes/email-output.php';
+require_once __DIR__ . '/includes/jetpack-search.php';
 require_once __DIR__ . '/includes/block-locator.php';
 require_once __DIR__ . '/includes/write-routes.php';
 require_once __DIR__ . '/includes/rate-limit.php';

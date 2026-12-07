@@ -12,8 +12,10 @@ import {
 	normalizeTitle,
 	normalizeTrailingSentence,
 } from './free-text-common';
+import { parseAbntCitation } from './free-text-abnt';
 import { parseHarvardCitation } from './free-text-harvard';
 import { parseIeeeCitation } from './free-text-ieee';
+import { parseOscolaCitation } from './free-text-oscola';
 import { parseVancouverCitation } from './free-text-vancouver';
 
 const QUOTED_TITLE_PATTERN = /[“"](?<title>.+?)(?:,)?[”"]/u;
@@ -364,6 +366,29 @@ function parseSentencePlaceYearBookCitation( input ) {
 	};
 }
 
+/**
+ * Trim a thesis genre without cutting an abbreviation's period.
+ *
+ * "PhD diss." and "Ph.D. diss." end in an abbreviation, and styles print the
+ * genre as stored, so dropping the period printed "PhD diss, University of
+ * Chicago" (#307). A short lowercase last word ("diss.") or a dotted one
+ * ("Ph.D.") keeps its period; anything else loses trailing punctuation as
+ * before.
+ *
+ * @param {string} value Genre text as pasted.
+ * @return {string} Normalized genre.
+ */
+function normalizeGenre( value ) {
+	const trimmed = value.trim().replace( /[;,:\s]+$/u, '' );
+	const lastWord = trimmed.split( /\s+/u ).pop();
+
+	if ( /^(?:[a-z]{2,5}|(?:\p{L}\.)+\p{L}?)\.$/u.test( lastWord ) ) {
+		return trimmed;
+	}
+
+	return normalizeTrailingSentence( trimmed );
+}
+
 function parseThesisCitation( input ) {
 	const title = extractQuotedTitle( input );
 	const titleMatch = input.match( QUOTED_TITLE_PATTERN );
@@ -399,7 +424,7 @@ function parseThesisCitation( input ) {
 		csl: {
 			type: 'thesis',
 			title: normalizeTitle( title ),
-			genre: normalizeTrailingSentence( remainderMatch.groups.genre ),
+			genre: normalizeGenre( remainderMatch.groups.genre ),
 			publisher: remainderMatch.groups.institution.trim(),
 			issued: getIssuedYear( remainderMatch.groups.year ),
 			...getTrailingCslFields( remainderMatch.groups.trailing ),
@@ -887,6 +912,8 @@ const FREE_TEXT_PATTERNS = [
 	parseHarvardCitation,
 	parseIeeeCitation,
 	parseVancouverCitation,
+	parseAbntCitation,
+	parseOscolaCitation,
 ];
 
 /**
@@ -904,16 +931,32 @@ const STYLE_PATTERN_GROUPS = {
 	harvard: [ parseHarvardCitation ],
 	ieee: [ parseIeeeCitation ],
 	vancouver: [ parseVancouverCitation ],
+	abnt: [ parseAbntCitation ],
+	oscola: [ parseOscolaCitation ],
 };
+
+/**
+ * A surname in capitals, then a comma and a capitalized given name
+ * ("FREIRE, Paulo"): ABNT's name form, which no other style prints. A
+ * citation that starts with one goes to the ABNT reader first whatever the
+ * block's style, since the Chicago book patterns would otherwise claim it
+ * and keep "17. ed. Rio de Janeiro" as the publisher.
+ */
+const ABNT_NAME_START =
+	/^\p{Lu}[\p{Lu}\p{M}'’-]+(?:\s+\p{Lu}[\p{Lu}\p{M}'’-]*)*,\s+\p{Lu}/u;
 
 /**
  * The patterns to try, hinted style first.
  *
  * @param {string} [styleKey] The block's citation style key.
+ * @param {string} [input]    The citation, which may itself say it is ABNT.
  * @return {Array<(input: string) => ?{csl: Object, confidence: string}>} Pattern functions in order.
  */
-function getPatternOrder( styleKey ) {
-	const hinted = STYLE_PATTERN_GROUPS[ styleKey ];
+function getPatternOrder( styleKey, input = '' ) {
+	const hinted =
+		STYLE_PATTERN_GROUPS[
+			ABNT_NAME_START.test( input ) ? 'abnt' : styleKey
+		];
 
 	if ( ! hinted ) {
 		return FREE_TEXT_PATTERNS;
@@ -948,7 +991,7 @@ export function parseFreeTextCitation( input, { styleKey } = {} ) {
 		return null;
 	}
 
-	for ( const parsePattern of getPatternOrder( styleKey ) ) {
+	for ( const parsePattern of getPatternOrder( styleKey, normalizedInput ) ) {
 		const result = parsePattern( normalizedInput );
 
 		if ( result && ! isMisreadParse( result.csl ) ) {

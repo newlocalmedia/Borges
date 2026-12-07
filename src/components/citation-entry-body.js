@@ -8,7 +8,10 @@ import {
 	StructuredEditIcon,
 } from '../lib/wp-icons';
 import { getDisplaySegments } from '../lib/formatting';
-import { getAnnotationParagraphs } from '../lib/annotation';
+import {
+	getAnnotationParagraphs,
+	getAnnotationSegments,
+} from '../lib/annotation';
 import { StructuredCitationEditor } from './structured-citation-editor';
 import { CitationReorderControls } from './citation-reorder-controls';
 
@@ -50,6 +53,15 @@ export function CitationEntryBody( {
 				onFieldChange={ handleStructuredFieldChange }
 				onSave={ handleStructuredEditSave }
 				onCancel={ handleStructuredEditCancel }
+				label={ sprintf(
+					/* translators: %s: citation label. */
+					__( 'Edit fields: %s', 'borges-bibliography-builder' ),
+					getEntryLabel( citation )
+				) }
+				description={ __(
+					'Review the fields, then save to reformat the citation.',
+					'borges-bibliography-builder'
+				) }
 			/>
 		);
 	}
@@ -77,8 +89,18 @@ export function CitationEntryBody( {
 					}
 					onKeyDown={ handleEditKeyDown }
 					onBlur={ handleEditConfirm }
+					aria-describedby={ `bibliography-builder-edit-${ citation.id }-help` }
 					autoFocus // eslint-disable-line jsx-a11y/no-autofocus
 				/>
+				<p
+					id={ `bibliography-builder-edit-${ citation.id }-help` }
+					className="bibliography-builder-edit-help"
+				>
+					{ __(
+						'Press Enter to save or Escape to cancel.',
+						'borges-bibliography-builder'
+					) }
+				</p>
 			</>
 		);
 	}
@@ -104,6 +126,7 @@ export function CitationEntryBody( {
 							quoteFoldedItalics: true,
 							shortContainerItalics: true,
 							caseFoldedItalics: true,
+							reviewedTitleItalics: true,
 							romanTitles,
 						} ).map( ( segment, index ) =>
 							segment.italic ? (
@@ -122,7 +145,16 @@ export function CitationEntryBody( {
 									key={ `${ citation.id }-annotation-${ index }` }
 									className="bibliography-builder-annotation"
 								>
-									{ paragraph }
+									{ getAnnotationSegments( paragraph ).map(
+										( segment, segmentIndex ) =>
+											segment.italic ? (
+												<i key={ segmentIndex }>
+													{ segment.text }
+												</i>
+											) : (
+												segment.text
+											)
+									) }
 								</span>
 							)
 						) }

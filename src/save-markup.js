@@ -1,3 +1,4 @@
+import { stripNocase } from './lib/nocase';
 import { useBlockProps } from '@wordpress/block-editor';
 import { buildCoins } from './lib/coins';
 import {
@@ -17,7 +18,10 @@ import {
 import { cslToRisEntry, getCitationExportBasename } from './lib/export';
 import { sortCitations } from './lib/sorter';
 import { isStableBlockId } from './lib/stable-ids';
-import { getAnnotationParagraphs } from './lib/annotation';
+import {
+	getAnnotationParagraphs,
+	getAnnotationSegments,
+} from './lib/annotation';
 import {
 	getGroupIndex,
 	getGroupLabelTag,
@@ -160,6 +164,9 @@ export function renderBibliographySave(
 		quoteFoldedItalics = false,
 		shortContainerItalics = false,
 		caseFoldedItalics = false,
+		// Italicize a review's reviewed title (1.22.0). Off for deprecations,
+		// which save italics as their release did.
+		reviewedTitleItalics = false,
 		particleAwareSort = false,
 		localeArticles = false,
 		notesAuthorChains = false,
@@ -274,6 +281,7 @@ export function renderBibliographySave(
 			quoteFoldedItalics,
 			shortContainerItalics,
 			caseFoldedItalics,
+			reviewedTitleItalics,
 			romanTitles,
 		} );
 		const repeatedPrefix = repeatedAuthorPrefixes[ citationIndex ] || null;
@@ -331,8 +339,8 @@ export function renderBibliographySave(
 					) : null }
 					{ shownSegments.map( ( segment, index ) => {
 						const titleLabel =
-							citation.csl.title ||
-							citation.csl[ 'container-title' ];
+							stripNocase( citation.csl.title ) ||
+							stripNocase( citation.csl[ 'container-title' ] );
 						const linkLabel =
 							( inlineMarkup && titleLabel
 								? stripInlineMarkup( titleLabel )
@@ -376,7 +384,16 @@ export function renderBibliographySave(
 									key={ `${ citation.id }-annotation-${ index }` }
 									className="bibliography-builder-annotation"
 								>
-									{ paragraph }
+									{ getAnnotationSegments( paragraph ).map(
+										( segment, segmentIndex ) =>
+											segment.italic ? (
+												<i key={ segmentIndex }>
+													{ segment.text }
+												</i>
+											) : (
+												segment.text
+											)
+									) }
 								</p>
 							)
 						)

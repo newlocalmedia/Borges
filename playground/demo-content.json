@@ -4,11 +4,13 @@
 	"sampleGroups": [
 		{
 			"title": "DOIs",
-			"description": "A bare DOI, a <code>doi:</code> prefix, or a doi.org link. Metadata comes from Crossref.",
+			"description": "A bare DOI, a <code>doi:</code> prefix, or a doi.org link. Metadata comes from Crossref, and from DataCite for the DOIs Crossref does not hold: datasets, software, and repository deposits, such as the Dryad dataset and the Zenodo software release here (DataCite DOIs need Borges 1.23.0 or later).",
 			"samples": [
 				{ "format": "doi", "input": "10.1038/s41586-020-2649-2" },
 				{ "format": "doi", "input": "doi:10.1038/nature14539" },
-				{ "format": "doi", "input": "https://doi.org/10.1145/3368089.3409742" }
+				{ "format": "doi", "input": "https://doi.org/10.1145/3368089.3409742" },
+				{ "format": "doi", "input": "10.5061/dryad.8515" },
+				{ "format": "doi", "input": "https://doi.org/10.5281/zenodo.3509134" }
 			]
 		},
 		{
@@ -79,7 +81,7 @@
 		},
 		{
 			"title": "CSL-JSON",
-			"description": "A reference manager’s CSL JSON export, or a CSL-JSON file downloaded from Borges. Paste a CSL-JSON document on its own, not mixed with other samples.",
+			"description": "A reference manager’s CSL JSON export, or a CSL-JSON file downloaded from Borges: an array of items, or a single item. Paste it on its own, or beside other samples with a blank line between them; mixing needs Borges 1.22.0 or later.",
 			"samples": [
 				{
 					"format": "csl-json",
@@ -89,7 +91,7 @@
 		},
 		{
 			"title": "Formatted citations",
-			"description": "Plain-text citations for books, journal articles, chapters, and webpages, in Chicago, APA, Harvard, IEEE, or Vancouver shape. A citation that contains a DOI, PMID, PMCID, or arXiv ID is looked up by that identifier instead. Borges is less sure of some shapes, such as the chapter, webpage, Harvard, IEEE, and Vancouver samples here, and marks them for review: check their fields before publishing.",
+			"description": "Plain-text citations for books, journal articles, chapters, dissertations, book reviews, and webpages, in Chicago, APA, Harvard, IEEE, Vancouver, ABNT, or OSCOLA shape. The dissertation keeps its “PhD diss.”, and every style’s review names the book it reviews (Borges 1.22.0 or later). ABNT’s surname in capitals comes back as a name (“FREIRE, Paulo” is Paulo Freire), and OSCOLA lines that end in a page number paste as separate entries in an OSCOLA bibliography; both need Borges 1.23.0 or later. A citation that contains a DOI, PMID, PMCID, or arXiv ID is looked up by that identifier instead. Borges is less sure of some shapes, such as the chapter, webpage, Harvard, IEEE, Vancouver, ABNT, and OSCOLA samples here, and marks them for review: check their fields before publishing.",
 			"samples": [
 				{
 					"format": "freetext",
@@ -117,6 +119,14 @@
 				},
 				{
 					"format": "freetext",
+					"input": "Blajer de la Garza, Yuna. “A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies.” PhD diss., University of Chicago, 2019."
+				},
+				{
+					"format": "freetext",
+					"input": "Jacobs, Alexandra. “The Muchness of Madonna.” Review of Madonna: A Rebel Life, by Mary Gabriel. New York Times, October 8, 2023."
+				},
+				{
+					"format": "freetext",
 					"input": "Grafton, A. (1997) The footnote: a curious history. Cambridge, MA: Harvard University Press."
 				},
 				{
@@ -126,6 +136,14 @@
 				{
 					"format": "freetext",
 					"input": "Geertz C. Thick description: toward an interpretive theory of culture. In: The interpretation of cultures. New York: Basic Books; 1973. p. 3-30."
+				},
+				{
+					"format": "freetext",
+					"input": "FREIRE, Paulo. Pedagogia do oprimido. 17. ed. Rio de Janeiro: Paz e Terra, 1987."
+				},
+				{
+					"format": "freetext",
+					"input": "Endicott TAO, ‘The Impossibility of the Rule of Law’ (1999) 19 Oxford Journal of Legal Studies 1"
 				},
 				{
 					"format": "doi",
@@ -142,6 +160,7 @@
 		"<strong>Manual Entry</strong>: next to <em>Paste / Import</em>, add a citation field by field when there is nothing to paste. Paste a link on its own, such as <code>https://clinicalgenome.org/site/assets/files/3635/clingen_vcep_protocol_version_11_november2023-1.pdf</code>, and Manual Entry opens with the link filled in, ready for its title: a link alone has no title, author, or date to cite.",
 		"<strong>Duplicates</strong>: paste a DOI that is already in the list; it is skipped, not added twice.",
 		"<strong>Order</strong>: notes and author-date styles sort alphabetically. Numeric styles (IEEE, Vancouver) keep your order; use <em>Move citation up/down</em>.",
+		"<strong>Confirmations</strong>: scroll down the list and move, copy, or edit an entry. “Moved … to position 2 of 5.” and the like appear at the bottom of the editor, like WordPress’s own “Post updated.”, and the list stays put when they go. Warnings that need reading, such as a skipped duplicate, stay next to the add form until you close them. Needs Borges 1.23.0 or later.",
 		"<strong>Exports</strong> (block toolbar): copy the bibliography as text, or download BibTeX, BibLaTeX, RIS, or CSL-JSON.",
 		"<strong>Per-entry Cite / Export</strong> (sidebar, off by default): gives readers copy and download links under each entry on the published page. The Chicago Notes-Bibliography example in section 3 has it on.",
 		"<strong>Repeated authors</strong> (sidebar, for MLA, OSCOLA, Chicago, and ABNT): MLA’s three hyphens and OSCOLA’s double em dash can give way to the names written out, and Chicago and ABNT can bring back their older marks, the 3-em dash and the underscore line. Section 3’s Chicago Notes-Bibliography and ABNT examples use them.",
@@ -623,7 +642,20 @@
 		},
 		{
 			"title": "OSCOLA: tables of cases, legislation, and treaties",
-			"description": "OSCOLA 5 lists primary sources in their own tables before the secondary sources. Each table’s label sits one level below the block heading. Case names, Acts, statutory instruments, and treaties stay roman in their tables, and the statutory instrument carries its SI number (“Air Navigation Order 2016, SI 2016/765”). <strong>Settings:</strong> the default output; heading <em>Bibliography</em> at level H4, so the tables are labeled at H5.",
+			"description": "OSCOLA 5 lists primary sources in their own tables before the secondary sources. Each table’s label sits one level below the block heading. Case names, Acts, statutory instruments, and treaties stay roman in their tables, and the statutory instrument carries its SI number (“Air Navigation Order 2016, SI 2016/765”). The paragraph above the list cites four of them in OSCOLA’s own short form: the author’s surname, or a case’s name in italics (its short title, when the record has one), then the pinpoint after a space with no “p.” (“Bingham 69”, “<em>Donoghue v Stevenson</em> 580”), and an Act by its short title and year with a comma before the section (“Human Rights Act 1998, s 6”). Select one and choose <strong>Cite</strong> to see its entry and pinpoint (the OSCOLA short form needs Borges 1.24.0 or later; earlier versions gave OSCOLA the Chicago short note). The second paragraph cites them in footnotes, as OSCOLA intends: the first note citing a work gives it in full, and later notes give the short form with the number of that note (“Bingham (n 3) 71”). In the editor, put the cursor in a paragraph and choose <strong>Cite</strong>, then <em>In a footnote</em>, to add one (footnotes need Borges 1.24.0 or later). <strong>Settings:</strong> the default output; heading <em>Bibliography</em> at level H4, so the tables are labeled at H5.",
+			"prose": [
+				"The modern law of negligence starts with the snail in the ginger beer: <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-1\" data-bibliography-ref=\"demo-oscola-1\" data-locator=\"580\"><em>Donoghue v Stevenson</em> 580</a>. A public authority must act compatibly with the Convention rights, <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-3\" data-bibliography-ref=\"demo-oscola-3\" data-locator=\"s 6\">Human Rights Act 1998, s 6</a>, and courts read legislation the same way where they can. For the rule of law as a set of working principles, see <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-7\" data-bibliography-ref=\"demo-oscola-7\" data-locator=\"69\">Bingham 69</a>; for the textbook account, <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-6\" data-bibliography-ref=\"demo-oscola-6\" data-locator=\"12\">Bradley, Ewing and Knight 12</a>."
+			],
+			"notesProse": [
+				"The same sources read differently in an essay with footnotes. The neighbour principle began with a snail in a bottle of ginger beer.{{fn}} Public authorities must now act compatibly with the Convention rights,{{fn}} which Lord Bingham counted among the working principles of the rule of law.{{fn}} Lord Atkin’s test still decides who counts as a neighbour,{{fn}} and Bingham’s account of legal certainty explains why it has lasted.{{fn}}"
+			],
+			"notes": [
+				"<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-1\" data-bibliography-ref=\"demo-oscola-1\" data-locator=\"580\"><em>Donoghue v Stevenson</em> [1932] AC 562 580</a>.",
+				"<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-3\" data-bibliography-ref=\"demo-oscola-3\" data-locator=\"s 6\">Human Rights Act 1998, s 6</a>.",
+				"See <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-7\" data-bibliography-ref=\"demo-oscola-7\" data-locator=\"69\">Tom Bingham, ‘The Rule of Law’ (2007) 66 <em>Cambridge Law Journal</em> 67, 69</a>; and for the textbook account, <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-6\" data-bibliography-ref=\"demo-oscola-6\" data-locator=\"12\">AW Bradley, KD Ewing and CJS Knight, <em>Constitutional and Administrative Law</em> (17th edn, Pearson 2018) 12</a>.",
+				"<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-1\" data-bibliography-ref=\"demo-oscola-1\" data-locator=\"580\"><em>Donoghue v Stevenson</em> (n 1) 580</a>.",
+				"<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-demo-oscola-7\" data-bibliography-ref=\"demo-oscola-7\" data-locator=\"71\">Bingham (n 3) 71</a>."
+			],
 			"attributes": {
 				"bibliographyId": "demo-oscola",
 				"citationStyle": "oscola",

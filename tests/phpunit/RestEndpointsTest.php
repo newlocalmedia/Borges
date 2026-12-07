@@ -53,7 +53,7 @@ final class RestEndpointsTest extends TestCase {
 		bibliography_builder_register_rest_routes();
 		$routes = $GLOBALS['bibliography_builder_test_rest_routes'];
 
-		$this->assertCount( 13, $routes );
+		$this->assertCount( 14, $routes );
 		$this->assertSame( 'bibliography/v1', $routes[0]['namespace'] );
 		$this->assertSame( '/format', $routes[0]['route'] );
 		$this->assertSame( '/pmid/(?P<pmid>\d{1,8})', $routes[1]['route'] );
@@ -119,6 +119,16 @@ final class RestEndpointsTest extends TestCase {
 		$this->assertTrue( $archive_arg['validate_callback']( 'ark:/13960/t6k09s648' ) );
 		$this->assertFalse( $archive_arg['validate_callback']( '../metadata' ) );
 		$this->assertFalse( $archive_arg['validate_callback']( array( 'limitstomedicine00illi' ) ) );
+
+		$this->assertSame( '/datacite', $routes[13]['route'] );
+		$this->assertSame( 'bibliography_builder_rest_resolve_datacite', $routes[13]['args']['callback'] );
+		$this->assertSame( 'bibliography_builder_rest_datacite_permissions_check', $routes[13]['args']['permission_callback'] );
+
+		$datacite_arg = $routes[13]['args']['args']['doi'];
+		$this->assertTrue( $datacite_arg['validate_callback']( '10.5281/zenodo.3509134' ) );
+		$this->assertTrue( $datacite_arg['validate_callback']( 'https://doi.org/10.5061/dryad.8515' ) );
+		$this->assertFalse( $datacite_arg['validate_callback']( '../../etc/passwd' ) );
+		$this->assertFalse( $datacite_arg['validate_callback']( array( '10.5281/zenodo.3509134' ) ) );
 	}
 
 	public function test_published_posts_are_publicly_readable(): void {
@@ -675,9 +685,42 @@ final class RestEndpointsTest extends TestCase {
 		$this->assertStringStartsWith( BIBLIOGRAPHY_BUILDER_ARXIV_API, $requests[0]['url'] );
 		$this->assertStringContainsString( 'id_list=1706.03762', $requests[0]['url'] );
 		$this->assertSame( 'wp_safe_remote_get', $requests[0]['function'] );
+		// arXiv's robot detection refuses anonymous-looking clients with 403.
+		$this->assertSame( BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT, $requests[0]['args']['user-agent'] );
 
 		bibliography_builder_rest_resolve_arxiv( $request );
 		$this->assertCount( 1, bibliography_builder_test_get_http_requests(), 'Second call is cached.' );
+	}
+
+	public function test_resolver_user_agent_names_the_plugin_and_omits_the_site(): void {
+		$user_agent = bibliography_builder_resolver_user_agent();
+
+		$this->assertStringStartsWith( 'BorgesBibliographyBuilder ', $user_agent );
+		$this->assertStringContainsString( 'https://wordpress.org/plugins/borges-bibliography-builder/', $user_agent );
+		$this->assertStringNotContainsString( 'example.org', $user_agent );
+	}
+
+	public function test_resolver_user_agent_filter_overrides_and_falls_back_when_empty(): void {
+		add_filter(
+			'bibliography_builder_resolver_user_agent',
+			static function () {
+				return ' MyLab/2.0 (mailto:lab@example.edu) ';
+			}
+		);
+		$this->assertSame( 'MyLab/2.0 (mailto:lab@example.edu)', bibliography_builder_resolver_user_agent() );
+
+		remove_all_filters( 'bibliography_builder_resolver_user_agent' );
+		add_filter( 'bibliography_builder_resolver_user_agent', '__return_false' );
+		$this->assertSame( BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT, bibliography_builder_resolver_user_agent() );
+
+		remove_all_filters( 'bibliography_builder_resolver_user_agent' );
+		add_filter(
+			'bibliography_builder_resolver_user_agent',
+			static function () {
+				return '   ';
+			}
+		);
+		$this->assertSame( BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT, bibliography_builder_resolver_user_agent() );
 	}
 
 	public function test_arxiv_endpoint_keeps_the_requested_version_in_the_url_only(): void {
@@ -889,6 +932,8 @@ final class RestEndpointsTest extends TestCase {
 		$this->assertStringContainsString( 'fields=author_name', $requests[1]['url'] );
 		$this->assertSame( 'wp_safe_remote_get', $requests[0]['function'] );
 		$this->assertSame( 'wp_safe_remote_get', $requests[1]['function'] );
+		$this->assertSame( BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT, $requests[0]['args']['user-agent'] );
+		$this->assertSame( BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT, $requests[1]['args']['user-agent'] );
 		$this->assertSame( 3, $requests[0]['args']['redirection'], 'The /isbn/ endpoint redirects to the edition record.' );
 
 		$request13         = new WP_REST_Request( 'GET', '/bibliography/v1/isbn/9780140328721' );

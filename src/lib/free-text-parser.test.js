@@ -334,6 +334,25 @@ describe( 'parseFreeTextCitation', () => {
 		} );
 	} );
 
+	it.each( [
+		[ 'Ph.D. diss.', 'Ph.D. diss.' ],
+		[ 'PhD dissertation', 'PhD dissertation' ],
+		[ 'Master’s thesis', 'Master’s thesis' ],
+	] )(
+		'keeps a dissertation genre as written (%s), abbreviation period included (#307)',
+		( genre, expected ) => {
+			const citation = parseFreeTextCitation(
+				`Lopez, Maria. “Citation Practices in Digital Humanities.” ${ genre }, University of Toronto, 2019.`
+			);
+
+			expect( citation?.csl ).toMatchObject( {
+				type: 'thesis',
+				genre: expected,
+				publisher: 'University of Toronto',
+			} );
+		}
+	);
+
 	it( 'parses Chicago-style dissertation citations with institutional and database tails', () => {
 		const citation = parseFreeTextCitation(
 			'Blajer de la Garza, Yuna. “A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies.” PhD diss., University of Chicago, 2019. ProQuest (13865986).'
@@ -343,7 +362,7 @@ describe( 'parseFreeTextCitation', () => {
 			csl: {
 				type: 'thesis',
 				title: 'A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies',
-				genre: 'PhD diss',
+				genre: 'PhD diss.',
 				publisher: 'University of Chicago',
 				issued: {
 					'date-parts': [ [ 2019 ] ],
@@ -1066,10 +1085,6 @@ describe( 'parseFreeTextCitation', () => {
 	describe( 'labelled articles in styles the parser does not read', () => {
 		it.each( [
 			[
-				'ABNT',
-				'SMITH, João. Estudo das coisas. Revista de Coisas, v. 12, n. 3, p. 34-43, 2001.',
-			],
-			[
 				'MLA',
 				'Hayes, Tom. “William Blake’s Androgynous Ego-Ideal.” ELH, vol. 71, no. 1, 2004, pp. 141-65.',
 			],
@@ -1091,6 +1106,21 @@ describe( 'parseFreeTextCitation', () => {
 				expect( parseFreeTextCitation( input ) ).toBeNull();
 			}
 		);
+
+		it( 'reads the ABNT one with the ABNT pattern, not as a book', () => {
+			expect(
+				parseFreeTextCitation(
+					'SMITH, João. Estudo das coisas. Revista de Coisas, v. 12, n. 3, p. 34-43, 2001.'
+				)?.csl
+			).toMatchObject( {
+				type: 'article-journal',
+				title: 'Estudo das coisas',
+				'container-title': 'Revista de Coisas',
+				volume: '12',
+				issue: '3',
+				page: '34-43',
+			} );
+		} );
 
 		it( 'reads the IEEE ones with the IEEE pattern, not as books', () => {
 			expect(

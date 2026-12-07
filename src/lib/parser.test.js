@@ -939,6 +939,55 @@ describe( 'parsePastedInput', () => {
 		} );
 	} );
 
+	it( 'splits an OSCOLA paste whose lines end in page numbers', async () => {
+		const input = [
+			'Green S, ‘Metadata Drift in Institutional Repositories’ (2020) 27 Journal of Library Systems 97',
+			'Hart HLA, Punishment and Responsibility (OUP 1968)',
+			'Hughes R, Iqbal O and Jensen L, ‘Citation Styles as Data’ (2022) 12 Scholarly Communication Review 301',
+		].join( '\n' );
+		const result = await parsePastedInput( input, 'oscola' );
+
+		expect( result.errors ).toEqual( [] );
+		expect( result.entries.map( ( entry ) => entry.csl.title ) ).toEqual( [
+			'Metadata Drift in Institutional Repositories',
+			'Punishment and Responsibility',
+			'Citation Styles as Data',
+		] );
+		expect( result.entries[ 0 ].parseWarnings ).toEqual( [
+			'free-text-low-confidence',
+		] );
+	} );
+
+	it( 'joins lines ending in a digit for styles other than OSCOLA', () => {
+		const { splitChunkIntoDetectedItems } =
+			jest.requireActual( './parser-segment' );
+		const chunk =
+			'Green S, ‘Metadata Drift’ (2020) 27 Journal of Library Systems 97\nHart HLA, Punishment and Responsibility (OUP 1968)';
+
+		expect( splitChunkIntoDetectedItems( chunk ) ).toHaveLength( 1 );
+		expect(
+			splitChunkIntoDetectedItems( chunk, { styleKey: 'oscola' } )
+		).toHaveLength( 2 );
+	} );
+
+	it( 'parses an ABNT paste with the ABNT reader', async () => {
+		const result = await parsePastedInput(
+			'GREEN, Samuel. Metadata Drift in Institutional Repositories. Journal of Library Systems, v. 27, n. 2, p. 97-111, abr. 2020.',
+			'abnt'
+		);
+
+		expect( result.errors ).toEqual( [] );
+		expect( result.entries[ 0 ] ).toMatchObject( {
+			inputFormat: 'freetext',
+			csl: {
+				type: 'article-journal',
+				author: [ { family: 'Green', given: 'Samuel' } ],
+				volume: '27',
+			},
+			parseWarnings: [ 'free-text-low-confidence' ],
+		} );
+	} );
+
 	it( 'does not flag a medium-confidence free-text parse', async () => {
 		const result = await parsePastedInput(
 			'Binder, Amy J., and Jeffrey L. Kidder. The Channels of Student Activism. University of Chicago Press, 2022.'
@@ -1381,7 +1430,7 @@ Ginsberg, J. P. (2009). The war comes home: Washington's battle against America'
 			csl: {
 				type: 'thesis',
 				title: 'A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies',
-				genre: 'PhD diss',
+				genre: 'PhD diss.',
 				publisher: 'University of Chicago',
 				medium: 'ProQuest (13865986)',
 				author: [
@@ -2016,6 +2065,141 @@ describe( 'parsePastedInput — embedded identifier resolution', () => {
 	} );
 } );
 
+describe( 'DataCite DOI fallback', () => {
+	// Shaped like DataCite's answer for a Zenodo software DOI, after the REST
+	// route's tidying (includes/resolvers.php).
+	const DATACITE_CSL = {
+		type: 'software',
+		title: 'pandas-dev/pandas: Pandas',
+		author: [ { literal: 'The pandas development team' } ],
+		issued: { 'date-parts': [ [ 2026, 11, 4 ] ] },
+		DOI: '10.5281/zenodo.3509134',
+		publisher: 'Zenodo',
+		URL: 'https://zenodo.org/doi/10.5281/zenodo.3509134',
+		version: 'v3.1.1',
+	};
+
+	function crossRefStatus( status ) {
+		return jest.fn( async () => ( {
+			ok: false,
+			status,
+			json: async () => ( {} ),
+		} ) );
+	}
+
+	beforeEach( () => {
+		jest.clearAllMocks();
+		clearDoiMetadataCache();
+		apiFetch.mockReset();
+	} );
+
+	it( 'asks DataCite through the REST route when Crossref has no record', async () => {
+		const fetchFn = crossRefStatus( 404 );
+		apiFetch.mockResolvedValue( DATACITE_CSL );
+
+		const result = await parsePastedInput(
+			'https://doi.org/10.5281/zenodo.3509134',
+			'apa-7',
+			{ fetchFn }
+		);
+
+		expect( fetchFn ).toHaveBeenCalledTimes( 1 );
+		expect( apiFetch ).toHaveBeenCalledWith( {
+			path: '/bibliography/v1/datacite?doi=10.5281%2Fzenodo.3509134',
+		} );
+		expect( result.errors ).toEqual( [] );
+		expect( result.entries ).toHaveLength( 1 );
+		expect( result.entries[ 0 ].inputFormat ).toBe( 'doi' );
+		expect( result.entries[ 0 ].csl ).toMatchObject( {
+			type: 'software',
+			title: 'pandas-dev/pandas: Pandas',
+			author: [ { literal: 'The pandas development team' } ],
+			publisher: 'Zenodo',
+			DOI: '10.5281/zenodo.3509134',
+		} );
+	} );
+
+	it( 'never asks DataCite when Crossref resolves the DOI', async () => {
+		const fetchFn = jest.fn().mockResolvedValue( {
+			ok: true,
+			json: async () => ( {
+				type: 'journal-article',
+				title: 'Array programming with NumPy',
+				DOI: '10.1038/s41586-020-2649-2',
+			} ),
+		} );
+
+		const result = await parsePastedInput(
+			'10.1038/s41586-020-2649-2',
+			'apa-7',
+			{ fetchFn }
+		);
+
+		expect( result.entries ).toHaveLength( 1 );
+		expect( apiFetch ).not.toHaveBeenCalled();
+	} );
+
+	it( 'does not fall back when Crossref fails for another reason', async () => {
+		const fetchFn = crossRefStatus( 503 );
+		apiFetch.mockResolvedValue( DATACITE_CSL );
+
+		const result = await parsePastedInput(
+			'10.5281/zenodo.3509134',
+			'apa-7',
+			{ fetchFn }
+		);
+
+		expect( apiFetch ).not.toHaveBeenCalled();
+		expect( result.entries ).toHaveLength( 0 );
+		expect( result.errors ).toHaveLength( 1 );
+	} );
+
+	it( 'reports one error when neither registry knows the DOI', async () => {
+		const fetchFn = crossRefStatus( 404 );
+		apiFetch.mockRejectedValue(
+			Object.assign(
+				new Error( 'The DOI is not registered with DataCite.' ),
+				{
+					code: 'bibliography_builder_datacite_not_found',
+					data: { status: 404 },
+				}
+			)
+		);
+
+		const result = await parsePastedInput(
+			'10.9999/not-a-real-doi',
+			'apa-7',
+			{ fetchFn }
+		);
+
+		expect( apiFetch ).toHaveBeenCalledTimes( 1 );
+		expect( result.entries ).toHaveLength( 0 );
+		expect( result.errors ).toEqual( [
+			"Couldn't parse the DOI. Check it and try again.",
+		] );
+	} );
+
+	it( 'caches a DataCite record like a Crossref one', async () => {
+		const fetchFn = crossRefStatus( 404 );
+		apiFetch.mockResolvedValue( DATACITE_CSL );
+
+		await parsePastedInput( '10.5281/zenodo.3509134', 'apa-7', {
+			fetchFn,
+		} );
+		const again = await parsePastedInput(
+			'doi:10.5281/ZENODO.3509134',
+			'apa-7',
+			{ fetchFn }
+		);
+
+		expect( fetchFn ).toHaveBeenCalledTimes( 1 );
+		expect( apiFetch ).toHaveBeenCalledTimes( 1 );
+		expect( again.entries[ 0 ].csl.title ).toBe(
+			'pandas-dev/pandas: Pandas'
+		);
+	} );
+} );
+
 describe( 'PMCID input resolution', () => {
 	const PMC_CSL = {
 		type: 'article-journal',
@@ -2574,6 +2758,50 @@ describe( 'CSL-JSON paste', () => {
 			'This JSON is not CSL-JSON. Paste a CSL-JSON array, such as a reference manager’s CSL JSON export, or use BibTeX or manual entry.',
 		] );
 		expect( result.remainingInput ).toBe( input );
+	} );
+
+	it( 'imports a CSL-JSON item pasted between other citations (#309)', async () => {
+		const book =
+			'Borges, Jorge Luis. Labyrinths: Selected Stories and Other Writings. New York: New Directions, 1962.';
+		const result = await parsePastedInput(
+			`${ book }\n\n${ JSON.stringify( paper ) }\n\n${ JSON.stringify( [
+				webpage,
+			] ) }`
+		);
+
+		expect( result.errors ).toEqual( [] );
+		expect( result.remainingInput ).toBe( '' );
+		expect(
+			result.entries
+				.map(
+					( entry ) => `${ entry.inputFormat }:${ entry.csl.type }`
+				)
+				.sort()
+		).toEqual( [
+			'csl-json:paper-conference',
+			'csl-json:webpage',
+			'freetext:book',
+		] );
+		expect(
+			result.entries.some( ( entry ) =>
+				/"type"|\{/u.test( entry.csl.title || '' )
+			)
+		).toBe( false );
+	} );
+
+	it( 'keeps JSON that is not CSL-JSON out of a mixed paste and says why', async () => {
+		const book =
+			'Borges, Jorge Luis. Labyrinths: Selected Stories and Other Writings. New York: New Directions, 1962.';
+		const notCsl = '{ "name": "package", "version": "1.0.0" }';
+		const result = await parsePastedInput( `${ book }\n\n${ notCsl }` );
+
+		expect( result.entries.map( ( entry ) => entry.inputFormat ) ).toEqual(
+			[ 'freetext' ]
+		);
+		expect( result.errors ).toEqual( [
+			'This JSON is not CSL-JSON. Paste a CSL-JSON array, such as a reference manager’s CSL JSON export, or use BibTeX or manual entry.',
+		] );
+		expect( result.remainingInput ).toBe( notCsl );
 	} );
 
 	it( 'skips items whose DOI is already in the bibliography', async () => {

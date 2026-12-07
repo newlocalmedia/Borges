@@ -522,7 +522,7 @@ Chicago author-date 1%.
        Zotero COinS check in `tools/markup-value`) and reports differences
        for review.
 3. **Free-text parser: Harvard, IEEE, Vancouver, OSCOLA, and ABNT input**
-   ([#231](https://github.com/dknauss/Borges/issues/231)). The parser reads
+   ([#231](https://github.com/newlocalmedia/Borges/issues/231)). The parser reads
    only Chicago and APA-like citations; `docs/free-text-parsing.md` has the
    measurements. Phased, stopping wherever `npm run sweep` shows collisions:
    (1) pass the block's style to `parseFreeTextCitation()` as a hint, plus
@@ -778,7 +778,7 @@ Status:
 
 ### Note and footnote mode (to consider, added 2026-11-09)
 
-**Consider together with [#243](https://github.com/dknauss/Borges/issues/243)**
+**Consider together with [#243](https://github.com/newlocalmedia/Borges/issues/243)**
 (note citations: first notes in core footnotes, then shortened notes and
 ibid.). #243 is the working plan for Stages 2 and 3 and records the two
 blockers below; this entry adds the reader-facing side (an optional
@@ -831,7 +831,7 @@ note list; how note numbering interacts with numeric styles' `[n]`; whether to u
 all (Chicago prefers short notes to it; check OSCOLA 5's rule); and how notes appear in
 email and feeds (`includes/email-output.php`).
 
-Status: backlog only; no design or code yet. Track the work in #243.
+Status: design proposed in `docs/planning/note-citations-plan.md` (2026-11-29), approved with its recommended decisions; build not scheduled. Track the work in #243.
 
 ### Self-hosted Playground for the demos (to consider, added 2026-11-09)
 
@@ -863,7 +863,7 @@ Drop it if the rerun shows no real gap, or if #4419 is fixed upstream.
 
 Storybook shipped in #287 with stories for the five components that read no
 data store, and the `main` build is published at
-<https://dknauss.github.io/Borges/storybook/>. Every new story is rendered and
+<https://newlocalmedia.github.io/Borges/storybook/>. Every new story is rendered and
 axe-checked in CI by `npm run test:storybook`, so each one below adds an
 accessibility check as well as documentation. How to write one is in
 `docs/storybook.md`.
@@ -976,6 +976,60 @@ Track the following as non-blocking cleanup / maintainability work:
 -   low-priority follow-up: reconsider global snackbars for pure success-only
     cases if future UX testing shows they improve clarity without weakening
     block-local validation feedback
+
+### Bibliographic interoperability, semantic markup, and accessibility (to consider)
+
+Evaluate how Borges could exchange and expose bibliographic records across
+reference managers, scholarly indexes, and accessible reading systems. This is
+research and architecture evaluation only; it does not commit to implementing
+any format or metadata layer.
+
+Questions to investigate:
+
+-   **JATS XML:** What import and export use cases do scholarly publishers and
+    repositories need, and which JATS article and reference elements can be
+    mapped reliably to Borges records?
+-   **CSL-JSON:** How should existing CSL-JSON exports and imports fit into a
+    broader interchange model, including validation and round-trip fidelity?
+-   **Canonical data model:** Evaluate a canonical bibliographic model that
+    preserves the citation's original text alongside normalized metadata and
+    distinguishes works, editions, translations, and versions. How should
+    identifiers and relationships survive imports, edits, and exports?
+-   **Semantic HTML and accessibility:** Should rendered entries use semantic
+    HTML5 elements, and where are native HTML semantics sufficient? Evaluate
+    WAI-ARIA and DPUB-ARIA, including `doc-bibliography` for the bibliography
+    and `doc-biblioref` for links to cited works, without adding roles where
+    native semantics already express the relationship.
+-   **Discovery metadata:** What use cases justify Schema.org structured data
+    and COinS, and how should their coverage and precedence relate to the
+    canonical record and visible citation?
+-   **Identifiers and registries:** Assess DOI, PMID, PMCID, ISBN, and ISSN
+    handling across import, resolution, validation, and export. Evaluate
+    Crossref and DataCite as metadata sources, including coverage, field
+    quality, licensing, and identifier-to-record matching.
+-   **Biomedical interoperability:** What citation metadata and exchange paths
+    should be evaluated for PubMed and PubMed Central, including existing PMID
+    and PMCID support, batch workflows, and NBIB / MEDLINE interchange?
+
+Compare the candidate formats and metadata sources for fidelity, accessibility,
+maintenance cost, and fit with Borges's static saved-output architecture.
+Record recommendations and unresolved questions before proposing any
+implementation work.
+
+Status: assessed 2026-11-29 in
+[`docs/planning/interoperability-assessment.md`](../docs/planning/interoperability-assessment.md).
+Recommended order, none committed:
+
+1.  DataCite (and mEDRA) DOI lookup after a Crossref miss: datasets,
+    software, and Zenodo/figshare/Dryad DOIs fail today.
+2.  `role="doc-biblioref"` on in-text citation links (small).
+3.  A CSL-JSON round-trip test and a list of the fields Borges rewrites.
+4.  PubMed NBIB import only on request (one PMID per line already works).
+5.  Schema.org/COinS precedence: settled (the CSL record is canonical; every
+    layer derives from it). No ISSN lookup.
+6.  JATS: defer export until a WordPress-hosted journal asks; no import.
+7.  No separate works/editions/versions model; CSL's `original-*` fields and
+    `custom` cover it.
 
 ### Metadata output progress
 

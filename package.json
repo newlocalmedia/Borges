@@ -148,21 +148,25 @@
 			"postcss-selector-parser": "^7.1.6"
 		},
 		"@babel/core": "^7.29.6",
-		"http-proxy-middleware": "^3.0.6",
+		"http-proxy-middleware": "^3.0.11",
 		"markdown-it": "^14.2.0",
 		"markdownlint-cli": {
 			"minimatch": "^3.1.5"
 		},
 		"@typescript-eslint/typescript-estree": {
-			"minimatch": "^9.0.8"
+			"minimatch": "11.0.10"
 		},
 		"@sentry/node": {
 			".": "^10.76.0",
-			"minimatch": "^9.0.8"
+			"minimatch": "11.0.10"
 		},
 		"shell-quote": "^1.12.0",
 		"qs": "~6.16.2",
 		"katex": "^0.19.1",
-		"smol-toml": "^1.9.1"
+		"smol-toml": "^1.9.1",
+		"minimatch@^9": "11.0.10",
+		"minimatch@^10": "11.0.10",
+		"glob@^10": "14.0.6",
+		"glob@^13": "14.0.6"
 	}
 }

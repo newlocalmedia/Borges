@@ -27,8 +27,6 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Paste it, done.** Drop in a DOI, a PubMed ID, an arXiv ID, an ISBN, or a citation typed in any style, and Borges looks up the details and fills in the fields. Bring records over from Zotero, Mendeley, EndNote, JabRef, or BibDesk as BibTeX, BibLaTeX, RIS, or CSL-JSON. Paste up to 50 at once.
 
-**Your sources stay yours.** There is no Borges server in the middle. BibTeX, RIS, and citations you paste are read in your browser, and bibliographies are formatted on your own site. A lookup sends only the identifier, straight to the public registry that holds the record, such as Crossref, PubMed, or Open Library (see External Services below).
-
 **Bring your .bib from LaTeX.** Writing your paper in Overleaf or LaTeX? Paste the BibTeX or BibLaTeX entries you cite, up to 50 at a time, and your post gets the same references as your manuscript. Borges keeps the capitals you protected with braces, such as `{DNA}`, and reads the files JabRef, BibDesk, and Better BibTeX write. When you're done, download the bibliography as BibTeX to take it back.
 
 **Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
@@ -43,21 +41,19 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Let readers take your sources with them.** Turn on a Cite / Export button under each entry, and readers can copy that source's citation or download it for Zotero, EndNote, Mendeley, or any reference manager that reads RIS, BibTeX, or CSL-JSON.
 
-**Accessible by default.** Real list markup, full keyboard support (including Alt+Arrow to reorder numbered entries), visible focus, and screen-reader-friendly output. Works with the Block Accessibility Checks plugin to catch problems before you publish.
+= Built right =
 
-**Recognized by search engines and research tools.** Each entry carries structured data (JSON-LD, COinS, and microformats) that Google, Zotero, and citation crawlers read, so your sources are recognized as sources.
+**Accessible by default.** Real list markup, full keyboard support (including Alt+Arrow to reorder numbered entries), visible focus, and screen-reader-friendly output. Works with the Block Accessibility Checks plugin.
 
-**Ready for journals and multisite networks.** Activate Borges on one site or across a whole Multisite network. It has no settings for editors to get wrong. A developer can check or restyle every bibliography on a site with `wp borges` commands.
+**Recognized by search engines and research tools.** Each entry carries JSON-LD, COinS, and microformats that Google, Zotero, and citation crawlers read.
 
-**No lock-in, no bloat.** No database tables, no settings to manage, and nothing loaded on pages without a bibliography. Download any bibliography as BibTeX, BibLaTeX, RIS, or CSL-JSON for Zotero, EndNote, or LaTeX. Bibliographies are plain HTML, so they read correctly in newsletters and feeds, and they stay put if you deactivate Borges.
+**Ready for journals and multisite networks.** Activate Borges on one site or across a whole network. There are no settings for editors to get wrong, and `wp borges` commands let a developer check or restyle every bibliography on a site.
 
-**Built in blocks, not shortcodes.** The bibliography is a native block and Cite is a native text format, so what you see in the editor is what readers get. There are no bracketed codes to learn, and none left behind in your posts.
+**No lock-in, no bloat.** Bibliographies are native blocks saved as plain HTML, with no shortcodes, database tables, or settings, so they read correctly in newsletters and feeds and stay put if you deactivate Borges. There is no Borges server in the middle: what you paste is read in your browser, formatting runs on your own site, and a lookup sends only the identifier to the public registry that holds the record (see External Services). Nothing loads on pages without a bibliography, and any bibliography downloads as BibTeX, BibLaTeX, RIS, or CSL-JSON.
 
 = Free, and made in the open =
 
-**Free, all of it.** Every feature is in the plugin you install from WordPress.org. There is no Pro version, no upgrade notices, no account to create, and no usage limits.
-
-**Made by a person, not a platform.** Borges is Dan Knauss's project at New Local Media. Every change, test, and release is public on [GitHub](https://github.com/newlocalmedia/Borges), and your questions in the [support forum](https://wordpress.org/support/plugin/borges-bibliography-builder/) reach the person who wrote the code.
+Every feature is free, with no Pro version, upsells, account, or usage limits. Borges is Dan Knauss's project at New Local Media, built in public on [GitHub](https://github.com/newlocalmedia/Borges), and questions in the [support forum](https://wordpress.org/support/plugin/borges-bibliography-builder/) reach the person who wrote the code.
 
 = Why "Borges"? =
 

@@ -2,7 +2,7 @@
 
 ![](.wordpress-org/banner-1544x500.png)
 
-[![License: GPL v2+](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html) [![Latest Release](https://img.shields.io/github/v/release/dknauss/Borges)](https://github.com/newlocalmedia/Borges/releases) [![Security Policy](https://img.shields.io/badge/security-policy-4c1)](SECURITY.md) [![Docs](https://img.shields.io/badge/docs-available-0a7ea4.svg)](docs/)
+[![License: GPL v2+](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html) [![Latest Release](https://img.shields.io/github/v/release/newlocalmedia/Borges)](https://github.com/newlocalmedia/Borges/releases) [![Security Policy](https://img.shields.io/badge/security-policy-4c1)](SECURITY.md) [![Docs](https://img.shields.io/badge/docs-available-0a7ea4.svg)](docs/)
 [![WordPress tested](https://img.shields.io/badge/WordPress-6.4%E2%80%937.2-21759b.svg?logo=wordpress&logoColor=white)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
 [![PHP tested](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777bb4.svg?logo=php&logoColor=white)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
 [![CI](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml)
@@ -78,15 +78,15 @@ Developer-facing CI/runtime coverage details are listed in the development secti
 
 ## Footprint & Performance
 
-Borges is a static-output block: formatted bibliography HTML, JSON-LD, and COinS are baked into post content at save time, so **published pages add zero database queries and zero server-side formatting** — the citeproc engine and metadata lookups run only while you edit. All figures below are hand-verified; re-derivation commands live in [`docs/current-metrics.md`](docs/current-metrics.md).
+Borges is a static-output block: formatted bibliography HTML, JSON-LD, and COinS are baked into post content at save time, so **published pages add zero database queries and zero server-side formatting** — the citeproc engine and metadata lookups run only while you edit. Figures below were measured against the 1.24.0 release; re-derivation commands live in [`docs/current-metrics.md`](docs/current-metrics.md).
 
 | Metric | Value |
 |---|---|
-| First-party PHP | ~2,077 LOC main plugin file; ~8,005 LOC total with `includes/` |
-| JS source (`src/`) | ~9,956 LOC |
-| Frontend runtime shipped to visitors | `view.js` ~1.4 KB + `style-index.css` ~2.9 KB, no script dependencies, enqueued only when the block is present |
-| Installed footprint | ~1.9 MB (`vendor/` ~792 KB, translations 724 KB, build assets ~324 KB) |
-| Distributed ZIP (latest v1.7.0 release) | ~541 KB (553,699 bytes) |
+| First-party PHP | ~920 LOC main plugin file; ~19,300 LOC total with `includes/` |
+| JS source (`src/`, excluding tests and stories) | ~23,600 LOC |
+| Frontend runtime shipped to visitors | `view.js` ~3.1 KB + `style-index.css` ~4.2 KB, no script dependencies, enqueued only when the block is present |
+| Installed footprint | ~3.0 MB (`vendor/` ~1.0 MB, translations ~796 KB, `includes/` ~644 KB, build assets ~508 KB) |
+| Distributed ZIP (v1.24.0 release) | ~715 KB (732,587 bytes) |
 | **Added DB queries per page** | **0** — regardless of block or citation count |
 | Autoloaded options / registered settings / cron / custom tables / custom post types | none |
 | `render_callback` on the frontend | none (static `save()` only) |
@@ -132,9 +132,10 @@ Editor-time PMID and formatting results are cached in the object cache and in sh
 
 ## Features
 
-- **Multiple input paths** — Add bare DOIs, DOI URLs, PubMed/PMID and PubMed Central/PMCID records, arXiv IDs and links, ISBNs, BibTeX and BibLaTeX entries, and supported formatted citations.
+- **Multiple input paths** — Add bare DOIs and DOI URLs (Crossref, with DataCite for datasets and software), PubMed/PMID and PubMed Central/PMCID records, arXiv IDs and links, ISBNs, OCLC numbers, LCCNs, Open Library and Internet Archive items, BibTeX and BibLaTeX entries, RIS records, CSL-JSON, and supported formatted citations, up to 50 at a time.
 - **Nine citation styles** — Chicago Notes-Bibliography by default, with Chicago Author-Date, APA 7, Harvard, Vancouver, IEEE, MLA 9, OSCOLA, and ABNT (Associação Brasileira de Normas Técnicas / NBR 6023:2025) selectable, each following its manual's current edition (see [docs/csl-styles.md](./docs/csl-styles.md)). Each style is a [Citation Style Language](https://citationstyles.org/) (CSL) file written for Borges and rendered by [citeproc-php](https://github.com/pkp/citeproc-php), which the [Public Knowledge Project](https://pkp.sfu.ca/) maintains.
 - **In-text and margin citations** — A **Cite** control in any paragraph (including a theme's margin-note style) links a short citation, such as "Illich, *Tools for Conviviality*, 12", "(Illich 1973, 12)", or "[2]", to its entry in a bibliography on the same post. It is a plain anchor link, so it works without JavaScript. After a style change, **Update citations** rewrites them in the new style, keeping each page number.
+- **Footnote citations** — In Chicago Notes-Bibliography and OSCOLA, **Cite** can put the citation in a core WordPress footnote: the full note the first time a work is cited, the short form after that. Update citations rewrites notes too.
 - **Structured editing** — Per-field editing for every citation, whatever its source, plus a plain-text override for the displayed line.
 - **Annotated bibliographies** — Add your own note to any entry (stored in its CSL `annote`) and turn on "Show annotations" to print the notes under their entries. Annotations travel with CSL-JSON, BibTeX, BibLaTeX, and RIS exports and imports.
 - **Repeated authors** — MLA 9's three hyphens and OSCOLA 5's double em dash apply by default. The "Repeated authors" setting can write the names out instead, or bring back Chicago 17's 3-em dash or ABNT's pre-2018 underscore line; screen readers always hear the names.
@@ -174,7 +175,16 @@ This repository/package currently includes seed PO/MO files for translator revie
 - **Bare DOI** — `10.1000/xyz123`
 - **DOI URL** — `https://doi.org/10.1000/xyz123`
 - **PubMed/PMID** — `PMID:26673779` or `pmid:26673779`, resolved through the authenticated WordPress REST proxy
-- **BibTeX** — `@article{key, title={...}, ...}`
+- **PubMed Central/PMCID** — `PMC3531190` or `PMCID: PMC3531190`
+- **arXiv** — `arXiv:1706.03762`, arxiv.org links, and `10.48550/arXiv.…` DOIs
+- **ISBN** — a labelled ISBN-10 or ISBN-13 (`ISBN 0-262-03384-4`), or a bare 978/979 ISBN-13, with a valid checksum
+- **Library catalog numbers** — OCLC numbers and WorldCat links, LCCNs, and Open Library edition IDs
+- **Internet Archive** — archive.org item links, `ia:` identifiers, and ARKs
+- **BibTeX and BibLaTeX** — `@article{key, title={...}, ...}`
+- **RIS** — records exported from Zotero, Mendeley, EndNote, and other reference managers
+- **CSL-JSON** — a reference manager's CSL JSON export
+
+See [docs/supported-input-style-matrix.md](./docs/supported-input-style-matrix.md) for the full list.
 
 ### Supported Formatted Citation Coverage
 
@@ -248,7 +258,7 @@ GET /wp-json/bibliography/v1/posts/<post_id>/bibliographies/<ref>/preview?style=
 
 - `validate` checks each entry's stored CSL-JSON. Errors (`invalid-csl`, `missing-csl`, `missing-title`, `malformed-doi`) mean the entry can't be formatted as stored or a reader couldn't find the work. Warnings (`missing-author`, `missing-issued`, `missing-container-title`, `invalid-isbn`, `empty-doi`, `missing-id`) are gaps some works legitimately have. The response carries `valid`, `errorCount`, `warningCount`, and per-entry `issues` with `severity`, `code`, `field`, and `message`.
 - `duplicates` lists pairs the editor's own duplicate check would treat as one work, with a `reason`: `doi` (same DOI, ignoring case and a `doi.org` prefix), or the same normalized title with the same year (`title-year`), the same first author (`title-author`), or neither (`title`).
-- `preview` formats each entry in another supported style (the `citationStyle` keys, such as `apa-7`, `mla-9`, or `ieee`) and returns it next to the current text as `current`, `preview`, and `changed`. Entries the formatter rejects get a `null` preview and an `error`. Nothing is saved. Blocks of more than 50 entries return a 400, the same limit as the formatter endpoint.
+- `preview` formats each entry in another supported style (the `citationStyle` keys, such as `apa-7`, `mla-9`, or `ieee`) and returns it next to the current text as `current`, `preview`, and `changed`. Entries the formatter rejects get a `null` preview and an `error`. Nothing is saved. Blocks of more than 200 entries return a 400, the same limit as the formatter endpoint.
 
 ### Permissions and limitations
 
@@ -257,13 +267,15 @@ GET /wp-json/bibliography/v1/posts/<post_id>/bibliographies/<ref>/preview?style=
 - Missing posts, forbidden posts, and missing bibliography indexes return explicit REST errors.
 - The public bibliography data routes are read-only. They do not add, update, delete, reorder, or persist citations.
 
-Sites that opt in can also write bibliographies over REST. The routes add, change, remove, and reorder citations, change a block's settings, and switch its citation style. They require `edit_post`, are dry runs by default, and need `If-Match`. They are off unless the `bibliography_builder_enable_write_routes` filter returns true. See [docs/rest-write-routes.md](./docs/rest-write-routes.md).
+Sites that opt in can also write bibliographies over REST. The routes add, change, remove, and reorder citations, change a block's settings, and switch its citation style. They require `edit_post`, are dry runs by default, and need `If-Match`. They are off unless the `bibliography_builder_enable_write_routes` filter returns true. The same filter turns on `POST /wp-json/bibliography/v1/bulk/reformat` and `POST /wp-json/bibliography/v1/bulk/deduplicate`, which restyle or deduplicate every bibliography in up to 25 posts per request; they need `edit_others_posts` plus `edit_post` on each post, and a per-user rate limit applies. See [docs/rest-write-routes.md](./docs/rest-write-routes.md).
 
 The separate editor-only formatter endpoint accepts `POST /wp-json/bibliography/v1/format`, requires `edit_posts`, and returns formatted citation text for submitted CSL-JSON. It does not save changes.
 
 The editor-only PubMed resolver accepts `GET /wp-json/bibliography/v1/pmid/<pmid>`, requires `edit_posts`, validates the PMID as numeric input, and returns normalized CSL-JSON from the fixed NCBI/PMC citation exporter endpoint. It is used for pasted `PMID:` input and does not persist citations by itself.
 
 The editor-only PubMed Central resolver accepts `GET /wp-json/bibliography/v1/pmcid/<pmcid>` (with or without the `PMC` prefix), has the same `edit_posts` requirement and numeric validation, and returns CSL-JSON from NCBI's fixed PMC citation exporter endpoint. It is used for pasted `PMC…` / `PMCID:` input.
+
+The editor-only DataCite resolver accepts `GET /wp-json/bibliography/v1/datacite?doi=<doi>`, requires `edit_posts`, validates the DOI before any outbound request, and returns CSL-JSON from DataCite's fixed content negotiation host. The editor calls it only when Crossref answers 404 for a DOI, as it does for most datasets, software releases, and repository deposits.
 
 The editor-only arXiv resolver accepts `GET /wp-json/bibliography/v1/arxiv?id=<arxiv-id>` (modern or legacy IDs, optional version), requires `edit_posts`, validates the ID pattern before any outbound request, queries the fixed arXiv API, and returns a CSL-JSON preprint record. It is used for pasted `arXiv:` IDs, arxiv.org links, and arXiv DOIs.
 
@@ -283,7 +295,7 @@ On WordPress 6.9 and later, Borges registers six read-only abilities with the co
 |---|---|---|---|
 | `borges/get-bibliographies` | `post_id` | Every bibliography block in the post (same shape as the list route above) | Same as the public read routes |
 | `borges/export-bibliography` | `post_id`, `index` (default `0`) or `bibliography_id`, `format` (`csl-json` or `text`) | The block as a CSL-JSON array or plain text | Same as the public read routes |
-| `borges/validate-citations` | `items`: 1–50 CSL-JSON records | Per-item validity, the rejection reason, or the sanitized record | `edit_posts` |
+| `borges/validate-citations` | `items`: 1–200 CSL-JSON records | Per-item validity, the rejection reason, or the sanitized record | `edit_posts` |
 | `borges/validate-bibliography` | `post_id`, `index` or `bibliography_id` | Per-entry errors and warnings (same as the `validate` route) | `edit_post` on the post |
 | `borges/find-duplicate-citations` | `post_id`, `index` or `bibliography_id` | Likely duplicate pairs with a reason (same as the `duplicates` route) | `edit_post` on the post |
 | `borges/preview-bibliography-style` | `post_id`, `index` or `bibliography_id`, `style` | Each entry in another style next to its current text (same as the `preview` route) | `edit_post` on the post |
@@ -296,9 +308,20 @@ When a site turns on the write routes with the `bibliography_builder_enable_writ
 
 [`skills/borges/`](skills/borges/SKILL.md) is an [Agent Skill](https://agentskills.io/) that teaches an AI assistant to work with Borges bibliographies through these abilities, the REST routes, or `wp borges`: read and check first, dry-run every write, add citations as validated CSL-JSON, and pick a citation style by field and genre. Copy the folder into your assistant's skills directory (for Claude Code, `~/.claude/skills/borges/`). It is not part of the plugin ZIP.
 
+## WP-CLI
+
+`wp borges` reads and checks bibliographies from the command line, through the same read model as the REST routes and abilities:
+
+- `wp borges list <post-id>` lists a post's bibliography blocks.
+- `wp borges export <post-id>` prints one as CSL-JSON, plain text, or the REST record.
+- `wp borges validate <post-id>` reports errors and warnings per entry, and exits 1 on any error.
+- `wp borges duplicates` reports, site-wide, the repeats `deduplicate` would remove.
+
+With the write routes turned on, `wp borges reformat <post-id>... --style=<key>` and `wp borges deduplicate <post-id>...` change whole posts. They need `--user` with `edit_others_posts`, preview unless `--commit` is passed, and take `--batch-size` and `--sleep`. On Multisite, pick a site with `--url=`. See [docs/wp-cli.md](./docs/wp-cli.md).
+
 ## External Services
 
-This plugin connects to fixed scholarly metadata services only when you explicitly add an identifier in the block editor — no citation data is sent automatically or in the background. No account or API key is required for any of the supported DOI, PMID, PMCID, arXiv, ISBN, library catalog, or Internet Archive lookups.
+This plugin connects to fixed scholarly metadata services only when you explicitly add an identifier in the block editor — no citation data is sent automatically or in the background. No account or API key is required for any of the supported DOI, PMID, PMCID, arXiv, ISBN, library catalog, or Internet Archive lookups; a Google Books API key for the ISBN fallback is optional.
 
 ### DOI metadata
 
@@ -458,8 +481,11 @@ Run `npm run test -- --runTestsByPath src/blueprint.test.js src/playground-demo.
 
 ```text
 borges-bibliography-builder/
-├── bibliography-builder.php      # Plugin bootstrap
+├── bibliography-builder.php      # Plugin bootstrap, REST route registration
 ├── block.json                    # Block metadata & attributes
+├── includes/                     # Formatter, resolvers, read/write/bulk routes,
+│                                 # abilities, WP-CLI, PHP port of save(), render filters
+├── packages/                     # Bundled CSL styles and locales
 ├── src/
 │   ├── index.js                  # Block registration
 │   ├── edit.js                   # Editor component
@@ -467,12 +493,16 @@ borges-bibliography-builder/
 │   ├── save-markup.js            # Shared static save markup
 │   ├── editor.scss               # Editor-only styles
 │   ├── style.scss                # Frontend bibliography styles
+│   ├── formats/                  # The Cite rich-text format and footnote insertion
+│   ├── components/               # Editor UI components
+│   ├── hooks/                    # Editor state hooks
 │   └── lib/
 │       ├── parser.js             # Input detection & parsing orchestration
 │       ├── sorter.js             # Style-family bibliography sort comparator
 │       ├── coins.js              # CSL-JSON → COinS builder
 │       ├── jsonld.js             # CSL-JSON → Schema.org JSON-LD mapper
 │       └── formatting/           # Style registry + CSL-backed formatting
+├── skills/borges/                # Agent Skill (not shipped in the plugin ZIP)
 ├── package.json
 └── readme.txt                    # WordPress.org readme
 ```

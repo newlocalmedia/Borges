@@ -47,7 +47,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Recognized by search engines and research tools.** Each entry carries structured data (JSON-LD, COinS, and microformats) that Google, Zotero, and citation crawlers read, so your sources are recognized as sources.
 
-**Ready for journals and multisite networks.** Borges works on Multisite, including network activation, and has no settings for editors to get wrong. A developer can check or restyle every bibliography on a site with `wp borges` commands.
+**Ready for journals and multisite networks.** Activate Borges on one site or across a whole Multisite network. It has no settings for editors to get wrong. A developer can check or restyle every bibliography on a site with `wp borges` commands.
 
 **No lock-in, no bloat.** No database tables, no settings to manage, and nothing loaded on pages without a bibliography. Download any bibliography as BibTeX, BibLaTeX, RIS, or CSL-JSON for Zotero, EndNote, or LaTeX. Bibliographies are plain HTML, so they read correctly in newsletters and feeds, and they stay put if you deactivate Borges.
 

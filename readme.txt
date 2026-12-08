@@ -13,6 +13,8 @@ Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. 
 
 == Description ==
 
+[Live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json) | [Documentation](https://github.com/newlocalmedia/Borges#readme) | [Inputs & styles](https://github.com/newlocalmedia/Borges/blob/main/docs/supported-input-style-matrix.md) | [Changelog](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md) | [Support](https://wordpress.org/support/plugin/borges-bibliography-builder/) | [Report a bug](https://github.com/newlocalmedia/Borges/issues)
+
 **Structured bibliographies and inline citations in any style.**
 
 Borges turns a DOI, a PubMed ID, an ISBN, an export from Zotero or EndNote, or a citation you copied from somewhere else into a clean, correctly formatted bibliography in the style your field uses. Add in-text citations that link to their entries, switch styles with one click, and everything updates to match.

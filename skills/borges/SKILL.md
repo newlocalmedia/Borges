@@ -56,7 +56,23 @@ Borges' write abilities take CSL-JSON, not identifiers. Get the record first, th
 
 For other DOIs, the editor asks Crossref directly: `https://api.crossref.org/works/<doi>/transform/application/vnd.citationstyles.csl+json`. See `references/csl-json.md` for the fields each kind of work needs. Never invent metadata: if a lookup fails, ask the user for the source rather than guessing authors, years, or pages.
 
-In-text citations (the Cite format) and footnote citations live in the post's paragraphs and core footnotes, not in the bibliography block, and these abilities do not edit them. After restyling, tell the user to open the post and choose **Update citations** in the bibliography's settings.
+## In-text and footnote citations
+
+No ability or route writes in-text citations yet: they live in the post's own paragraphs, not in the bibliography block. When you edit a post's content yourself (through `/wp/v2/posts`, or any tool that edits post content), write each in-text citation exactly as Borges' Cite format saves it, so that Borges can find and update it later:
+
+```html
+<a class="bibliography-builder-citation h-cite" href="#ref-{id}" data-bibliography-ref="{id}" data-locator="12">(Illich 1973, 12)</a>
+```
+
+- `{id}` is the citation's ID from `borges/get-bibliographies`. Add the entry to the bibliography first; a link to an ID that isn't there is broken.
+- `data-locator` holds the locator as it should print in the style, such as `12` (MLA, Chicago, OSCOLA) or `p. 12` (APA, IEEE); leave the attribute out when there is none.
+- The link text is the style's short form, for example `(Illich 1973, 12)` in Chicago author-date, `(LeCun and Bengio 2015, p. 437)` in APA, `(Illich 12)` in MLA, `[3]` or `[1, p. 5]` in IEEE and Vancouver (the entry's position in the bibliography), `Illich, <em>Tools for Conviviality</em>, 12` (a book title in `<em>`, an article title in quotation marks) in Chicago notes-bibliography, and `Hart 135` in OSCOLA.
+- **Update citations** rewrites only links whose text matches one of these short forms; anything else counts as the writer's own wording and is left alone. If you can't produce the exact form, write the numeric form (`[3]`, the entry's position) and tell the user to run Update citations, which turns it into the right form for the style.
+- Change only text you were asked to change. Never edit inside an existing citation link except its text and `data-locator`.
+
+Footnote citations (Chicago notes-bibliography and OSCOLA) are core WordPress footnotes, stored in the post's `footnotes` meta with numbered markers in the text. Do not create or renumber footnotes by hand. Place the in-text form instead and ask the user to convert it with Cite's "In a footnote" in the editor, or tell them where a note belongs.
+
+After any restyle, reorder, or deletion, tell the user to open the post and choose **Update citations** in the bibliography's settings: it brings every in-text and footnote citation into line with the new style and numbering.
 
 ## Choosing a style
 

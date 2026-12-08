@@ -27,6 +27,8 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Paste it, done.** Drop in a DOI, a PubMed ID, an arXiv ID, an ISBN, or a citation typed in any style, and Borges looks up the details and fills in the fields. Bring records over from Zotero, Mendeley, EndNote, JabRef, or BibDesk as BibTeX, BibLaTeX, RIS, or CSL-JSON. Paste up to 50 at once.
 
+**Bring your .bib from LaTeX.** Writing your paper in Overleaf or LaTeX? Paste the BibTeX or BibLaTeX entries you cite, up to 50 at a time, and your post gets the same references as your manuscript. Borges keeps the capitals you protected with braces, such as `{DNA}`, and reads the files JabRef, BibDesk, and Better BibTeX write. When you're done, download the bibliography as BibTeX to take it back.
+
 **Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
 
 **Cite as you write.** Choose Cite in any paragraph to add a short citation, such as "(Illich 1973, 12)" or a Chicago short note, that links to its entry in the bibliography. It works in running text and in margin notes, and readers need no JavaScript to follow it. In Chicago notes-bibliography and OSCOLA, Cite can put the citation in a footnote instead, written out in full the first time and in short after that.

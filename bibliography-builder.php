@@ -5,7 +5,7 @@
  * Description:       Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Just paste a DOI.
  * Version:           1.23.1
  * Requires at least: 6.4
- * Tested up to:      7.1
+ * Tested up to:      7.2
  * Requires PHP:      8.1
  * Author:            New Local Media
  * Author URI:        https://newlocalmedia.com/

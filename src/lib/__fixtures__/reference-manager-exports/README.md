@@ -45,7 +45,7 @@ exports, and `src/lib/ris-import.test.js` checks the RIS import itself.
 Files are renamed to short, space-free names; `manifest.json` records each
 original path. Only take files whose license is GPL-compatible (MIT, BSD,
 CC0, public domain). These fixtures are not shipped in the plugin ZIP
-(`src/` is in `.distignore`).
+(`scripts/package-release.sh` copies only runtime files).
 
 ### `manifest.json`
 

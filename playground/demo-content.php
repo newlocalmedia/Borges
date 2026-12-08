@@ -18,7 +18,7 @@
  * version is installed. A release without that port (before 1.7.0) gets a
  * note instead.
  *
- * Not part of the plugin package (playground/ is in .distignore).
+ * Not part of the plugin package (scripts/package-release.sh copies only runtime files).
  *
  * @package BibliographyBuilder
  */

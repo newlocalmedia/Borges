@@ -6,7 +6,7 @@ from a reader of the markup-value study (`tools/markup-value/`, #203, #233).
 Checking that JSON-LD is on the page is not enough. This traces it through
 each stage of the retrieval pipeline, field by field.
 
-Not part of the plugin package (`tools/` is in `.distignore`).
+Not part of the plugin package (`scripts/package-release.sh` copies only runtime files).
 
 ## What runs
 

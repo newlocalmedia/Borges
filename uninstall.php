@@ -13,6 +13,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/uninstall-cleanup.php';
+require_once __DIR__ . '/includes/uninstall-cleanup.php';
 
 bibliography_builder_uninstall_cleanup();

@@ -10,7 +10,7 @@
 
 **Do not report security vulnerabilities through public GitHub issues.**
 
-This plugin accepts untrusted input (pasted text, CrossRef API responses) and renders output into post content as HTML. The [SPEC.md](SPEC.md) documents the full threat model and sanitization strategy.
+This plugin accepts untrusted input (pasted text, CrossRef API responses) and renders output into post content as HTML. The [SPEC.md](../SPEC.md) documents the full threat model and sanitization strategy.
 
 To report a vulnerability:
 

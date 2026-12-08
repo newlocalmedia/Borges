@@ -161,7 +161,7 @@ Details, including installed size, are in the [Footprint & Performance section o
 
 Developer documentation, source code, the issue tracker, and contribution guidelines are in the [Borges repository on GitHub](https://github.com/newlocalmedia/Borges).
 
-Bug reports, feature requests, and pull requests are welcome. See [`CONTRIBUTING.md`](https://github.com/newlocalmedia/Borges/blob/main/CONTRIBUTING.md) for development setup, coding standards, and the pull request process.
+Bug reports, feature requests, and pull requests are welcome. See [`CONTRIBUTING.md`](https://github.com/newlocalmedia/Borges/blob/main/.github/CONTRIBUTING.md) for development setup, coding standards, and the pull request process.
 
 == External Services ==
 

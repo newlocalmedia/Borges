@@ -5,7 +5,7 @@ against tools Borges does not control. Neither rewrites a golden: they report,
 and a person reads each difference against the style manual. The plan they
 belong to is `docs/planning/style-verification-plan.md`.
 
-Not part of the plugin package (`tools/` is in `.distignore`).
+Not part of the plugin package (`scripts/package-release.sh` copies only runtime files).
 
 ## `compare.mjs`: citeproc-js
 

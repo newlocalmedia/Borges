@@ -16,7 +16,11 @@ if [ -d "$ROOT_DIR/src" ] && grep -R -E 'CPAL-1\.0|AGPL-1\.0|creativecommons\.or
 	exit 1
 fi
 
+# Root files WordPress reads directly. uninstall.php must sit at the plugin
+# root: WordPress runs it when the plugin is deleted, and it loads
+# includes/uninstall-cleanup.php (copied with includes/ below).
 cp "$ROOT_DIR/bibliography-builder.php" "$STAGING_DIR/"
+cp "$ROOT_DIR/uninstall.php" "$STAGING_DIR/"
 cp "$ROOT_DIR/block.json" "$STAGING_DIR/"
 cp "$ROOT_DIR/readme.txt" "$STAGING_DIR/"
 cp "$ROOT_DIR/LICENSE" "$STAGING_DIR/"
@@ -77,6 +81,24 @@ if [ -n "$FORBIDDEN_PACKAGE_METADATA" ]; then
 	printf 'Release package staging directory contains forbidden package metadata:\n%s\n' "$FORBIDDEN_PACKAGE_METADATA" >&2
 	exit 1
 fi
+
+# This script copies an allowlist, so a new runtime file is left out until it
+# is added above. Fail on the files whose absence would not break activation
+# and so would go unnoticed (uninstall.php was missing from the 1.24.0 ZIP).
+for required in \
+	bibliography-builder.php \
+	uninstall.php \
+	includes/uninstall-cleanup.php \
+	block.json \
+	readme.txt \
+	LICENSE \
+	THIRD-PARTY-NOTICES.txt \
+	vendor/autoload.php; do
+	if [ ! -f "$STAGING_DIR/$required" ]; then
+		printf 'Release package is missing %s.\n' "$required" >&2
+		exit 1
+	fi
+done
 
 if grep -R -E 'CPAL-1\.0|AGPL-1\.0|CC-BY-SA-3\.0|creativecommons\.org/licenses/by-sa|Creative Commons Attribution-ShareAlike 3\.0' "$STAGING_DIR/vendor" "$STAGING_DIR/build" >/dev/null 2>&1; then
 	printf 'Release package contains a non-GPL-compatible license marker.\n' >&2

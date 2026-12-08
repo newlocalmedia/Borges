@@ -97,6 +97,7 @@ Editor-time PMID and formatting results are cached in the object cache and in sh
 
 ## Recent Release Highlights
 
+- **1.24.0** — Footnote citations for Chicago and OSCOLA; OSCOLA's own short form; Jetpack Search results without bibliography data; lookups that identify Borges, so arXiv answers again; tested up to WordPress 7.2.
 - **1.23.1** — Fixes an editor freeze on pastes with a very long run of initials.
 - **1.23.0** — Italic titles in annotations, which are now set off from their citations; DataCite DOIs for datasets and software; ABNT and OSCOLA citations paste as text.
 - **1.22.0** — Requires PHP 8.1; software entries print their version and access date in every style; a link pasted on its own opens Manual Entry; webpage citations keep a day-less date; no PHP 8.5 deprecation notices from formatting.

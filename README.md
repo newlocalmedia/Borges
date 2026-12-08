@@ -288,7 +288,13 @@ On WordPress 6.9 and later, Borges registers six read-only abilities with the co
 | `borges/find-duplicate-citations` | `post_id`, `index` or `bibliography_id` | Likely duplicate pairs with a reason (same as the `duplicates` route) | `edit_post` on the post |
 | `borges/preview-bibliography-style` | `post_id`, `index` or `bibliography_id`, `style` | Each entry in another style next to its current text (same as the `preview` route) | `edit_post` on the post |
 
-`bibliography_id` takes precedence over `index` when both are given. All six are annotated `readonly`, non-destructive, and idempotent. None of them writes post content or any other stored data. Writable abilities remain a separate, later design decision; see the Phase 05 memo.
+`bibliography_id` takes precedence over `index` when both are given. All six are annotated `readonly`, non-destructive, and idempotent. None of them writes post content or any other stored data.
+
+When a site turns on the write routes with the `bibliography_builder_enable_write_routes` filter, Borges also registers write abilities (`borges/add-citations`, `update-citation`, `delete-citation`, `reorder-citations`, `update-bibliography-settings`, `reformat-bibliography`, `bulk-reformat`, and `bulk-deduplicate`). Each calls the matching REST route, so permissions, dry runs, and the `etag` check behave the same; see [`docs/rest-write-routes.md`](docs/rest-write-routes.md).
+
+### Agent skill
+
+[`skills/borges/`](skills/borges/SKILL.md) is an [Agent Skill](https://agentskills.io/) that teaches an AI assistant to work with Borges bibliographies through these abilities, the REST routes, or `wp borges`: read and check first, dry-run every write, add citations as validated CSL-JSON, and pick a citation style by field and genre. Copy the folder into your assistant's skills directory (for Claude Code, `~/.claude/skills/borges/`). It is not part of the plugin ZIP.
 
 ## External Services
 

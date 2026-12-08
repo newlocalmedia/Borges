@@ -128,7 +128,7 @@ PHP 8.1 or later and WordPress 6.4 or later. Borges is tested up to WordPress 7.
 
 = Can developers read or change bibliographies over the REST API or WP-CLI? =
 
-Yes. Borges offers read-only REST endpoints for every bibliography in a post (as JSON, plain text, or CSL-JSON), WordPress Abilities, and `wp borges` commands. Write routes that add, change, and restyle citations are available when a developer turns them on with the `bibliography_builder_enable_write_routes` filter. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details.
+Yes. Borges offers read-only REST endpoints for every bibliography in a post (as JSON, plain text, or CSL-JSON), WordPress Abilities, and `wp borges` commands. Write routes that add, change, and restyle citations are available when a developer turns them on with the `bibliography_builder_enable_write_routes` filter. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details. An [agent skill](https://github.com/newlocalmedia/Borges/tree/main/skills/borges) in the repository teaches AI assistants to use them safely.
 
 = Which translations are available? =
 

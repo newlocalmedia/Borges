@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, footnotes, academic, zotero
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 1.23.1
+Stable tag: 1.24.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -177,6 +177,13 @@ Borges looks up citation metadata only when you add an identifier in the block e
 
 == Changelog ==
 
+= 1.24.0 =
+* **Added:** footnote citations for Chicago Notes-Bibliography and OSCOLA. **Cite** can add a WordPress footnote at the cursor and fill it in: the full citation the first time a note cites a work, the short form after that (“Hart (n 1) 140” in OSCOLA). **Update citations** keeps every note's form right as notes move.
+* **Added:** OSCOLA in-text citations use OSCOLA's own short form (“Hart 135”) instead of Chicago's.
+* **Changed:** on sites with Jetpack Search, search results no longer show a bibliography's structured data. The published page is unchanged.
+* **Changed:** lookups (arXiv, PubMed, ISBN, library catalogs, Internet Archive, DataCite) now identify Borges to those services instead of sending your site's address, which fixes arXiv lookups that were being refused.
+* **Changed:** tested up to WordPress 7.2.
+
 = 1.23.1 =
 * **Fixed:** pasting a line with hundreds of initials no longer freezes the editor for several seconds.
 
@@ -295,6 +302,9 @@ Borges looks up citation metadata only when you add an identifier in the block e
 For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 1.24.0 =
+Footnote citations for Chicago and OSCOLA, OSCOLA's own short form, cleaner Jetpack Search results, and working arXiv lookups. Tested up to WordPress 7.2. Existing blocks stay valid. No configuration changes required.
 
 = 1.23.1 =
 Fixes an editor freeze when a pasted citation holds a very long run of initials. No other changes.

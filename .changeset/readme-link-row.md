@@ -2,4 +2,4 @@
 "borges-bibliography-builder": patch
 ---
 
-**A clearer WordPress.org listing.** The description now opens with a row of links (Live demo, Documentation, Inputs & styles, Changelog, Support, and Report a bug), says that Borges uses native blocks rather than shortcodes and is made by a named maintainer in the open, and adds an FAQ for people moving from Academic Blogger's Toolkit. The roadmap now includes EndNote (`.enw`) and NBIB import and the Nature and AMA styles.
+**A clearer WordPress.org listing.** The description now opens with a row of links (Live demo, Documentation, Inputs & styles, Changelog, Support, and Report a bug), says that Borges uses native blocks rather than shortcodes, sends lookups straight to public registries with no server of its own in between, and is made by a named maintainer in the open, and adds an FAQ for people moving from Academic Blogger's Toolkit. The roadmap now includes EndNote (`.enw`) and NBIB import and the Nature and AMA styles.

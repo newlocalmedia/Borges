@@ -49,6 +49,8 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Built in blocks, not shortcodes.** The bibliography is a native block and Cite is a native text format, so what you see in the editor is what readers get. There are no bracketed codes to learn, and none left behind in your posts.
 
+**Your sources stay yours.** There is no Borges server in the middle. BibTeX, RIS, and citations you paste are read in your browser, and bibliographies are formatted on your own site. A lookup sends only the identifier, straight to the public registry that holds the record, such as Crossref, PubMed, or Open Library (see External Services below). No account, no API key, and no usage limits.
+
 **A maintainer you can reach.** Borges is made by Dan Knauss at New Local Media, in the open: every change, test, and release is public on [GitHub](https://github.com/newlocalmedia/Borges), and questions in the [support forum](https://wordpress.org/support/plugin/borges-bibliography-builder/) get answers from the person who wrote the code.
 
 = Why "Borges"? =

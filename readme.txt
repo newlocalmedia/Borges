@@ -49,7 +49,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Ready for journals and multisite networks.** Activate Borges on one site or across a whole network. There are no settings for editors to get wrong, and `wp borges` commands let a developer check or restyle every bibliography on a site.
 
-**Ready for AI agents and automation.** On WordPress 6.9 and later, Borges registers WordPress Abilities, so AI assistants and automation tools can read, validate, and export a post's bibliographies. A developer can also turn on abilities that add, edit, and restyle citations, alongside the REST API and `wp borges` commands.
+**Ready for AI agents and automation.** On WordPress 6.9 and later, Borges registers WordPress Abilities, so AI assistants and automation tools can read, validate, and export a post's bibliographies. A developer can also turn on abilities that add, edit, and restyle citations in one post or across many, alongside matching REST routes and `wp borges` commands.
 
 **No lock-in, no bloat.** Bibliographies are native blocks saved as plain HTML, with no shortcodes, database tables, or settings, so they read correctly in newsletters and feeds and stay put if you deactivate Borges. Nothing loads on pages without a bibliography, and any bibliography downloads as BibTeX, BibLaTeX, RIS, or CSL-JSON.
 
@@ -140,15 +140,21 @@ Yes. Borges keeps a bibliography's structured data and Cite / Export labels out 
 
 = Does Borges work on WordPress Multisite? =
 
-Yes, including network activation. If you run into trouble on a particular network setup, please report it.
+Yes. Activate it on one site or network-activate it for every site. Borges adds no network or site settings, and each site's bibliographies live in its own posts. On the command line, run `wp borges` for one site with WP-CLI's `--url` option. If you run into trouble on a particular network setup, please report it.
 
 = What PHP and WordPress versions are supported? =
 
 PHP 8.1 or later and WordPress 6.4 or later. Borges is tested up to WordPress 7.2.
 
-= Can developers read or change bibliographies over the REST API or WP-CLI? =
+= Can developers work with bibliographies over the REST API, WP-CLI, or WordPress Abilities? =
 
-Yes. Borges offers read-only REST endpoints for every bibliography in a post (as JSON, plain text, or CSL-JSON), WordPress Abilities, and `wp borges` commands. Write routes that add, change, and restyle citations are available when a developer turns them on with the `bibliography_builder_enable_write_routes` filter. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details.
+Yes. All three share the same permission checks and give the same results:
+
+* **REST API.** Read every bibliography in a post as JSON, plain text, or CSL-JSON, and check it, find duplicates, or preview it in another style, under `/wp-json/bibliography/v1/`.
+* **WordPress Abilities** (WordPress 6.9 and later). Six read-only abilities let AI assistants and automation tools list, export, validate, and preview bibliographies.
+* **WP-CLI.** `wp borges list`, `export`, `validate`, and `duplicates` read; `wp borges reformat` and `deduplicate` restyle or clean up many posts at once.
+
+Changing bibliographies from outside the editor is off until a developer turns it on with the `bibliography_builder_enable_write_routes` filter. Then REST routes and eight more abilities add, edit, delete, reorder, and restyle citations, in one post or up to 25 posts per request. Every change is a preview unless you ask to save, and a save needs the post's current ETag, so it can't overwrite someone else's edit. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details.
 
 = Which translations are available? =
 

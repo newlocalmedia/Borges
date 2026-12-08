@@ -51,7 +51,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Built in blocks, not shortcodes.** The bibliography is a native block and Cite is a native text format, so what you see in the editor is what readers get. There are no bracketed codes to learn, and none left behind in your posts.
 
-**Your sources stay yours.** There is no Borges server in the middle. BibTeX, RIS, and citations you paste are read in your browser, and bibliographies are formatted on your own site. A lookup sends only the identifier, straight to the public registry that holds the record, such as Crossref, PubMed, or Open Library (see External Services below). No API key to manage.
+**Your sources stay yours.** There is no Borges server in the middle. BibTeX, RIS, and citations you paste are read in your browser, and bibliographies are formatted on your own site. A lookup sends only the identifier, straight to the public registry that holds the record, such as Crossref, PubMed, or Open Library (see External Services below).
 
 **Free, all of it.** Every feature is in the plugin you install from WordPress.org. There is no Pro version, no upgrade notices, no account to create, and no usage limits.
 

@@ -13,6 +13,8 @@ Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. 
 
 == Description ==
 
+[Live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json) | [Documentation](https://github.com/newlocalmedia/Borges#readme) | [Inputs & styles](https://github.com/newlocalmedia/Borges/blob/main/docs/supported-input-style-matrix.md) | [Changelog](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md) | [Support](https://wordpress.org/support/plugin/borges-bibliography-builder/) | [Report a bug](https://github.com/newlocalmedia/Borges/issues)
+
 **Structured bibliographies and inline citations in any style.**
 
 Borges turns a DOI, a PubMed ID, an ISBN, an export from Zotero or EndNote, or a citation you copied from somewhere else into a clean, correctly formatted bibliography in the style your field uses. Add in-text citations that link to their entries, switch styles with one click, and everything updates to match.
@@ -24,6 +26,8 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 = What you can do =
 
 **Paste it, done.** Drop in a DOI, a PubMed ID, an arXiv ID, an ISBN, or a citation typed in any style, and Borges looks up the details and fills in the fields. Bring records over from Zotero, Mendeley, EndNote, JabRef, or BibDesk as BibTeX, BibLaTeX, RIS, or CSL-JSON. Paste up to 50 at once.
+
+**Bring your .bib from LaTeX.** Writing your paper in Overleaf or LaTeX? Paste the BibTeX or BibLaTeX entries you cite, up to 50 at a time, and your post gets the same references as your manuscript. Borges keeps the capitals you protected with braces, such as `{DNA}`, and reads the files JabRef, BibDesk, and Better BibTeX write. When you're done, download the bibliography as BibTeX to take it back.
 
 **Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
 
@@ -37,13 +41,23 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Let readers take your sources with them.** Turn on a Cite / Export button under each entry, and readers can copy that source's citation or download it for Zotero, EndNote, Mendeley, or any reference manager that reads RIS, BibTeX, or CSL-JSON.
 
-**Accessible by default.** Real list markup, full keyboard support (including Alt+Arrow to reorder numbered entries), visible focus, and screen-reader-friendly output. Works with the Block Accessibility Checks plugin to catch problems before you publish.
+= Built right =
 
-**Recognized by search engines and research tools.** Each entry carries structured data (JSON-LD, COinS, and microformats) that Google, Zotero, and citation crawlers read, so your sources are recognized as sources.
+**Accessible by default.** Real list markup, full keyboard support (including Alt+Arrow to reorder numbered entries), visible focus, and screen-reader-friendly output. Works with the Block Accessibility Checks plugin.
 
-**Ready for journals and departments.** Borges works on Multisite, including network activation, and has no settings for editors to get wrong. A developer can check or restyle every bibliography on a site with `wp borges` commands.
+**Recognized by search engines and research tools.** Each entry carries JSON-LD, COinS, and microformats that Google, Zotero, and citation crawlers read.
 
-**No lock-in, no bloat.** No shortcodes, no database tables, no settings to manage, and nothing loaded on pages without a bibliography. Download any bibliography as BibTeX, BibLaTeX, RIS, or CSL-JSON for Zotero, EndNote, or LaTeX. Bibliographies are plain HTML, so they read correctly in newsletters and feeds, and they stay put if you deactivate Borges.
+**Ready for journals and multisite networks.** Activate Borges on one site or across a whole network. There are no settings for editors to get wrong, and `wp borges` commands let a developer check or restyle every bibliography on a site.
+
+**Ready for AI agents and automation.** On WordPress 6.9 and later, Borges registers WordPress Abilities, so AI assistants and automation tools can read, validate, and export a post's bibliographies. A developer can also turn on abilities that add, edit, and restyle citations in one post or across many, alongside matching REST routes and `wp borges` commands.
+
+**No lock-in, no bloat.** Bibliographies are native blocks saved as plain HTML, with no shortcodes, database tables, or settings, so they read correctly in newsletters and feeds and stay put if you deactivate Borges. Nothing loads on pages without a bibliography, and any bibliography downloads as BibTeX, BibLaTeX, RIS, or CSL-JSON.
+
+**No middleman.** There is no Borges server between you and your sources. What you paste is read in your browser, formatting runs on your own site, and a lookup sends only the identifier to the public registry that holds the record (see External Services).
+
+= Free, and made in the open =
+
+Every feature is free, with no Pro version, upsells, account, or usage limits. Borges is Dan Knauss's project at New Local Media, built in public on [GitHub](https://github.com/newlocalmedia/Borges), and questions in the [support forum](https://wordpress.org/support/plugin/borges-bibliography-builder/) reach the person who wrote the code.
 
 = Why "Borges"? =
 
@@ -73,6 +87,12 @@ Bare DOIs and DOI links, PubMed PMIDs and PubMed Central PMCIDs, arXiv IDs and l
 Yes. Export BibTeX or RIS from any of them (a single record or a whole `.ris` file) and paste it in. You can also paste a formatted citation copied from Google Scholar, a library catalog, or another document. If it includes a DOI or PubMed ID, Borges looks up the full record; otherwise it reads the citation into fields for you to check.
 
 To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JSON. Zotero can also pick up entries straight from the published page.
+
+= I used Academic Blogger's Toolkit. Can Borges replace it? =
+
+Yes. Academic Blogger's Toolkit is no longer maintained, and Borges does the same job in today's block editor: look up sources by DOI, PubMed ID, or ISBN, import RIS and BibTeX, add in-text citations that link to the bibliography, and switch citation styles at any time. Borges adds notes styles (Chicago notes-bibliography and OSCOLA, with real WordPress footnotes), structured data that search engines and Zotero read, and export to BibTeX, RIS, or CSL-JSON.
+
+Your older posts are not changed by installing Borges. To move a post over, export its references from your reference manager (or copy the formatted bibliography) and paste them into a Bibliography block, then add in-text citations with Cite.
 
 = Can Borges write my footnotes? =
 
@@ -120,15 +140,21 @@ Yes. Borges keeps a bibliography's structured data and Cite / Export labels out 
 
 = Does Borges work on WordPress Multisite? =
 
-Yes, including network activation. If you run into trouble on a particular network setup, please report it.
+Yes. Activate it on one site or network-activate it for every site. Borges adds no network or site settings, and each site's bibliographies live in its own posts. On the command line, run `wp borges` for one site with WP-CLI's `--url` option. If you run into trouble on a particular network setup, please report it.
 
 = What PHP and WordPress versions are supported? =
 
 PHP 8.1 or later and WordPress 6.4 or later. Borges is tested up to WordPress 7.2.
 
-= Can developers read or change bibliographies over the REST API or WP-CLI? =
+= Can developers work with bibliographies over the REST API, WP-CLI, or WordPress Abilities? =
 
-Yes. Borges offers read-only REST endpoints for every bibliography in a post (as JSON, plain text, or CSL-JSON), WordPress Abilities, and `wp borges` commands. Write routes that add, change, and restyle citations are available when a developer turns them on with the `bibliography_builder_enable_write_routes` filter. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details.
+Yes. All three share the same permission checks and give the same results:
+
+* **REST API.** Read every bibliography in a post as JSON, plain text, or CSL-JSON, and check it, find duplicates, or preview it in another style, under `/wp-json/bibliography/v1/`.
+* **WordPress Abilities** (WordPress 6.9 and later). Six read-only abilities let AI assistants and automation tools list, export, validate, and preview bibliographies.
+* **WP-CLI.** `wp borges list`, `export`, `validate`, and `duplicates` read; `wp borges reformat` and `deduplicate` restyle or clean up many posts at once.
+
+Changing bibliographies from outside the editor is off until a developer turns it on with the `bibliography_builder_enable_write_routes` filter. Then REST routes and eight more abilities add, edit, delete, reorder, and restyle citations, in one post or up to 25 posts per request. Every change is a preview unless you ask to save, and a save needs the post's current ETag, so it can't overwrite someone else's edit. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details.
 
 = Which translations are available? =
 

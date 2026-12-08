@@ -484,6 +484,31 @@ function bibliography_builder_json_ld_container( $work, $csl, $type ) {
 }
 
 /**
+ * A dataset's summary for schema.org `description`, from its CSL `abstract`
+ * or `note`, or '' when neither is one Google accepts.
+ *
+ * Google requires a `Dataset` to have a description of 50 to 5,000
+ * characters, so a shorter field is passed over and a longer one is cut.
+ *
+ * @since 1.24.1
+ *
+ * @param array $csl CSL-JSON item.
+ * @return string
+ */
+function bibliography_builder_json_ld_dataset_description( $csl ) {
+	foreach ( array( 'abstract', 'note' ) as $field ) {
+		$text = trim( bibliography_builder_strip_bounded( bibliography_builder_json_ld_csl_string( $csl, $field ) ) );
+
+		// Counted in characters without needing mbstring.
+		if ( preg_match( '/^.{50}/su', $text ) && preg_match( '/^.{0,5000}/su', $text, $match ) ) {
+			return $match[0];
+		}
+	}
+
+	return '';
+}
+
+/**
  * Add what save() leaves out to one cited work.
  *
  * @since 1.13.0
@@ -497,6 +522,13 @@ function bibliography_builder_json_ld_container( $work, $csl, $type ) {
 function bibliography_builder_enrich_json_ld_work( $work, $csl, $citation_id, $page_url ) {
 	$type    = bibliography_builder_json_ld_csl_string( $csl, 'type' );
 	$refined = bibliography_builder_json_ld_refined_types();
+
+	// A Dataset without a description is invalid to Google, and most cited
+	// datasets have none: those stay a CreativeWork.
+	$description = 'dataset' === $type ? bibliography_builder_json_ld_dataset_description( $csl ) : '';
+	if ( '' === $description ) {
+		unset( $refined['dataset'] );
+	}
 
 	if ( isset( $work['@type'] ) && 'CreativeWork' === $work['@type'] && isset( $refined[ $type ] ) ) {
 		$work['@type'] = $refined[ $type ];
@@ -589,6 +621,26 @@ function bibliography_builder_enrich_json_ld_work( $work, $csl, $citation_id, $p
 			$work['author'],
 			bibliography_builder_csl_field( $csl, 'author' )
 		);
+	}
+
+	if ( 'Dataset' === $work['@type'] ) {
+		$work['description'] = $description;
+
+		if ( isset( $work['author'] ) ) {
+			$work['creator'] = $work['author'];
+		}
+
+		// Google takes a URL or a CreativeWork here, not bare text.
+		$license = bibliography_builder_json_ld_csl_string( $csl, 'license' );
+		$license = trim( bibliography_builder_strip_bounded( $license ) );
+		if ( preg_match( '#^https?://\S+$#i', $license ) ) {
+			$work['license'] = $license;
+		} elseif ( '' !== $license ) {
+			$work['license'] = array(
+				'@type' => 'CreativeWork',
+				'name'  => $license,
+			);
+		}
 	}
 
 	foreach ( array( 'editor', 'translator' ) as $role ) {
@@ -875,7 +927,9 @@ function bibliography_builder_get_cited_works( $post = null, $page_url = null ) 
  * `ItemList` on the same page; the shared `@id` joins each reference to its
  * full description there. Only bibliographies that output JSON-LD count,
  * since a reference whose full description is not on the page would point
- * nowhere. Works are deduplicated by `@id`.
+ * nowhere. Works are deduplicated by `@id`. A dataset is referred to as a
+ * `CreativeWork`: Google would read a `Dataset` reference as a dataset with
+ * no description.
  *
  * @since 1.13.0
  *
@@ -888,7 +942,7 @@ function bibliography_builder_get_cited_work_refs( $post = null, $page_url = nul
 
 	foreach ( bibliography_builder_get_cited_works( $post, $page_url ) as $work ) {
 		$ref = array(
-			'@type' => $work['@type'],
+			'@type' => 'Dataset' === $work['@type'] ? 'CreativeWork' : $work['@type'],
 			'@id'   => $work['@id'],
 		);
 

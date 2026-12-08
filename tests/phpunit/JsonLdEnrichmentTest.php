@@ -594,4 +594,118 @@ final class JsonLdEnrichmentTest extends TestCase {
 		$this->assertSame( $authors, bibliography_builder_json_ld_author_particles( $authors, $names ) );
 		$this->assertSame( 'not a list', bibliography_builder_json_ld_author_particles( 'not a list', $names ) );
 	}
+
+	private const DATASET_SUMMARY = 'Monthly counts of reported cases by province, compiled from public registry filings.';
+
+	private function work( array $csl ): array {
+		return bibliography_builder_enrich_json_ld_work( bibliography_builder_save_csl_to_json_ld( $csl ), $csl, 'd', self::PAGE );
+	}
+
+	private function dataset( array $fields = array() ): array {
+		return array_merge(
+			array(
+				'type'   => 'dataset',
+				'title'  => 'Registry counts',
+				'author' => array(
+					array(
+						'family' => 'Roe',
+						'given'  => 'Ann',
+					),
+				),
+			),
+			$fields
+		);
+	}
+
+	public function test_a_dataset_without_a_usable_description_stays_a_creative_work(): void {
+		// Google requires a Dataset `description` of at least 50 characters.
+		$cases = array(
+			$this->dataset(),
+			$this->dataset( array( 'note' => 'PMID: 12345' ) ),
+			$this->dataset( array( 'abstract' => '<jats:p>' . str_repeat( 'é', 49 ) . '</jats:p>' ) ),
+		);
+
+		foreach ( $cases as $csl ) {
+			$work = $this->work( $csl );
+
+			$this->assertSame( 'CreativeWork', $work['@type'] );
+			$this->assertArrayNotHasKey( 'description', $work );
+			$this->assertArrayNotHasKey( 'creator', $work );
+			$this->assertArrayNotHasKey( 'license', $work );
+		}
+	}
+
+	public function test_a_described_dataset_carries_description_creator_and_license(): void {
+		$work = $this->work(
+			$this->dataset(
+				array(
+					'abstract' => '<jats:p>' . self::DATASET_SUMMARY . '</jats:p>',
+					'license'  => 'https://creativecommons.org/licenses/by/4.0/',
+				)
+			)
+		);
+
+		$this->assertSame( 'Dataset', $work['@type'] );
+		$this->assertSame( self::DATASET_SUMMARY, $work['description'] );
+		$this->assertSame( $work['author'], $work['creator'] );
+		$this->assertSame( 'Ann Roe', $work['creator'][0]['name'] );
+		$this->assertSame( 'https://creativecommons.org/licenses/by/4.0/', $work['license'] );
+	}
+
+	public function test_a_dataset_note_describes_it_and_a_named_license_is_a_work(): void {
+		$csl = $this->dataset(
+			array(
+				'abstract' => 'Too short.',
+				'note'     => self::DATASET_SUMMARY,
+				'license'  => 'CC BY 4.0',
+			)
+		);
+		unset( $csl['author'] );
+		$work = $this->work( $csl );
+
+		$this->assertSame( 'Dataset', $work['@type'] );
+		$this->assertSame( self::DATASET_SUMMARY, $work['description'] );
+		$this->assertArrayNotHasKey( 'creator', $work );
+		$this->assertSame(
+			array(
+				'@type' => 'CreativeWork',
+				'name'  => 'CC BY 4.0',
+			),
+			$work['license']
+		);
+	}
+
+	public function test_a_long_dataset_description_is_clipped(): void {
+		$work = $this->work( $this->dataset( array( 'abstract' => str_repeat( 'é', 5200 ) ) ) );
+
+		$this->assertSame( str_repeat( 'é', 5000 ), $work['description'] );
+	}
+
+	public function test_page_refs_never_type_a_work_as_a_bare_dataset(): void {
+		// A short reference has no `description`, so Google would flag it.
+		$content = '<!-- wp:bibliography-builder/bibliography /-->';
+		bibliography_builder_test_set_parsed_blocks(
+			$content,
+			array(
+				array(
+					'blockName'   => 'bibliography-builder/bibliography',
+					'attrs'       => array(
+						'outputJsonLd' => true,
+						'citations'    => array(
+							array(
+								'id'  => 'd',
+								'csl' => $this->dataset( array( 'abstract' => self::DATASET_SUMMARY ) ),
+							),
+						),
+					),
+					'innerBlocks' => array(),
+					'innerHTML'   => '',
+				),
+			)
+		);
+		$post = (object) array( 'post_content' => $content );
+
+		$this->assertSame( 'Dataset', bibliography_builder_get_cited_works( $post, self::PAGE )[0]['@type'] );
+		$this->assertSame( 'CreativeWork', bibliography_builder_get_cited_work_refs( $post, self::PAGE )[0]['@type'] );
+	}
 }

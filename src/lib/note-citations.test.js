@@ -225,6 +225,33 @@ describe( 'full notes', () => {
 		expect( fetcher ).toHaveBeenCalledTimes( 2 );
 	} );
 
+	it( 'sends Chicago bare page numbers and other locators as typed (#349)', async () => {
+		const fetcher = jest.fn( async ( { data } ) => ( {
+			entries: data.cslItems.map( () => ( { text: 'Note' } ) ),
+		} ) );
+
+		await fetchFullNotes(
+			[
+				{
+					styleKey: 'chicago-notes-bibliography',
+					csl: illich,
+					locator: 'pp. 12–14',
+				},
+				{
+					styleKey: 'chicago-notes-bibliography',
+					csl: hart,
+					locator: 'chap. 3',
+				},
+			],
+			fetcher
+		);
+
+		expect( fetcher.mock.calls[ 0 ][ 0 ].data.locators ).toEqual( [
+			'12–14',
+			'chap. 3',
+		] );
+	} );
+
 	it( 'rejects a response that does not match the request', async () => {
 		await expect(
 			fetchFullNotes(

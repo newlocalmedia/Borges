@@ -24,8 +24,10 @@
  *
  * Names: one author gives "Family", two give "A and B", three or more give
  * "A et al." (Chicago 18th ed.). Editors stand in when there are no authors;
- * with no names at all, the short title takes the author's place. The locator
- * is added as typed ("12", "p. 12", "chap. 3").
+ * with no names at all, the short title takes the author's place. A page
+ * locator prints in the style's own form ("p. 12" in APA 7, "12" in MLA 9;
+ * see src/lib/citation-locator.js); any other locator is added as typed
+ * ("chap. 3", "§ 4").
  *
  * Everything here returns plain text segments. The caller turns them into
  * rich text, so no HTML is ever built from entry data.
@@ -34,6 +36,7 @@
 import { stripNocase } from './nocase';
 import { getStyleDefinition } from './formatting/style-registry';
 import { stripInlineMarkup } from './formatting';
+import { cleanLocator, formatLocator } from './citation-locator';
 
 /**
  * CSL types whose titles are italic in a Chicago short note: works that stand
@@ -90,12 +93,16 @@ export const OSCOLA_CASE_TYPES = new Set( [ 'legal_case' ] );
 
 /**
  * @typedef {Object} ShortFormOptions
- * @property {string} [locator]   Page or other locator, added as typed.
- * @property {number} [number]    The entry's 1-based position (numeric
- *                                styles).
- * @property {number} [firstNote] OSCOLA only: the number of the note that
- *                                first cites the work. Given, the short form
- *                                carries the cross-reference "(n X)".
+ * @property {string}  [locator]        Page or other locator, as stored.
+ *                                      Pages print in the style's form.
+ * @property {boolean} [locatorAsTyped] Print the locator exactly as given,
+ *                                      as every style did before 1.24.1
+ *                                      (to recognize older citations).
+ * @property {number}  [number]         The entry's 1-based position (numeric
+ *                                      styles).
+ * @property {number}  [firstNote]      OSCOLA only: the number of the note that
+ *                                      first cites the work. Given, the short form
+ *                                      carries the cross-reference "(n X)".
  */
 
 /**
@@ -492,7 +499,9 @@ function getAuthorDateSegments( csl, locator, withYear ) {
  * @return {ShortFormSegment[]} Segments; never empty.
  */
 export function getShortFormSegments( csl, styleKey, options = {} ) {
-	const locator = clean( options.locator );
+	const locator = options.locatorAsTyped
+		? clean( options.locator )
+		: formatLocator( options.locator, styleKey );
 	const kind = getShortFormKind( styleKey );
 	let segments;
 
@@ -541,15 +550,15 @@ export function getShortFormText( csl, styleKey, options = {} ) {
 }
 
 /**
- * A locator as citations use and store it: plain text, spaces collapsed,
- * trimmed. The short form adds it in this form, and the "Cite" format saves
- * the same string in the link's `data-locator`.
+ * A locator as citations store it: plain text, spaces collapsed, trimmed.
+ * The "Cite" format saves this string in the link's `data-locator`; the
+ * short form prints it in the style's form (formatLocator()).
  *
  * @param {unknown} value Locator as typed.
  * @return {string} Normalized locator, or an empty string.
  */
 export function normalizeLocator( value ) {
-	return clean( value );
+	return cleanLocator( value );
 }
 
 /**

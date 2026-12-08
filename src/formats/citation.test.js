@@ -366,7 +366,7 @@ describe( 'CitationPicker', () => {
 		).toHaveProperty( 'value', 'chap. 3' );
 		expect(
 			screen.getByText(
-				'Added to the end of the citation as typed, e.g. 22, chap. 3, § 4.'
+				'Type pages alone (22 or 22–25): each style adds “p.” where it uses one. Anything else is added as typed, e.g. chap. 3, § 4.'
 			)
 		).toBeTruthy();
 		expect(

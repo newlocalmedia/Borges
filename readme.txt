@@ -49,7 +49,9 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Ready for journals and multisite networks.** Activate Borges on one site or across a whole network. There are no settings for editors to get wrong, and `wp borges` commands let a developer check or restyle every bibliography on a site.
 
-**No lock-in, no bloat.** Bibliographies are native blocks saved as plain HTML, with no shortcodes, database tables, or settings, so they read correctly in newsletters and feeds and stay put if you deactivate Borges. There is no Borges server in the middle: what you paste is read in your browser, formatting runs on your own site, and a lookup sends only the identifier to the public registry that holds the record (see External Services). Nothing loads on pages without a bibliography, and any bibliography downloads as BibTeX, BibLaTeX, RIS, or CSL-JSON.
+**No lock-in, no bloat.** Bibliographies are native blocks saved as plain HTML, with no shortcodes, database tables, or settings, so they read correctly in newsletters and feeds and stay put if you deactivate Borges. Nothing loads on pages without a bibliography, and any bibliography downloads as BibTeX, BibLaTeX, RIS, or CSL-JSON.
+
+**No middleman.** There is no Borges server between you and your sources. What you paste is read in your browser, formatting runs on your own site, and a lookup sends only the identifier to the public registry that holds the record (see External Services).
 
 = Free, and made in the open =
 

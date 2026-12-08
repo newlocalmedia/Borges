@@ -47,6 +47,10 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **No lock-in, no bloat.** No shortcodes, no database tables, no settings to manage, and nothing loaded on pages without a bibliography. Download any bibliography as BibTeX, BibLaTeX, RIS, or CSL-JSON for Zotero, EndNote, or LaTeX. Bibliographies are plain HTML, so they read correctly in newsletters and feeds, and they stay put if you deactivate Borges.
 
+**Built in blocks, not shortcodes.** The bibliography is a native block and Cite is a native text format, so what you see in the editor is what readers get. There are no bracketed codes to learn, and none left behind in your posts.
+
+**A maintainer you can reach.** Borges is made by Dan Knauss at New Local Media, in the open: every change, test, and release is public on [GitHub](https://github.com/newlocalmedia/Borges), and questions in the [support forum](https://wordpress.org/support/plugin/borges-bibliography-builder/) get answers from the person who wrote the code.
+
 = Why "Borges"? =
 
 Borges is named for Jorge Luis Borges (1899–1986), the Argentine writer and librarian who imagined an infinite library of every possible book. This one is smaller, and it's sorted.
@@ -75,6 +79,12 @@ Bare DOIs and DOI links, PubMed PMIDs and PubMed Central PMCIDs, arXiv IDs and l
 Yes. Export BibTeX or RIS from any of them (a single record or a whole `.ris` file) and paste it in. You can also paste a formatted citation copied from Google Scholar, a library catalog, or another document. If it includes a DOI or PubMed ID, Borges looks up the full record; otherwise it reads the citation into fields for you to check.
 
 To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JSON. Zotero can also pick up entries straight from the published page.
+
+= I used Academic Blogger's Toolkit. Can Borges replace it? =
+
+Yes. Academic Blogger's Toolkit is no longer maintained, and Borges does the same job in today's block editor: look up sources by DOI, PubMed ID, or ISBN, import RIS and BibTeX, add in-text citations that link to the bibliography, and switch citation styles at any time. Borges adds notes styles (Chicago notes-bibliography and OSCOLA, with real WordPress footnotes), structured data that search engines and Zotero read, and export to BibTeX, RIS, or CSL-JSON.
+
+Your older posts are not changed by installing Borges. To move a post over, export its references from your reference manager (or copy the formatted bibliography) and paste them into a Bibliography block, then add in-text citations with Cite.
 
 = Can Borges write my footnotes? =
 

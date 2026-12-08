@@ -5,7 +5,7 @@ Each source metric carries the exact command used to re-derive it. Package-size 
 identify their measurement or release-artifact source. Re-run the relevant command and update the
 number **in the same commit** whenever the underlying quantity changes.
 
-Source and LOC figures last verified: **2026-10-06** against the heading-level branch. The footprint rows are hand-measured packaging references; the distributed ZIP row records the published v1.6.0 release asset.
+Source and LOC figures last verified: **2026-10-06** against the heading-level branch. The footprint rows were measured on 2026-12-08 from the published v1.24.0 release ZIP, unpacked.
 
 ## Lines of code
 
@@ -72,12 +72,12 @@ otherwise `package:release` (and the `du -sh build` row below) fails with `canno
 
 | Component | Size | Re-derivation command |
 |---|---|---|
-| `vendor/` — citeproc-php engine + `seboettg/collection` + `myclabs/php-enum` + curated `citation-style-language/styles` & `/locales`, pruned | **792 KB** | `du -sh output/release/borges-bibliography-builder/vendor` (after `npm run package:release`) |
-| `languages/` — seed PO/MO/JSON translations | **724 KB** | `du -sh languages` |
-| `build/` — editor + frontend assets | **324 KB** | `du -sh build` |
-| PHP + `block.json` + `readme.txt` + `LICENSE` + `THIRD-PARTY-NOTICES.txt` | **~230 KB** | `cat *.php includes/*.php block.json readme.txt LICENSE THIRD-PARTY-NOTICES.txt \| wc -c` |
-| **Total installed** | **~1.9 MB** | `du -sh output/release/borges-bibliography-builder` (after `npm run package:release`) |
-| Distributed ZIP (v1.7.0 release) | **~541 KB** (553,699 bytes) | GitHub release asset metadata for [v1.7.0](https://github.com/newlocalmedia/Borges/releases/tag/v1.7.0) |
+| `vendor/` — citeproc-php engine + `seboettg/collection` + `myclabs/php-enum` + curated `citation-style-language/styles` & `/locales`, pruned | **~1.0 MB** (1,056 KB) | `du -sk output/release/borges-bibliography-builder/vendor` (after `npm run package:release`) |
+| `languages/` — seed PO/MO/JSON translations | **796 KB** | `du -sk languages` |
+| `build/` — editor + frontend assets | **508 KB** | `du -sk build` |
+| PHP + `block.json` + `readme.txt` + `LICENSE` + `THIRD-PARTY-NOTICES.txt` | **~650 KB** (665,932 bytes) | `cat *.php includes/*.php block.json readme.txt LICENSE THIRD-PARTY-NOTICES.txt \| wc -c` |
+| **Total installed** | **~3.1 MB** | `du -sh output/release/borges-bibliography-builder` (after `npm run package:release`) |
+| Distributed ZIP (v1.24.0 release) | **~715 KB** (732,587 bytes) | GitHub release asset metadata for [v1.24.0](https://github.com/newlocalmedia/Borges/releases/tag/v1.24.0) |
 
 The source tree's `packages/` directory (60 KB) is **not** a separate shipped component: the
 release script (`scripts/package-release.sh`) Composer-installs those path packages into
@@ -101,12 +101,12 @@ path therefore adds **zero** database queries and **zero** citeproc/PHP formatti
 | Overhead on the frontend (per published page) | Value | Re-derivation |
 |---|---|---|
 | Additional database queries | **0** | Static save; nothing on the block runs on the frontend — see audit below |
-| REST calls | **0** | `POST /format`, `GET /pmid/{pmid}`, `GET /pmcid/{pmcid}`, `GET /arxiv`, `GET /isbn/{isbn}`, `GET /catalog`, and `GET /archive` fire only in the editor |
+| REST calls | **0** | `POST /format`, `GET /pmid/{pmid}`, `GET /pmcid/{pmcid}`, `GET /arxiv`, `GET /isbn/{isbn}`, `GET /catalog`, `GET /archive`, and `GET /datacite` fire only in the editor |
 | `render_callback` invocations | **0** | Block registers no server render |
 | Autoloaded options / registered settings | **0** | No `add_option`/`update_option`/`register_setting` |
 | Cron events | **0** | No `wp_schedule_event` |
 | Custom post types / custom tables | **0** | No `register_post_type` / `dbDelta` |
-| Enqueued frontend assets (only when block present) | `view.js` 3,183 bytes + `style-index.css` 3,171 bytes, no script dependencies (`view.js` builds the Cite / Export panels from saved data, and their labels are translated server-side as the block renders, so no `wp-i18n` or `wp-hooks`) | `wc -c build/view.js build/style-index.css` |
+| Enqueued frontend assets (only when block present) | `view.js` 3,183 bytes + `style-index.css` 4,297 bytes, no script dependencies (`view.js` builds the Cite / Export panels from saved data, and their labels are translated server-side as the block renders, so no `wp-i18n` or `wp-hooks`) | `wc -c build/view.js build/style-index.css` |
 
 Persistence/hook audit — no persistent settings, options, cron, CPTs, or custom tables
 (expected output: **NONE**):

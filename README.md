@@ -8,7 +8,7 @@
 [![CI](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml)
 [![Runtime matrix](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
 [![CodeQL](https://github.com/newlocalmedia/Borges/actions/workflows/codeql.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/codeql.yml)
-[![codecov](https://codecov.io/gh/dknauss/Borges/branch/main/graph/badge.svg?token=2MSXL46VTF)](https://codecov.io/gh/dknauss/Borges)
+[![codecov](https://codecov.io/gh/newlocalmedia/Borges/branch/main/graph/badge.svg)](https://codecov.io/gh/newlocalmedia/Borges)
 [![Playground: Release](https://img.shields.io/badge/Playground-Release-3858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json)
 [![Playground: Main build](https://img.shields.io/badge/Playground-Main%20build-8858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-main.json)
 [![WordPress.org](https://img.shields.io/badge/WordPress.org-Install-21759b.svg?logo=wordpress&logoColor=white)](https://wordpress.org/plugins/borges-bibliography-builder/)
@@ -82,10 +82,10 @@ Borges is a static-output block: formatted bibliography HTML, JSON-LD, and COinS
 
 | Metric | Value |
 |---|---|
-| First-party PHP | ~920 LOC main plugin file; ~19,300 LOC total with `includes/` |
-| JS source (`src/`, excluding tests and stories) | ~23,600 LOC |
+| First-party PHP | ~920 LOC main plugin file; ~20,000 LOC of first-party PHP in all |
+| JS source (`src/`, excluding tests and stories) | ~23,700 LOC |
 | Frontend runtime shipped to visitors | `view.js` ~3.1 KB + `style-index.css` ~4.2 KB, no script dependencies, enqueued only when the block is present |
-| Installed footprint | ~3.0 MB (`vendor/` ~1.0 MB, translations ~796 KB, `includes/` ~644 KB, build assets ~508 KB) |
+| Installed footprint | ~3.1 MB (`vendor/` ~1.0 MB, translations ~796 KB, build assets ~508 KB, PHP and readme ~650 KB) |
 | Distributed ZIP (v1.24.0 release) | ~715 KB (732,587 bytes) |
 | **Added DB queries per page** | **0** — regardless of block or citation count |
 | Autoloaded options / registered settings / cron / custom tables / custom post types | none |

@@ -245,8 +245,9 @@ Deferred / demand-gated:
     RIS/BibTeX are insufficient; treat as medium/low priority because EndNote
     describes the XML format as proprietary and primarily for EndNote-to-EndNote
     transfer.
--   **NBIB / MEDLINE** — consider import after PMID support if biomedical users
-    request batch PubMed workflows; defer export unless there is clear demand.
+-   **NBIB / MEDLINE** — import is on the roadmap (owner, 2026-12-08; see
+    "Added by the owner on 2026-12-08"); defer export unless there is clear
+    demand.
 -   **CIW / Web of Science tagged** — defer until bibliometrics/Web of Science
     users request it; Web of Science already offers RIS/BibTeX paths that the
     plugin supports.
@@ -545,9 +546,37 @@ Chicago author-date 1%.
     - push fr_FR, de_DE, es_ES, pt_BR, and ja on translate.wordpress.org
       against the current Stable strings. Human-translator work, not code
 
-Still parked: EndNote's own exports (#200, needs a trial license), Papers,
-RefWorks, and BibDesk exports once samples exist, NBIB (PubMed's MEDLINE
-format), a URL resolver, Option B child blocks, the remaining "Evaluate"
+### Added by the owner on 2026-12-08
+
+After the wp.org partner scan, the owner moved these onto the roadmap, no
+longer waiting for a user to ask:
+
+-   **EndNote tagged (`.enw`) import**, beside the EndNote BibTeX and RIS
+    exports Borges already reads. Real EndNote samples for the corpus are
+    [#200](https://github.com/newlocalmedia/Borges/issues/200) (needs a trial
+    or a licensed user); build the reader once those exist.
+-   **NBIB / MEDLINE import** (PubMed's "Citation manager" download), so a
+    PubMed search result can be pasted whole. One PMID per line already
+    works; NBIB brings fields PubMed's CSL omits.
+-   **Nature and AMA styles** (item 2.3 above, now committed), written from
+    their manuals like the others; AMA is close to Vancouver.
+
+-   **An ability that inserts an in-text citation** (`borges/insert-citation`
+    or similar), so agents stop hand-writing Cite link markup (the agent skill
+    in `skills/borges/` documents that markup in the meantime). Build it with
+    note citations PR 4, not before: it needs a PHP port of
+    `citation-short-form.js` pinned by parity fixtures, a way to name the
+    insertion point in arbitrary paragraph HTML (anchor text plus block
+    index), numeric renumbering, and, for notes styles, writing core
+    `footnotes` meta. Ship the read side first (list a post's in-text and note
+    citations, and a server-side Update citations), then insert.
+
+The readme now also answers "I used Academic Blogger's Toolkit. Can Borges
+replace it?" A converter for that plugin's stored citations stays
+unscheduled until someone brings a sample site.
+
+Still parked: Papers, RefWorks, and BibDesk exports once samples exist, a
+URL resolver, Option B child blocks, the remaining "Evaluate"
 identifiers (ISSN, ORCID enrichment), niche media identifiers, the PHP 8.x
 floor (todo `2026-10-14-research-php-8x-floor.md`), and the Secrets API key
 lookup.

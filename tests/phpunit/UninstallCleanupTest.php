@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * @package BibliographyBuilder
  */
 
-require_once dirname( __DIR__, 2 ) . '/uninstall-cleanup.php';
+require_once dirname( __DIR__, 2 ) . '/includes/uninstall-cleanup.php';
 
 // ── Minimal mocks for WP functions not provided by bootstrap.php ───────────────
 

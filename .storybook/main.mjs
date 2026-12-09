@@ -9,7 +9,7 @@
  *
  * Stories live beside their components as `*.stories.js`. None of this
  * ships: the release ZIP copies only the plugin's runtime files
- * (scripts/package-release.sh), and .distignore leaves `.storybook/` out.
+ * (scripts/package-release.sh), so `.storybook/` stays out.
  */
 
 /** @type { import('@storybook/react-vite').StorybookConfig } */

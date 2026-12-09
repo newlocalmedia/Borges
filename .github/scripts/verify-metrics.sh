@@ -86,7 +86,7 @@ check "JS source lines" "$(doc_value 'JS source')" "$actual_js"
 # The doc claims zero persistent settings, options, cron events, CPTs, or custom
 # tables. That claim underpins the "0 additional queries" runtime figure, so it is
 # worth enforcing rather than trusting. tools/ is left out: it is not in the
-# release package (.distignore), and the trace site it builds
+# release package (scripts/package-release.sh), and the trace site it builds
 # (tools/yoast-nlweb-trace) has to configure WordPress and the plugins it tests.
 
 persistence_hits="$(grep -rEl \

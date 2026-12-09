@@ -5,7 +5,7 @@ language models, and assistive technology that a plain HTML list of the same
 citations does not, and what does it cost? These scripts answer the parts of
 that question that can be measured, reproducibly, without a WordPress install.
 
-Not part of the plugin package (`tools/` is in `.distignore`).
+Not part of the plugin package (`scripts/package-release.sh` copies only runtime files).
 
 ## What it compares
 

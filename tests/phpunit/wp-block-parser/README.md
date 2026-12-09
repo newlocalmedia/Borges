@@ -10,4 +10,4 @@ WordPress install:
 
 Source: WordPress/WordPress `wp-includes/` at 8e52502 (7.2-alpha-63945).
 WordPress is GPL-2.0-or-later, like this plugin. These files are test-only and
-never ship (`tests/` is in `.distignore`).
+never ship (`scripts/package-release.sh` copies only runtime files).

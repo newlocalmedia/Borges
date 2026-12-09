@@ -22,7 +22,7 @@
  * Runs on the PHPUnit bootstrap's WordPress stubs, so it needs no WordPress
  * install: `composer install`, then `php tools/markup-value/render.php`.
  *
- * Not part of the plugin package (tools/ is in .distignore).
+ * Not part of the plugin package (scripts/package-release.sh copies only runtime files).
  *
  * @package BibliographyBuilder
  */

@@ -9,7 +9,7 @@ universe...".
 Nothing here ships or deploys:
 
 - The release ZIP (`scripts/package-release.sh`) copies only runtime files, and
-  `.distignore` lists `docs`.
+  `.gitattributes` marks `docs/` `export-ignore`.
 - The WordPress.org deploy (`wp-deploy.yml`) publishes `.wordpress-org/` only.
 - ESLint and Prettier skip this folder, so the old scripts stay as they were.
 

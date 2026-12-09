@@ -31,7 +31,7 @@ if ( ! function_exists( 'bibliography_builder_uninstall_cleanup' ) ) {
 			);
 
 			foreach ( $site_ids as $site_id ) {
-				switch_to_blog( (int) $site_id );
+				switch_to_blog( $site_id );
 				bibliography_builder_delete_transient_rows();
 				restore_current_blog();
 			}

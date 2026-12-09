@@ -116,7 +116,7 @@ grep -rEl "add_option|update_option|register_setting|register_post_type|dbDelta|
   --include='*.php' . | grep -vE 'vendor|tests|node_modules|^\./tools/'
 ```
 
-`tools/` is excluded because it is not in the release package (`.distignore`); the
+`tools/` is excluded because it is not in the release package (`scripts/package-release.sh`); the
 Yoast/NLWeb trace in `tools/yoast-nlweb-trace/` sets options on the throwaway site it builds.
 
 **One caveat on `wp_options`.** On every store, the plugin's editor-time cache

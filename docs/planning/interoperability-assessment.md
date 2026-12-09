@@ -17,7 +17,7 @@ One item fixes a real failure that users hit today.
 |---|---|---|---|
 | 1 | DataCite (and mEDRA) DOI lookup | **Do next.** DOIs for datasets, software, and Zenodo/figshare/Dryad deposits fail today because Borges asks only Crossref. | Small to medium |
 | 2 | DPUB-ARIA `doc-biblioref` on in-text citations | **Do, cheaply.** One attribute on the Cite format's link, plus a render filter for older posts. Modest screen reader gain, real gain for EPUB and semantic consumers. | Small |
-| 3 | CSL-JSON round-trip contract | **Do as a test, not a feature.** Import and export already exist; pin them with a round-trip test and document which fields are kept. | Small |
+| 3 | CSL-JSON round-trip contract | **Done (December 2026).** `src/lib/csl-json-round-trip.test.js` and `tests/phpunit/CslRoundTripTest.php`; SPEC.md, "CSL-JSON round trips", lists the rewrites. | Small |
 | 4 | PubMed NBIB / MEDLINE import | **Wait for demand.** A line-per-PMID paste already covers PubMed batches. | Small to medium |
 | 5 | Schema.org vs COinS precedence | **Done; write the rule down** (below). | None |
 | 6 | ISSN lookup | **Don't.** An ISSN names a journal, not a work. Keep carrying it in output. | — |

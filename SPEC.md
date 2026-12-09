@@ -166,6 +166,20 @@ Each item in the `citations` array:
 | `inputFormat`     | enum             | `"doi"`, `"pmid"`, `"bibtex"`, `"freetext"`, or `"manual"`                                                                                                                                                                                                                |
 | `parseWarnings`   | array            | Warning codes attached to imported records that need extra user review.                                                                                                                                                                                                  |
 
+### CSL-JSON round trips
+
+A bibliography downloaded as CSL-JSON and pasted back gives the same records, field for field: the CSL-JSON export is the stored `csl` objects (in the style's sort order), and every import passes through the same sanitizer, which leaves an already-stored record unchanged. Fields Borges does not use (`original-date`, `translator`, `abstract`, and the rest) pass through. The PHP sanitizer that the write routes, abilities, and WP-CLI apply leaves stored records unchanged too.
+
+The first import makes these rewrites on purpose, and keeps them after that:
+
+-   Date parts become numbers (`"2020"` → `2020`); Zotero and Better BibTeX write years as strings.
+-   Markup is stripped from string fields (`<b>Deep</b> learning` → `Deep learning`).
+-   A journal abbreviation is one string in `container-title-short`: Zotero's `journalAbbreviation` is renamed, and a list keeps its first entry.
+-   `annote` keeps only `<i>…</i>` (`<em>` becomes `<i>`), with Unix line endings and one blank line between paragraphs; an annotation with no text is dropped.
+-   Records with no known CSL `type` are refused, and reported by position.
+
+`src/lib/csl-json-round-trip.test.js` checks this over every file in the reference-manager corpus and writes the stored records to `tests/fixtures/csl-round-trip/stored.json`, which `tests/phpunit/CslRoundTripTest.php` runs through the PHP sanitizer.
+
 ---
 
 ## Editor UX

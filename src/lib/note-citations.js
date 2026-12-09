@@ -41,7 +41,7 @@ import {
 	setLocatorOnTag,
 } from './citation-update';
 import { formatLocator } from './citation-locator';
-import { getDisplaySegments } from './formatting';
+import { getDisplaySegments, getRomanContainerTypes } from './formatting';
 import { getNotePositions } from './note-positions';
 import { collectCitableBibliographies } from './citation-entries';
 
@@ -470,15 +470,19 @@ export async function fetchFullNotes( wanted, fetcher = apiFetch ) {
 /**
  * A full note as text segments, titles in italics, matched the way save()
  * matches them in the bibliography. Acts, statutory instruments, bills, and
- * treaties stay roman, as both notes styles print them.
+ * treaties stay roman, as both notes styles print them, and so do the
+ * container titles the style lists in `romanContainerTitles` (OSCOLA's
+ * journal names).
  *
  * @since 1.24.0
+ * @since 1.24.1 Takes the style key.
  *
- * @param {Object} csl  CSL-JSON item.
- * @param {string} text The full note, as plain text.
+ * @param {Object} csl        CSL-JSON item.
+ * @param {string} text       The full note, as plain text.
+ * @param {string} [styleKey] Notes style key.
  * @return {Array<{text: string, italic: boolean}>} Segments.
  */
-export function getFullNoteSegments( csl, text ) {
+export function getFullNoteSegments( csl, text, styleKey = '' ) {
 	return getDisplaySegments(
 		{ csl, formattedText: text },
 		{
@@ -489,6 +493,9 @@ export function getFullNoteSegments( csl, text ) {
 			caseFoldedItalics: true,
 			reviewedTitleItalics: true,
 			romanTitles: OSCOLA_ROMAN_TITLE_TYPES.has( csl?.type ),
+			romanContainerTypes: styleKey
+				? getRomanContainerTypes( styleKey )
+				: [],
 		}
 	);
 }
@@ -522,7 +529,7 @@ export function getNoteCitationSegments( entry, locator, form ) {
 
 		return text === undefined || text === ''
 			? null
-			: getFullNoteSegments( entry.csl, text );
+			: getFullNoteSegments( entry.csl, text, entry.styleKey );
 	}
 
 	return getShortFormSegments( entry.csl, entry.styleKey, {

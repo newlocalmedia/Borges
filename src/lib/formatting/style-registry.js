@@ -41,6 +41,23 @@ export function getStyleDefinition( styleKey = DEFAULT_CITATION_STYLE ) {
 }
 
 /**
+ * CSL types whose container title a style leaves roman, where Borges
+ * otherwise italicizes it: OSCOLA sets journal names in roman type (OSCOLA 5,
+ * §3.3), while newspapers, magazines, and the books chapters appear in stay
+ * italic. From `romanContainerTitles` in includes/styles.json.
+ *
+ * @since 1.24.1
+ *
+ * @param {string} [styleKey=DEFAULT_CITATION_STYLE] Style key.
+ * @return {string[]} CSL types; empty for most styles.
+ */
+export function getRomanContainerTypes( styleKey = DEFAULT_CITATION_STYLE ) {
+	const types = getStyleDefinition( styleKey ).romanContainerTitles;
+
+	return Array.isArray( types ) ? types : [];
+}
+
+/**
  * Get the list semantics (ol/ul) for a citation style.
  *
  * @param {string} [styleKey=DEFAULT_CITATION_STYLE] Style key.

@@ -148,6 +148,7 @@
 			"repeatedAuthors": "firstAuthor",
 			"chronologicalAuthors": true,
 			"shortForm": "oscola",
+			"romanContainerTitles": [ "article-journal" ],
 			"groups": [
 				{
 					"key": "cases",

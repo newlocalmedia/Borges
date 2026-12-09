@@ -140,6 +140,47 @@ const FIXTURE_ATTRIBUTES = {
  * so its fixture is one; under FIXTURE_ATTRIBUTES it would match v00 exactly.
  */
 const FIXTURE_ATTRIBUTES_BY_VERSION = {
+	// v22 froze save() from before OSCOLA left journal names roman (#339).
+	// Only an OSCOLA list with a journal article changes, so its fixture is
+	// one beside a book (whose title stays italic); under FIXTURE_ATTRIBUTES
+	// it would match v00 exactly.
+	22: {
+		...FIXTURE_ATTRIBUTES,
+		citationStyle: 'oscola',
+		headingText: 'Bibliography',
+		citations: [
+			{
+				id: 'fuller1958',
+				csl: {
+					id: 'fuller1958',
+					type: 'article-journal',
+					title: 'Positivism and Fidelity to Law: A Reply to Professor Hart',
+					'container-title': 'Harvard Law Review',
+					volume: '71',
+					page: '630',
+					author: [ { family: 'Fuller', given: 'Lon L.' } ],
+					issued: { 'date-parts': [ [ 1958 ] ] },
+				},
+				formattedText:
+					'Fuller LL, ‘Positivism and Fidelity to Law: A Reply to Professor Hart’ (1958) 71 Harvard Law Review 630',
+				displayOverride: null,
+			},
+			{
+				id: 'hart1961',
+				csl: {
+					id: 'hart1961',
+					type: 'book',
+					title: 'The Concept of Law',
+					publisher: 'Clarendon Press',
+					author: [ { family: 'Hart', given: 'H. L. A.' } ],
+					issued: { 'date-parts': [ [ 1961 ] ] },
+				},
+				formattedText:
+					'Hart HLA, The Concept of Law (Clarendon Press 1961)',
+				displayOverride: null,
+			},
+		],
+	},
 	// v21 froze save() from before a review's reviewed title was italicized
 	// (#308). Only a review whose text prints that title changes, so its
 	// fixture is a book review beside a book; under FIXTURE_ATTRIBUTES it

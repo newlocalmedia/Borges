@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, footnotes, academic, zotero
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 1.24.0
+Stable tag: 1.24.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -205,6 +205,11 @@ Borges looks up citation metadata only when you add an identifier in the block e
 
 == Changelog ==
 
+= 1.24.1 =
+* **Fixed:** page numbers in **Cite** citations print in each style's form: “p. 12” in APA 7, Harvard, ABNT, IEEE, and Vancouver, and “12” in Chicago, MLA 9, and OSCOLA, whatever was typed. **Update citations** corrects citations saved earlier.
+* **Fixed:** a cited dataset no longer causes Google Search Console errors. It is marked as a schema.org `Dataset` only when its record has a description, and then also names its creators and licence; otherwise it is a `CreativeWork`. Published posts are corrected without being re-saved.
+* **Changed:** a clearer plugin description, with quick links and a new FAQ for people moving from Academic Blogger's Toolkit.
+
 = 1.24.0 =
 * **Added:** footnote citations for Chicago Notes-Bibliography and OSCOLA. **Cite** can add a WordPress footnote at the cursor and fill it in: the full citation the first time a note cites a work, the short form after that (“Hart (n 1) 140” in OSCOLA). **Update citations** keeps every note's form right as notes move.
 * **Added:** OSCOLA in-text citations use OSCOLA's own short form (“Hart 135”) instead of Chicago's.
@@ -330,6 +335,9 @@ Borges looks up citation metadata only when you add an identifier in the block e
 For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 1.24.1 =
+Page numbers print in each citation style's form, and cited datasets no longer cause Google Search Console errors. Existing blocks stay valid. No configuration changes required.
 
 = 1.24.0 =
 Footnote citations for Chicago and OSCOLA, OSCOLA's own short form, cleaner Jetpack Search results, and working arXiv lookups. Tested up to WordPress 7.2. Existing blocks stay valid. No configuration changes required.

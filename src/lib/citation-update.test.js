@@ -263,7 +263,9 @@ describe( 'updateCitationsInHtml', () => {
 		);
 
 		expect( html ).toBe(
-			`${ link( 'borges', '4' ) }[1, 4]</a> ${ link( 'illich' ) }[2]</a>`
+			`${ link( 'borges', '4' ) }[1, p. 4]</a> ${ link(
+				'illich'
+			) }[2]</a>`
 		);
 		expect( counts.updated ).toBe( 2 );
 		expect( counts.reworded ).toBe( 2 );
@@ -284,7 +286,9 @@ describe( 'updateCitationsInHtml', () => {
 		);
 
 		expect( html ).toBe(
-			`${ link( 'illich', '3' ) }[3, 3]</a>, ${ link( 'grafton' ) }[2]</a>`
+			`${ link( 'illich', '3' ) }[3, p. 3]</a>, ${ link(
+				'grafton'
+			) }[2]</a>`
 		);
 	} );
 
@@ -310,6 +314,79 @@ describe( 'updateCitationsInHtml', () => {
 		}
 	} );
 
+	it( 'prints a page locator in each style’s form (#349)', () => {
+		let html = `${ link( 'illich', 'p. 12' ) }(Illich 1973, p. 12)</a>`;
+
+		for ( const [ styleKey, expected ] of [
+			[ 'mla-9', '(Illich 12)' ],
+			[ 'chicago-author-date', '(Illich 1973, 12)' ],
+			[ 'ieee', '[1, p. 12]' ],
+			[
+				'chicago-notes-bibliography',
+				'Illich, <em>Tools for Conviviality</em>, 12',
+			],
+			[ 'harvard', '(Illich 1973, p. 12)' ],
+		] ) {
+			const result = updateCitationsInHtml(
+				html,
+				entriesFor( styleKey, [ [ 'illich', illich ] ] )
+			);
+
+			html = result.html;
+			// data-locator keeps what the writer typed.
+			expect( html ).toBe(
+				`${ link( 'illich', 'p. 12' ) }${ expected }</a>`
+			);
+			expect( result.counts.reworded ).toBe( 0 );
+		}
+	} );
+
+	it( 'adds the page label a bare locator lacks in APA 7', () => {
+		const { html, counts } = updateCitationsInHtml(
+			`${ link( 'illich', '12–14' ) }(Illich 12–14)</a>`,
+			entriesFor( 'apa-7', [ [ 'illich', illich ] ] )
+		);
+
+		expect( html ).toBe(
+			`${ link( 'illich', '12–14' ) }(Illich 1973, pp. 12–14)</a>`
+		);
+		expect( counts.stale ).toBe( 1 );
+	} );
+
+	it( 'fixes citations saved before 1.24.1 with the locator as typed', () => {
+		// Typed "p. 12" under APA, then switched to MLA 9 by 1.24.0's
+		// Update citations: the text kept "p.".
+		const { html, counts } = updateCitationsInHtml(
+			`${ link( 'illich', 'p. 12' ) }(Illich p. 12)</a> ${ link(
+				'grafton',
+				'15'
+			) }[2, 15]</a>`,
+			entriesFor( 'mla-9', [
+				[ 'grafton', grafton ],
+				[ 'illich', illich ],
+			] )
+		);
+
+		expect( html ).toBe(
+			`${ link( 'illich', 'p. 12' ) }(Illich 12)</a> ${ link(
+				'grafton',
+				'15'
+			) }(Grafton 15)</a>`
+		);
+		expect( counts ).toMatchObject( { updated: 2, reworded: 0, stale: 2 } );
+	} );
+
+	it( 'leaves a current labelled citation alone', () => {
+		const html = `${ link( 'illich', '12' ) }(Illich 1973, p. 12)</a>`;
+		const { html: after, counts } = updateCitationsInHtml(
+			html,
+			entriesFor( 'apa-7', [ [ 'illich', illich ] ] )
+		);
+
+		expect( after ).toBe( html );
+		expect( counts.unchanged ).toBe( 1 );
+	} );
+
 	it( 'writes a recovered legacy locator, and skips unrecoverable ones', () => {
 		const { html, counts } = updateCitationsInHtml(
 			`${ link( 'illich' ) }(Illich 1973, 22)</a> ${ link(
@@ -322,7 +399,7 @@ describe( 'updateCitationsInHtml', () => {
 		);
 
 		expect( html ).toBe(
-			`${ link( 'illich', '22' ) }[2, 22]</a> ${ link(
+			`${ link( 'illich', '22' ) }[2, p. 22]</a> ${ link(
 				'grafton'
 			) }Grafton’s essay</a>`
 		);
@@ -451,7 +528,7 @@ describe( 'planCitationUpdates', () => {
 			{
 				clientId: 'p2',
 				attributes: {
-					content: `${ link( 'grafton', '5' ) }[2, 5]</a>`,
+					content: `${ link( 'grafton', '5' ) }[2, p. 5]</a>`,
 				},
 			},
 		] );

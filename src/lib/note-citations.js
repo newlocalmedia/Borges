@@ -28,7 +28,6 @@ import apiFetch from '@wordpress/api-fetch';
 
 import {
 	OSCOLA_ROMAN_TITLE_TYPES,
-	getShortFormKind,
 	getShortFormSegments,
 	getShortFormText,
 	normalizeLocator,
@@ -41,6 +40,7 @@ import {
 	isGeneratedText,
 	setLocatorOnTag,
 } from './citation-update';
+import { formatLocator } from './citation-locator';
 import { getDisplaySegments } from './formatting';
 import { getNotePositions } from './note-positions';
 import { collectCitableBibliographies } from './citation-entries';
@@ -373,18 +373,18 @@ export function clearFullNoteCache() {
 }
 
 /**
- * The pinpoint as the full-note layout receives it: OSCOLA's without "p.".
+ * The pinpoint as the full-note layout receives it: pages in the style's
+ * form (both notes styles print bare page numbers, so a stored "p. 12" is
+ * sent as "12"), anything else as typed.
+ *
+ * @since 1.24.1 Strips page labels for Chicago too, not only OSCOLA.
  *
  * @param {string} styleKey Style key.
  * @param {string} locator  Pinpoint as stored.
  * @return {string} Pinpoint to send.
  */
 function getRequestLocator( styleKey, locator ) {
-	const clean = normalizeLocator( locator );
-
-	return getShortFormKind( styleKey ) === 'oscola'
-		? clean.replace( /^pp?\.\s*(?=\S)/i, '' )
-		: clean;
+	return formatLocator( locator, styleKey );
 }
 
 /**

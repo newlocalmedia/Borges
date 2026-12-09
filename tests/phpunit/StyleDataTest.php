@@ -39,9 +39,9 @@ final class StyleDataTest extends TestCase {
 
 		foreach ( $styles as $key => $style ) {
 			// `groups`, `sentenceCase`, `repeatedAuthors`, `repeatedAuthorMarks`,
-			// `chronologicalAuthors`, and `shortForm` are optional; the tests
-			// below check them.
-			unset( $style['groups'], $style['sentenceCase'], $style['repeatedAuthors'], $style['repeatedAuthorMarks'], $style['chronologicalAuthors'], $style['shortForm'] );
+			// `chronologicalAuthors`, `shortForm`, and `pageLabel` are
+			// optional; the tests below check them.
+			unset( $style['groups'], $style['sentenceCase'], $style['repeatedAuthors'], $style['repeatedAuthorMarks'], $style['chronologicalAuthors'], $style['shortForm'], $style['pageLabel'] );
 
 			$this->assertSame( array_keys( self::FIELDS ), array_keys( $style ), $key );
 			$this->assertIsBool( $style['enabled'], $key );
@@ -226,6 +226,26 @@ final class StyleDataTest extends TestCase {
 		}
 
 		$this->assertSame( array( 'oscola' => 'oscola' ), $forms );
+	}
+
+	/**
+	 * `pageLabel` (src/lib/citation-locator.js, #349) marks the styles whose
+	 * in-text page locators read "p. 12" rather than "12": APA 7, Harvard,
+	 * ABNT, IEEE, and Vancouver. Chicago, MLA 9, and OSCOLA print bare pages.
+	 */
+	public function test_page_label_is_well_formed() {
+		$on = array();
+
+		foreach ( bibliography_builder_get_style_data()['styles'] as $key => $style ) {
+			if ( ! isset( $style['pageLabel'] ) ) {
+				continue;
+			}
+
+			$this->assertTrue( $style['pageLabel'], "$key: pageLabel is true or absent" );
+			$on[] = $key;
+		}
+
+		$this->assertSame( array( 'apa-7', 'harvard', 'ieee', 'vancouver', 'abnt' ), $on );
 	}
 
 	public function test_sentence_case_is_well_formed() {

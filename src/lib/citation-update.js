@@ -20,6 +20,11 @@
  *   selected and linked by hand ("as Hart argues"), so it counts as generated
  *   only in an OSCOLA bibliography; with a locator ("Hart 135") it counts in
  *   any style.
+ * - A page locator prints in the bibliography style's form ("p. 12" or "12";
+ *   src/lib/citation-locator.js), so a citation counts as generated with its
+ *   locator as typed (how every style printed it before 1.24.1), with a page
+ *   label, or without one. An update then prints it the current style's way,
+ *   and `data-locator` keeps what the writer typed.
  * - The locator comes from the link's `data-locator`. A citation made before
  *   `data-locator` existed has none; its locator is recovered by matching the
  *   text against each family's short form with a locator in it. The OSCOLA
@@ -40,6 +45,7 @@ import {
 	getShortFormText,
 	normalizeLocator,
 } from './citation-short-form';
+import { getLocatorVariants } from './citation-locator';
 import { collectCitableBibliographies } from './citation-entries';
 import { BIBLIOGRAPHY_BLOCK_NAME } from './stable-ids';
 
@@ -233,15 +239,21 @@ export function findCitationLinks( html ) {
 }
 
 /**
- * The texts the non-numeric families give an entry with a locator.
+ * The texts the non-numeric families give an entry with a locator printed
+ * exactly as given.
  *
  * @param {Object} csl     CSL-JSON item.
- * @param {string} locator Locator.
+ * @param {string} locator Locator, as printed.
  * @return {string[]} Texts, normalized.
  */
 function getFamilyTexts( csl, locator ) {
 	return FAMILY_SAMPLE_STYLES.map( ( styleKey ) =>
-		normalizeText( getShortFormText( csl, styleKey, { locator } ) )
+		normalizeText(
+			getShortFormText( csl, styleKey, {
+				locator,
+				locatorAsTyped: true,
+			} )
+		)
 	);
 }
 
@@ -269,9 +281,15 @@ function isNumericText( text, locator ) {
  * @return {boolean} True when it matches.
  */
 export function isGeneratedText( text, csl, locator, styleKey = '' ) {
+	// The locator as typed, and a page locator with and without "p."/"pp.".
+	const printed = getLocatorVariants( locator );
+
 	if (
-		getFamilyTexts( csl, locator ).includes( text ) ||
-		isNumericText( text, locator )
+		printed.some(
+			( variant ) =>
+				getFamilyTexts( csl, variant ).includes( text ) ||
+				isNumericText( text, variant )
+		)
 	) {
 		return true;
 	}
@@ -279,8 +297,15 @@ export function isGeneratedText( text, csl, locator, styleKey = '' ) {
 	return GENERATED_ONLY_SAMPLE_STYLES.some(
 		( sampleKey ) =>
 			( locator || sampleKey === styleKey ) &&
-			normalizeText( getShortFormText( csl, sampleKey, { locator } ) ) ===
-				text
+			printed.some(
+				( variant ) =>
+					normalizeText(
+						getShortFormText( csl, sampleKey, {
+							locator: variant,
+							locatorAsTyped: true,
+						} )
+					) === text
+			)
 	);
 }
 

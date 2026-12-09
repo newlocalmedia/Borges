@@ -264,7 +264,7 @@ function bibliography_builder_save_container_title_types() {
  *
  * @since 1.24.1
  *
- * @param string $style_key Style key.
+ * @param mixed $style_key Style key; anything else gives the default style's list.
  * @return string[]
  */
 function bibliography_builder_save_roman_container_types( $style_key ) {

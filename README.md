@@ -97,6 +97,7 @@ Editor-time PMID and formatting results are cached in the object cache and in sh
 
 ## Recent Release Highlights
 
+- **1.24.1** — Page numbers print in each style's form; OSCOLA journal names in roman type; cited datasets pass Google's Dataset checks; uninstalling clears Borges' cache.
 - **1.24.0** — Footnote citations for Chicago and OSCOLA; OSCOLA's own short form; Jetpack Search results without bibliography data; lookups that identify Borges, so arXiv answers again; tested up to WordPress 7.2.
 - **1.23.1** — Fixes an editor freeze on pastes with a very long run of initials.
 - **1.23.0** — Italic titles in annotations, which are now set off from their citations; DataCite DOIs for datasets and software; ABNT and OSCOLA citations paste as text.

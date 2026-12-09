@@ -156,6 +156,8 @@ Yes. All three share the same permission checks and give the same results:
 
 Changing bibliographies from outside the editor is off until a developer turns it on with the `bibliography_builder_enable_write_routes` filter. Then REST routes and eight more abilities add, edit, delete, reorder, and restyle citations, in one post or up to 25 posts per request. Every change is a preview unless you ask to save, and a save needs the post's current ETag, so it can't overwrite someone else's edit. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details.
 
+To teach an AI assistant all of this, install the [Borges agent skill](https://github.com/newlocalmedia/Borges/tree/main/skills/borges) from the repository. It tells the assistant to check before it writes, preview every change, and add citations as verified records rather than invented ones.
+
 = Which translations are available? =
 
 The Languages list on this page shows the published language packs. Borges's interface is translation-ready, and new languages appear as community translations are approved on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/borges-bibliography-builder/). See [Language Support](https://github.com/newlocalmedia/Borges#language-support) in the README for the seed translation files included with the plugin.

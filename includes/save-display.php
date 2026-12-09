@@ -258,6 +258,26 @@ function bibliography_builder_save_container_title_types() {
 }
 
 /**
+ * `getRomanContainerTypes()`: CSL types whose container title a style leaves
+ * roman, from `romanContainerTitles` in includes/styles.json. OSCOLA sets
+ * journal names in roman type (#339).
+ *
+ * @since 1.24.1
+ *
+ * @param mixed $style_key Style key; anything else gives the default style's list.
+ * @return string[]
+ */
+function bibliography_builder_save_roman_container_types( $style_key ) {
+	$styles = bibliography_builder_get_style_data()['styles'];
+	$key    = is_string( $style_key ) && isset( $styles[ $style_key ] )
+		? $style_key
+		: bibliography_builder_default_style_key();
+	$types  = isset( $styles[ $key ]['romanContainerTitles'] ) ? $styles[ $key ]['romanContainerTitles'] : array();
+
+	return is_array( $types ) ? array_values( array_filter( $types, 'is_string' ) ) : array();
+}
+
+/**
  * `getItalicizedFields()`.
  *
  * @param array $csl CSL-JSON item.
@@ -571,11 +591,22 @@ function bibliography_builder_save_find_last_range(
  * With `$roman_titles` no title is italicized, only inline `<i>`/`<em>` in
  * the text: case names in OSCOLA's table of cases (OSCOLA 5 §1.6.2).
  *
- * @param array $citation     Citation record.
- * @param bool  $roman_titles Leave titles roman (`romanTitles`).
+ * With `$roman_container_types` (`romanContainerTypes`), an entry of one of
+ * these CSL types keeps its container title and abbreviation roman:
+ * OSCOLA's journal names.
+ *
+ * @since 1.24.1 Accepts `$roman_container_types`.
+ *
+ * @param array    $citation              Citation record.
+ * @param bool     $roman_titles          Leave titles roman (`romanTitles`).
+ * @param string[] $roman_container_types CSL types whose container title stays roman.
  * @return array<int, array{text: string, italic: bool}>
  */
-function bibliography_builder_save_display_segments( $citation, $roman_titles = false ) {
+function bibliography_builder_save_display_segments(
+	$citation,
+	$roman_titles = false,
+	$roman_container_types = array()
+) {
 	$raw_text      = bibliography_builder_save_display_text( $citation );
 	$parsed        = bibliography_builder_save_parse_inline_markup( $raw_text );
 	$text          = $parsed['text'];
@@ -597,9 +628,12 @@ function bibliography_builder_save_display_segments( $citation, $roman_titles = 
 	$title_ranges = array();
 	$url_ranges   = bibliography_builder_save_url_ranges( $text );
 
-	$fields = $roman_titles
+	$csl             = bibliography_builder_citation_csl( $citation );
+	$roman_container = in_array( bibliography_builder_csl_field( $csl, 'type' ), $roman_container_types, true );
+
+	$fields = $roman_titles || $roman_container
 		? array()
-		: bibliography_builder_save_italic_fields( bibliography_builder_citation_csl( $citation ) );
+		: bibliography_builder_save_italic_fields( $csl );
 
 	foreach ( $fields as $value ) {
 		if ( ! bibliography_builder_js_truthy( $value ) ) {
@@ -626,7 +660,7 @@ function bibliography_builder_save_display_segments( $citation, $roman_titles = 
 
 	// `shortContainerItalics`: a container title not in the text is looked
 	// for as its abbreviation, which IEEE and Vancouver print.
-	$short = $roman_titles || array() !== $title_ranges
+	$short = $roman_titles || $roman_container || array() !== $title_ranges
 		? null
 		: bibliography_builder_save_short_container_title( bibliography_builder_citation_csl( $citation ) );
 

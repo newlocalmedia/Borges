@@ -133,6 +133,47 @@ function migrateSortedAttributes( attributes ) {
 
 export const deprecated = [
 	{
+		// Freezes the save() shape of 1.24.0: OSCOLA bibliographies
+		// italicized journal names and their abbreviations, where OSCOLA 5
+		// sets them in roman type (#339).
+		attributes: deprecatedAttributes,
+		save: ( { attributes } ) =>
+			renderBibliographySave( attributes, {
+				sortEntries: true,
+				headingTag: getHeadingTag( attributes.headingLevel ),
+				headingAlignClass: getHeadingAlignClass(
+					attributes.headingAlign
+				),
+				entryTag: 'span',
+				includeCiteExport: attributes.outputCiteExport ?? false,
+				repeatedAuthors: true,
+				repeatedAuthorMarkSetting: true,
+				inlineMarkup: true,
+				quoteAwareItalics: true,
+				urlAwareItalics: true,
+				quoteFoldedItalics: true,
+				shortContainerItalics: true,
+				caseFoldedItalics: true,
+				reviewedTitleItalics: true,
+				particleAwareSort: true,
+				localeArticles: true,
+				notesAuthorChains: true,
+				sourceGroups: true,
+				chronologicalAuthors: true,
+				undatedTitles: true,
+				firstAuthorDash: true,
+				citeExportData: true,
+				risJournalAbbreviation: true,
+				canonicalDoiUrl: true,
+				jsonLdItemList: true,
+				citationLinkRel: 'noopener',
+				headingLabelledBy: true,
+				annotations: true,
+				inlineListStyle: true,
+				labels: LOCALE_INDEPENDENT_SAVE_LABELS,
+			} ),
+	},
+	{
 		// Freezes the save() shape of 1.21.0: a review's reviewed title was
 		// never italicized, since no style printed it (#308).
 		attributes: deprecatedAttributes,

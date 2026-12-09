@@ -479,13 +479,14 @@ function bibliography_builder_save_block_props( $attrs ) {
 /**
  * One `<li>` entry.
  *
- * @param array  $citation     Citation record.
- * @param bool   $output_coins Whether to emit COinS.
- * @param bool   $cite_export  Whether to emit the Cite / Export data.
- * @param mixed  $repeated_prefix Author names to show as the repeated-author mark, or null.
- * @param bool   $roman_titles Leave titles roman (a table of cases).
- * @param string $repeated_mark The block's mark: `bibliography_builder_save_repeated_author_mark()`.
- * @param bool   $annotations  Print the entry's annotation (the block's `showAnnotations`).
+ * @param array    $citation     Citation record.
+ * @param bool     $output_coins Whether to emit COinS.
+ * @param bool     $cite_export  Whether to emit the Cite / Export data.
+ * @param mixed    $repeated_prefix Author names to show as the repeated-author mark, or null.
+ * @param bool     $roman_titles Leave titles roman (a table of cases).
+ * @param string   $repeated_mark The block's mark: `bibliography_builder_save_repeated_author_mark()`.
+ * @param bool     $annotations  Print the entry's annotation (the block's `showAnnotations`).
+ * @param string[] $roman_container_types CSL types whose container title stays roman (1.24.1).
  * @return string
  */
 function bibliography_builder_save_entry(
@@ -495,7 +496,8 @@ function bibliography_builder_save_entry(
 	$repeated_prefix = null,
 	$roman_titles = false,
 	$repeated_mark = "\u{2011}\u{2011}\u{2011}",
-	$annotations = false
+	$annotations = false,
+	$roman_container_types = array()
 ) {
 	$csl        = bibliography_builder_citation_csl( $citation );
 	$link_label = '';
@@ -511,7 +513,7 @@ function bibliography_builder_save_entry(
 	$link_label = bibliography_builder_save_strip_inline_markup( $link_label );
 
 	$text     = '';
-	$segments = bibliography_builder_save_display_segments( $citation, $roman_titles );
+	$segments = bibliography_builder_save_display_segments( $citation, $roman_titles, $roman_container_types );
 
 	if ( is_string( $repeated_prefix ) && array() !== $segments && ! $segments[0]['italic']
 		&& 0 === strncmp( $segments[0]['text'], $repeated_prefix, strlen( $repeated_prefix ) ) ) {
@@ -721,6 +723,7 @@ function bibliography_builder_render_save_markup( $attrs ) {
 	$list_style = 'ol' === $list_tag ? null : bibliography_builder_save_unordered_list_style();
 	$sorted     = array_values( $sorted );
 	$repeated   = bibliography_builder_save_repeated_author_prefixes( $sorted, $style_key, $mark_setting );
+	$roman      = bibliography_builder_save_roman_container_types( $style_key );
 	$entry      =
 		/**
 		 * One entry, with its repeated-author prefix from the flat order.
@@ -729,7 +732,7 @@ function bibliography_builder_render_save_markup( $attrs ) {
 		 * @param bool  $roman_titles Leave titles roman.
 		 * @return string
 		 */
-		static function ( $citation, bool $roman_titles ) use ( $sorted, $repeated, $flag, $mark ): string {
+		static function ( $citation, bool $roman_titles ) use ( $sorted, $repeated, $flag, $mark, $roman ): string {
 			$index = array_search( $citation, $sorted, true );
 
 			return bibliography_builder_save_entry(
@@ -739,7 +742,8 @@ function bibliography_builder_render_save_markup( $attrs ) {
 				false === $index ? null : $repeated[ $index ],
 				$roman_titles,
 				$mark,
-				$flag( 'showAnnotations', false )
+				$flag( 'showAnnotations', false ),
+				$roman
 			);
 		};
 	$groups = bibliography_builder_save_group_citations( $sorted, $style_key );

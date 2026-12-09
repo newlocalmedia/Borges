@@ -225,6 +225,33 @@ describe( 'full notes', () => {
 		expect( fetcher ).toHaveBeenCalledTimes( 2 );
 	} );
 
+	it( 'sends Chicago bare page numbers and other locators as typed (#349)', async () => {
+		const fetcher = jest.fn( async ( { data } ) => ( {
+			entries: data.cslItems.map( () => ( { text: 'Note' } ) ),
+		} ) );
+
+		await fetchFullNotes(
+			[
+				{
+					styleKey: 'chicago-notes-bibliography',
+					csl: illich,
+					locator: 'pp. 12–14',
+				},
+				{
+					styleKey: 'chicago-notes-bibliography',
+					csl: hart,
+					locator: 'chap. 3',
+				},
+			],
+			fetcher
+		);
+
+		expect( fetcher.mock.calls[ 0 ][ 0 ].data.locators ).toEqual( [
+			'12–14',
+			'chap. 3',
+		] );
+	} );
+
 	it( 'rejects a response that does not match the request', async () => {
 		await expect(
 			fetchFullNotes(
@@ -237,6 +264,45 @@ describe( 'full notes', () => {
 } );
 
 describe( 'getNoteCitationSegments', () => {
+	it( 'leaves an OSCOLA journal name roman, and Chicago’s italic (#339)', () => {
+		const fuller = {
+			type: 'article-journal',
+			title: 'Positivism and Fidelity to Law',
+			'container-title': 'Harvard Law Review',
+			author: [ { family: 'Fuller', given: 'Lon L.' } ],
+			issued: { 'date-parts': [ [ 1958 ] ] },
+		};
+		const oscolaText =
+			'Lon L Fuller, ‘Positivism and Fidelity to Law’ (1958) 71 Harvard Law Review 630, 632';
+		const chicagoText =
+			'Lon L. Fuller, “Positivism and Fidelity to Law,” Harvard Law Review 71 (1958): 632.';
+
+		cacheFullNotes( 'oscola', [
+			{ csl: fuller, locator: '632', text: oscolaText },
+		] );
+		cacheFullNotes( 'chicago-notes-bibliography', [
+			{ csl: fuller, locator: '632', text: chicagoText },
+		] );
+
+		expect(
+			getNoteCitationSegments(
+				entry( 'fuller', fuller, 'oscola' ),
+				'632',
+				{
+					position: 'first',
+					firstNote: 1,
+				}
+			)
+		).toEqual( [ { text: oscolaText, italic: false } ] );
+		expect(
+			getNoteCitationSegments(
+				entry( 'fuller', fuller, 'chicago-notes-bibliography' ),
+				'632',
+				{ position: 'first', firstNote: 1 }
+			)
+		).toContainEqual( { text: 'Harvard Law Review', italic: true } );
+	} );
+
 	it( 'gives a first citation the full note, titles in italics', () => {
 		cacheFullNotes( 'oscola', [
 			{ csl: hart, locator: '135', text: HART_FULL_135 },

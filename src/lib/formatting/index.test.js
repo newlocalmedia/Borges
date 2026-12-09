@@ -3,6 +3,7 @@ import {
 	getDisplaySegments,
 	getDisplayText,
 	getPlainDisplayText,
+	getRomanContainerTypes,
 	parseInlineMarkup,
 	splitTextIntoLinkParts,
 	stripInlineMarkup,
@@ -868,5 +869,75 @@ describe( 'getDisplaySegments reviewed titles', () => {
 				reviewedTitleItalics: true,
 			} )
 		).toEqual( [ 'New York Times' ] );
+	} );
+} );
+
+describe( 'getDisplaySegments roman container titles (#339)', () => {
+	const createJournalCitation = ( { csl, formattedText } ) => ( {
+		csl: { type: 'article-journal', title: 'Title', ...csl },
+		formattedText,
+		displayOverride: null,
+	} );
+	const options = {
+		inlineMarkup: true,
+		shortContainerItalics: true,
+		caseFoldedItalics: true,
+	};
+
+	it( 'lists OSCOLA journal articles only', () => {
+		expect( getRomanContainerTypes( 'oscola' ) ).toEqual( [
+			'article-journal',
+		] );
+		expect(
+			getRomanContainerTypes( 'chicago-notes-bibliography' )
+		).toEqual( [] );
+	} );
+
+	it( 'leaves an OSCOLA journal name and its abbreviation roman', () => {
+		const full = createJournalCitation( {
+			csl: { 'container-title': 'Harvard Law Review' },
+			formattedText:
+				'Fuller LL, ‘Positivism and Fidelity to Law’ (1958) 71 Harvard Law Review 630',
+		} );
+		const short = createJournalCitation( {
+			csl: {
+				'container-title': 'Law Quarterly Review',
+				'container-title-short': 'LQR',
+			},
+			formattedText: 'Smith A, ‘Title’ (2001) 117 LQR 1',
+		} );
+
+		for ( const citation of [ full, short ] ) {
+			expect(
+				getDisplaySegments( citation, {
+					...options,
+					romanContainerTypes: getRomanContainerTypes( 'oscola' ),
+				} )
+			).toEqual( [ { text: citation.formattedText, italic: false } ] );
+		}
+
+		// Without the style's list, as save() was through 1.24.0.
+		expect( getDisplaySegments( full, options ) ).toContainEqual( {
+			text: 'Harvard Law Review',
+			italic: true,
+		} );
+	} );
+
+	it( 'keeps other container titles italic in OSCOLA', () => {
+		const newspaper = createJournalCitation( {
+			csl: {
+				type: 'article-newspaper',
+				'container-title': 'Financial Times',
+			},
+			formattedText:
+				'Croft J, ‘Supreme Court Warns on Quality’ Financial Times (1 July 2010) 3',
+		} );
+
+		expect(
+			getDisplaySegments( newspaper, {
+				...options,
+				romanContainerTypes: getRomanContainerTypes( 'oscola' ),
+			} )
+		).toContainEqual( { text: 'Financial Times', italic: true } );
 	} );
 } );

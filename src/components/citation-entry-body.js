@@ -35,6 +35,7 @@ export function CitationEntryBody( {
 	handleStructuredFieldChange,
 	isNumericFamily = false,
 	romanTitles = false,
+	romanContainerTypes = [],
 	showAnnotations = false,
 	onEditTextChange,
 	onMoveDown,
@@ -128,6 +129,7 @@ export function CitationEntryBody( {
 							caseFoldedItalics: true,
 							reviewedTitleItalics: true,
 							romanTitles,
+							romanContainerTypes,
 						} ).map( ( segment, index ) =>
 							segment.italic ? (
 								<i key={ `${ citation.id }-${ index }` }>

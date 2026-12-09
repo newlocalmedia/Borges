@@ -28,7 +28,6 @@ import apiFetch from '@wordpress/api-fetch';
 
 import {
 	OSCOLA_ROMAN_TITLE_TYPES,
-	getShortFormKind,
 	getShortFormSegments,
 	getShortFormText,
 	normalizeLocator,
@@ -41,7 +40,8 @@ import {
 	isGeneratedText,
 	setLocatorOnTag,
 } from './citation-update';
-import { getDisplaySegments } from './formatting';
+import { formatLocator } from './citation-locator';
+import { getDisplaySegments, getRomanContainerTypes } from './formatting';
 import { getNotePositions } from './note-positions';
 import { collectCitableBibliographies } from './citation-entries';
 
@@ -373,18 +373,18 @@ export function clearFullNoteCache() {
 }
 
 /**
- * The pinpoint as the full-note layout receives it: OSCOLA's without "p.".
+ * The pinpoint as the full-note layout receives it: pages in the style's
+ * form (both notes styles print bare page numbers, so a stored "p. 12" is
+ * sent as "12"), anything else as typed.
+ *
+ * @since 1.24.1 Strips page labels for Chicago too, not only OSCOLA.
  *
  * @param {string} styleKey Style key.
  * @param {string} locator  Pinpoint as stored.
  * @return {string} Pinpoint to send.
  */
 function getRequestLocator( styleKey, locator ) {
-	const clean = normalizeLocator( locator );
-
-	return getShortFormKind( styleKey ) === 'oscola'
-		? clean.replace( /^pp?\.\s*(?=\S)/i, '' )
-		: clean;
+	return formatLocator( locator, styleKey );
 }
 
 /**
@@ -470,15 +470,19 @@ export async function fetchFullNotes( wanted, fetcher = apiFetch ) {
 /**
  * A full note as text segments, titles in italics, matched the way save()
  * matches them in the bibliography. Acts, statutory instruments, bills, and
- * treaties stay roman, as both notes styles print them.
+ * treaties stay roman, as both notes styles print them, and so do the
+ * container titles the style lists in `romanContainerTitles` (OSCOLA's
+ * journal names).
  *
  * @since 1.24.0
+ * @since 1.24.1 Takes the style key.
  *
- * @param {Object} csl  CSL-JSON item.
- * @param {string} text The full note, as plain text.
+ * @param {Object} csl        CSL-JSON item.
+ * @param {string} text       The full note, as plain text.
+ * @param {string} [styleKey] Notes style key.
  * @return {Array<{text: string, italic: boolean}>} Segments.
  */
-export function getFullNoteSegments( csl, text ) {
+export function getFullNoteSegments( csl, text, styleKey = '' ) {
 	return getDisplaySegments(
 		{ csl, formattedText: text },
 		{
@@ -489,6 +493,9 @@ export function getFullNoteSegments( csl, text ) {
 			caseFoldedItalics: true,
 			reviewedTitleItalics: true,
 			romanTitles: OSCOLA_ROMAN_TITLE_TYPES.has( csl?.type ),
+			romanContainerTypes: styleKey
+				? getRomanContainerTypes( styleKey )
+				: [],
 		}
 	);
 }
@@ -522,7 +529,7 @@ export function getNoteCitationSegments( entry, locator, form ) {
 
 		return text === undefined || text === ''
 			? null
-			: getFullNoteSegments( entry.csl, text );
+			: getFullNoteSegments( entry.csl, text, entry.styleKey );
 	}
 
 	return getShortFormSegments( entry.csl, entry.styleKey, {

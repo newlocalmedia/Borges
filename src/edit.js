@@ -129,6 +129,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const HeadingTag = getHeadingTag( headingLevel );
 	const listStyleDefinition = getStyleDefinition( citationStyle );
 	const isNumericFamily = listStyleDefinition.family === 'numeric';
+	// Container titles the style leaves roman (OSCOLA journals), as save()
+	// prints them; see getRomanContainerTypes().
+	const romanContainerTypes = Array.isArray(
+		listStyleDefinition.romanContainerTitles
+	)
+		? listStyleDefinition.romanContainerTitles
+		: [];
 	const ListTag = getListSemantics( citationStyle );
 	const listClassName = `bibliography-builder-list bibliography-builder-list-${
 		listStyleDefinition.listType === 'ol' ? 'numeric' : 'unordered'
@@ -730,6 +737,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				handleStructuredFieldChange={ handleStructuredFieldChange }
 				isNumericFamily={ isNumericFamily }
 				romanTitles={ romanTitles }
+				romanContainerTypes={ romanContainerTypes }
 				showAnnotations={ showAnnotations }
 				canMoveUp={ index > 0 }
 				canMoveDown={ index < sortedCitations.length - 1 }

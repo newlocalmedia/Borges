@@ -34,6 +34,7 @@ export default function save( { attributes } ) {
 		shortContainerItalics: true,
 		caseFoldedItalics: true,
 		reviewedTitleItalics: true,
+		romanContainerTitles: true,
 		particleAwareSort: true,
 		localeArticles: true,
 		notesAuthorChains: true,

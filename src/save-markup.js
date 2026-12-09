@@ -9,6 +9,7 @@ import {
 	getListSemantics,
 	splitTextIntoLinkParts,
 	getStyleDefinition,
+	getRomanContainerTypes,
 } from './lib/formatting';
 import {
 	buildJsonLdString,
@@ -167,6 +168,10 @@ export function renderBibliographySave(
 		// Italicize a review's reviewed title (1.22.0). Off for deprecations,
 		// which save italics as their release did.
 		reviewedTitleItalics = false,
+		// Leave the container titles a style lists in `romanContainerTitles`
+		// roman: OSCOLA's journal names (1.24.1). Off for deprecations,
+		// which save italics as their release did.
+		romanContainerTitles = false,
 		particleAwareSort = false,
 		localeArticles = false,
 		notesAuthorChains = false,
@@ -273,6 +278,10 @@ export function renderBibliographySave(
 			: null;
 	const GroupLabelTag = getGroupLabelTag( headingTag );
 
+	const romanContainerTypes = romanContainerTitles
+		? getRomanContainerTypes( citationStyle )
+		: [];
+
 	const renderEntry = ( citation, citationIndex, romanTitles = false ) => {
 		const displaySegments = getDisplaySegments( citation, {
 			inlineMarkup,
@@ -283,6 +292,7 @@ export function renderBibliographySave(
 			caseFoldedItalics,
 			reviewedTitleItalics,
 			romanTitles,
+			romanContainerTypes,
 		} );
 		const repeatedPrefix = repeatedAuthorPrefixes[ citationIndex ] || null;
 		const replacesAuthors =

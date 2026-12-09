@@ -7,6 +7,7 @@ export {
 	getHeadingPlaceholder,
 	getStyleDefinition,
 	getListSemantics,
+	getRomanContainerTypes,
 	getSelectableStyles,
 } from './style-registry';
 
@@ -427,9 +428,14 @@ const REVIEW_TYPES = [ 'review', 'review-book' ];
 
 function getItalicizedFields(
 	citation,
-	{ reviewedTitleItalics = false } = {}
+	{ reviewedTitleItalics = false, romanContainerTypes = [] } = {}
 ) {
 	const type = citation.csl.type;
+
+	// The style sets this type's container title in roman (OSCOLA journals).
+	if ( romanContainerTypes.includes( type ) ) {
+		return [];
+	}
 
 	if (
 		[
@@ -483,13 +489,18 @@ function getItalicizedFields(
  * The journal abbreviation a style can print in place of the container
  * title (IEEE, Vancouver), for a type whose container title is italicized.
  *
- * @param {Object} citation Citation record.
+ * @param {Object}   citation              Citation record.
+ * @param {string[]} [romanContainerTypes] Types whose container title the
+ *                                         style leaves roman.
  * @return {string|undefined} CSL `container-title-short`.
  */
-function getShortContainerTitle( citation ) {
+function getShortContainerTitle( citation, romanContainerTypes = [] ) {
 	const { journalAbbreviation } = citation.csl;
 
-	if ( ! CONTAINER_TITLE_TYPES.includes( citation.csl.type ) ) {
+	if (
+		! CONTAINER_TITLE_TYPES.includes( citation.csl.type ) ||
+		romanContainerTypes.includes( citation.csl.type )
+	) {
 		return undefined;
 	}
 
@@ -547,21 +558,27 @@ function getShortContainerTitle( citation ) {
  * text is. OSCOLA's table of cases uses it: case names there are not
  * italicised (OSCOLA 5 §1.6.2).
  *
- * @param {Object}  storedCitation                  Citation object, as stored.
- * @param {Object}  [options]                       Options.
- * @param {boolean} [options.inlineMarkup]          Read inline HTML in the text.
- * @param {boolean} [options.quoteAwareItalics]     Skip quoted titles that end in
- *                                                  punctuation.
- * @param {boolean} [options.urlAwareItalics]       Skip title matches inside URLs.
- * @param {boolean} [options.quoteFoldedItalics]    Match titles with quotation
- *                                                  marks folded.
- * @param {boolean} [options.shortContainerItalics] Italicize a journal
- *                                                  abbreviation.
- * @param {boolean} [options.caseFoldedItalics]     Match a title without
- *                                                  regard to case.
- * @param {boolean} [options.reviewedTitleItalics]  Italicize a review's
- *                                                  reviewed title.
- * @param {boolean} [options.romanTitles]           Leave titles roman.
+ * With `romanContainerTypes`, the container title of an entry of one of
+ * these CSL types, and its abbreviation, stay roman: OSCOLA's journal names
+ * (getRomanContainerTypes()). Empty, the shape save() had through 1.24.0.
+ *
+ * @param {Object}   storedCitation                  Citation object, as stored.
+ * @param {Object}   [options]                       Options.
+ * @param {boolean}  [options.inlineMarkup]          Read inline HTML in the text.
+ * @param {boolean}  [options.quoteAwareItalics]     Skip quoted titles that end in
+ *                                                   punctuation.
+ * @param {boolean}  [options.urlAwareItalics]       Skip title matches inside URLs.
+ * @param {boolean}  [options.quoteFoldedItalics]    Match titles with quotation
+ *                                                   marks folded.
+ * @param {boolean}  [options.shortContainerItalics] Italicize a journal
+ *                                                   abbreviation.
+ * @param {boolean}  [options.caseFoldedItalics]     Match a title without
+ *                                                   regard to case.
+ * @param {boolean}  [options.reviewedTitleItalics]  Italicize a review's
+ *                                                   reviewed title.
+ * @param {boolean}  [options.romanTitles]           Leave titles roman.
+ * @param {string[]} [options.romanContainerTypes]   CSL types whose container
+ *                                                   title stays roman.
  * @return {DisplaySegment[]} Array of text segments with italic flags.
  *
  * @since 0.1.0
@@ -577,6 +594,7 @@ export function getDisplaySegments(
 		caseFoldedItalics = false,
 		reviewedTitleItalics = false,
 		romanTitles = false,
+		romanContainerTypes = [],
 	} = {}
 ) {
 	// Titles are matched as text, without their case protection.
@@ -606,7 +624,10 @@ export function getDisplaySegments(
 
 	for ( const value of romanTitles
 		? []
-		: getItalicizedFields( citation, { reviewedTitleItalics } ) ) {
+		: getItalicizedFields( citation, {
+				reviewedTitleItalics,
+				romanContainerTypes,
+			} ) ) {
 		const needle =
 			inlineMarkup && value ? stripInlineMarkup( value ) : value;
 		const found = titleRanges.length;
@@ -648,7 +669,7 @@ export function getDisplaySegments(
 
 	const shortTitle =
 		shortContainerItalics && ! romanTitles && titleRanges.length === 0
-			? getShortContainerTitle( citation )
+			? getShortContainerTitle( citation, romanContainerTypes )
 			: null;
 
 	// As stored ("J. Libr. Syst."), else without its periods, as Vancouver

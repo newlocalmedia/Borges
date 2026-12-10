@@ -258,7 +258,7 @@ GET /wp-json/bibliography/v1/posts/<post_id>/bibliographies/<ref>/preview?style=
 ```
 
 - `validate` checks each entry's stored CSL-JSON. Errors (`invalid-csl`, `missing-csl`, `missing-title`, `malformed-doi`) mean the entry can't be formatted as stored or a reader couldn't find the work. Warnings (`missing-author`, `missing-issued`, `missing-container-title`, `invalid-isbn`, `empty-doi`, `missing-id`) are gaps some works legitimately have. The response carries `valid`, `errorCount`, `warningCount`, and per-entry `issues` with `severity`, `code`, `field`, and `message`.
-- `duplicates` lists pairs the editor's own duplicate check would treat as one work, with a `reason`: `doi` (same DOI, ignoring case and a `doi.org` prefix), or the same normalized title with the same year (`title-year`), the same first author (`title-author`), or neither (`title`).
+- `duplicates` lists pairs the editor's own duplicate check would treat as one work, with a `reason`: `doi` (same DOI, ignoring case and a `doi.org` prefix), or the same normalized title with the same year (`title-year`), the same first author (`title-author`), or neither (`title`). Different DOIs, different URLs, different first authors, or (when either lacks an author) different publishers are never duplicates.
 - `preview` formats each entry in another supported style (the `citationStyle` keys, such as `apa-7`, `mla-9`, or `ieee`) and returns it next to the current text as `current`, `preview`, and `changed`. Entries the formatter rejects get a `null` preview and an `error`. Nothing is saved. Blocks of more than 200 entries return a 400, the same limit as the formatter endpoint.
 
 ### Permissions and limitations

@@ -292,7 +292,10 @@ final class ReviewRoutesTest extends TestCase {
 			return compact( 'doi', 'title', 'author', 'year' );
 		};
 
-		$this->assertSame( 'title-year', bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', '2020' ), $keys( 'a', 'y', '2020' ) ) );
+		$this->assertSame( 'title-year', bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', '2020' ), $keys( 'a', '', '2020' ) ) );
+		$this->assertSame( 'title-year', bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', '2020' ), $keys( 'a', 'x', '2020' ) ) );
+		// Different first authors are different works, whatever the year.
+		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', '2020' ), $keys( 'a', 'y', '2020' ) ) );
 		$this->assertSame( 'title', bibliography_builder_get_duplicate_reason( $keys( 'a' ), $keys( 'a' ) ) );
 		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', '2020' ), $keys( 'a', 'y', '2021' ) ) );
 		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x' ), $keys( 'a' ) ) );
@@ -302,6 +305,77 @@ final class ReviewRoutesTest extends TestCase {
 			'doi',
 			bibliography_builder_get_duplicate_reason( $keys( 'a', '', null, '10.1/x' ), $keys( 'b', '', null, '10.1/x' ) )
 		);
+		// Different DOIs never match, even with the same title, author, and year.
+		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', 2020, '10.1/x' ), $keys( 'a', 'x', 2020, '10.1/y' ) ) );
+		// One DOI alone does not decide; the title rules still apply.
+		$this->assertSame( 'title-year', bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', 2020, '10.1/x' ), $keys( 'a', 'x', 2020 ) ) );
+	}
+
+	/**
+	 * Two health pages with one title (NINDS's and MedlinePlus's), as pasted
+	 * on a real page: the old rule matched them on title and year and dropped
+	 * NINDS. Neither the review route nor bulk deduplicate may pair them.
+	 */
+	public function test_pages_with_one_title_from_different_sources_are_not_duplicates(): void {
+		$ninds       = array(
+			'id'  => 'ninds',
+			'csl' => array(
+				'type'    => 'webpage',
+				'title'   => 'Restless Legs Syndrome',
+				'author'  => array( array( 'literal' => 'National Institute of Neurological Disorders and Stroke' ) ),
+				'URL'     => 'https://www.ninds.nih.gov/health-information/disorders/restless-legs-syndrome',
+				'issued'  => array( 'date-parts' => array( array( 2024 ) ) ),
+			),
+		);
+		$medlineplus = array(
+			'id'  => 'medlineplus',
+			'csl' => array(
+				'type'            => 'webpage',
+				'title'           => 'Restless legs syndrome',
+				'container-title' => 'MedlinePlus',
+				'publisher'       => 'National Library of Medicine',
+				'URL'             => 'https://medlineplus.gov/restlesslegs.html',
+				'issued'          => array( 'date-parts' => array( array( 2024 ) ) ),
+			),
+		);
+
+		$this->assertNull( bibliography_builder_find_duplicate_citation( $medlineplus, array( $ninds ) ) );
+		$this->assertSame( array(), bibliography_builder_bulk_split_duplicates( array( $ninds, $medlineplus ) )['removed'] );
+
+		// Without URLs, the different authors alone keep them apart.
+		unset( $ninds['csl']['URL'], $medlineplus['csl']['URL'] );
+		$medlineplus['csl']['author'] = array( array( 'literal' => 'MedlinePlus' ) );
+		$this->assertNull( bibliography_builder_find_duplicate_citation( $medlineplus, array( $ninds ) ) );
+
+		// Without authors, the different publishers do.
+		unset( $ninds['csl']['author'], $medlineplus['csl']['author'] );
+		$ninds['csl']['publisher'] = 'National Institutes of Health';
+		$this->assertNull( bibliography_builder_find_duplicate_citation( $medlineplus, array( $ninds ) ) );
+	}
+
+	public function test_same_page_under_a_different_url_spelling_is_still_a_duplicate(): void {
+		$keys = static function ( $url ) {
+			return bibliography_builder_get_duplicate_keys(
+				array(
+					'csl' => array(
+						'title'  => 'Restless Legs Syndrome',
+						'URL'    => $url,
+						'issued' => array( 'date-parts' => array( array( 2024 ) ) ),
+					),
+				)
+			);
+		};
+
+		$this->assertSame(
+			'title-year',
+			bibliography_builder_get_duplicate_reason( $keys( 'https://www.ninds.nih.gov/rls/' ), $keys( 'http://ninds.nih.gov/rls#causes' ) )
+		);
+		// A doi.org link names the work, not a page, so it never vetoes a match.
+		$this->assertSame(
+			'title-year',
+			bibliography_builder_get_duplicate_reason( $keys( 'https://doi.org/10.1/x' ), $keys( 'https://journal.example/rls' ) )
+		);
+		$this->assertSame( '', bibliography_builder_normalize_duplicate_url( array() ) );
 	}
 
 	public function test_preview_formats_each_entry_in_the_requested_style_without_saving(): void {
@@ -403,11 +477,12 @@ final class ReviewRoutesTest extends TestCase {
 		$keys = static function ( array $csl ) {
 			return bibliography_builder_get_duplicate_keys( array( 'csl' => $csl ) );
 		};
-		$book = static function ( $year, $family ) {
-			$csl = array(
-				'title'  => 'Same',
-				'author' => array( array( 'family' => $family ) ),
-			);
+		$book = static function ( $year, $family = null ) {
+			$csl = array( 'title' => 'Same' );
+
+			if ( null !== $family ) {
+				$csl['author'] = array( array( 'family' => $family ) );
+			}
 
 			if ( null !== $year ) {
 				$csl['issued'] = array( 'date-parts' => array( array( $year ) ) );
@@ -416,10 +491,10 @@ final class ReviewRoutesTest extends TestCase {
 			return $csl;
 		};
 
-		// 2020 === "2020" is false in JS, so different first authors mean no match.
-		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( $book( 2020, 'A' ) ), $keys( $book( '2020', 'B' ) ) ) );
+		// 2020 === "2020" is false in JS, so with no authors there is no match.
+		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( $book( 2020 ) ), $keys( $book( '2020' ) ) ) );
 		// A number decoded as int or float is still the same number.
-		$this->assertSame( 'title-year', bibliography_builder_get_duplicate_reason( $keys( $book( 2020, 'A' ) ), $keys( $book( 2020.0, 'B' ) ) ) );
+		$this->assertSame( 'title-year', bibliography_builder_get_duplicate_reason( $keys( $book( 2020 ) ), $keys( $book( 2020.0 ) ) ) );
 		// A year of 0 counts as missing (`|| null`).
 		$this->assertSame(
 			'title',

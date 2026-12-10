@@ -329,10 +329,11 @@ final class BulkDeduplicateTest extends TestCase {
 			)
 		);
 
-		// b matches a by title and first author; c matches a by title and year.
-		$this->assertSame( array( 'a', 'd' ), array_column( $split['kept'], 'id' ) );
-		$this->assertSame( array( 'title-author', 'title-year' ), array_column( $split['removed'], 'reason' ) );
-		$this->assertSame( array( 'a', 'a' ), array_column( $split['removed'], 'duplicateOf' ) );
+		// b matches a by title and first author. c shares a's title and year
+		// but has another first author, so it is another work and stays.
+		$this->assertSame( array( 'a', 'c', 'd' ), array_column( $split['kept'], 'id' ) );
+		$this->assertSame( array( 'title-author' ), array_column( $split['removed'], 'reason' ) );
+		$this->assertSame( array( 'a' ), array_column( $split['removed'], 'duplicateOf' ) );
 	}
 
 	public function test_split_fills_the_kept_copy_from_later_ones() {
@@ -386,12 +387,13 @@ final class BulkDeduplicateTest extends TestCase {
 	}
 
 	public function test_split_points_copies_at_the_citation_that_stays() {
-		// C folds into B by year. D then fills A's author, so B folds into A,
-		// and C's duplicateOf follows B to A.
+		// C (no author) folds into B by year. D then fills A's author, so B
+		// folds into A, and C's duplicateOf follows B to A.
 		$a = self::citation( 'a', 'Shared Title', 'Lee', 2000 );
 		unset( $a['csl']['author'] );
 		$b = self::citation( 'b', 'Shared title', 'Lee', 2001 );
 		$c = self::citation( 'c', 'Shared Title', 'Kim', 2001, '10.1000/c' );
+		unset( $c['csl']['author'] );
 		$d = self::citation( 'd', 'Shared Title', 'Lee', 2000 );
 
 		$split = bibliography_builder_bulk_split_duplicates( array( $a, $b, $c, $d ) );

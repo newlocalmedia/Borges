@@ -129,8 +129,9 @@ function sourcesDisagree( candidate, existing ) {
  *
  * A DOI decides when both have one: the same DOI is a match and different
  * DOIs never are. Otherwise the titles must match (ignoring case and
- * punctuation), the sources must not disagree (`sourcesDisagree()`), and then
- * the years must match, or the first authors, or both records must lack both.
+ * punctuation) and the sources must not disagree (`sourcesDisagree()`). Then,
+ * when both have a year, the years decide; otherwise the first authors must
+ * match, or both records must lack both a year and an author.
  *
  * `includes/review.php` ports this as `bibliography_builder_get_duplicate_reason()`;
  * keep the two in step.
@@ -165,8 +166,10 @@ function citationsMatch( candidate, existing ) {
 	const candidateYear = getYear( candidate );
 	const existingYear = getYear( existing );
 
-	if ( candidateYear && existingYear && candidateYear === existingYear ) {
-		return true;
+	// Different years are different works (a new edition, a revised page),
+	// even by the same author. A year missing on one side is no difference.
+	if ( candidateYear && existingYear ) {
+		return candidateYear === existingYear;
 	}
 
 	const candidateAuthor = getNormalizedFirstAuthor( candidate );

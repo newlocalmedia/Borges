@@ -645,8 +645,9 @@ function bibliography_builder_js_strict_equals( $a, $b ) {
  * DOI, it decides: the same DOI matches and different DOIs never do.
  * Otherwise the titles must match, the sources must not disagree
  * (bibliography_builder_duplicate_sources_disagree(): URL, first author, or
- * publisher), and then the years must match, or the first authors, or both
- * records must lack both.
+ * publisher). Then, when both have a year, the years decide; otherwise the
+ * first authors must match, or both records must lack both a year and an
+ * author.
  *
  * @param array $first  Duplicate keys of the first citation.
  * @param array $second Duplicate keys of the second citation.
@@ -665,11 +666,10 @@ function bibliography_builder_get_duplicate_reason( $first, $second ) {
 		return null;
 	}
 
-	$same_year = null !== $first['year'] && null !== $second['year']
-		&& bibliography_builder_js_strict_equals( $first['year'], $second['year'] );
-
-	if ( $same_year ) {
-		return 'title-year';
+	// Different years are different works (a new edition, a revised page),
+	// even by the same author. A year missing on one side is no difference.
+	if ( null !== $first['year'] && null !== $second['year'] ) {
+		return bibliography_builder_js_strict_equals( $first['year'], $second['year'] ) ? 'title-year' : null;
 	}
 
 	if ( '' !== $first['author'] && $first['author'] === $second['author'] ) {

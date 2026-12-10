@@ -298,6 +298,9 @@ final class ReviewRoutesTest extends TestCase {
 		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', '2020' ), $keys( 'a', 'y', '2020' ) ) );
 		$this->assertSame( 'title', bibliography_builder_get_duplicate_reason( $keys( 'a' ), $keys( 'a' ) ) );
 		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', '2020' ), $keys( 'a', 'y', '2021' ) ) );
+		// Same title and first author: a missing year matches, a different year does not.
+		$this->assertSame( 'title-author', bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', 2001 ), $keys( 'a', 'x' ) ) );
+		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x', 2001 ), $keys( 'a', 'x', 2011 ) ) );
 		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a', 'x' ), $keys( 'a' ) ) );
 		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( 'a' ), $keys( 'b' ) ) );
 		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( '' ), $keys( '' ) ) );
@@ -504,7 +507,9 @@ final class ReviewRoutesTest extends TestCase {
 			)
 		);
 		// A family name of "0" is truthy in JS and is used.
-		$this->assertSame( 'title-author', bibliography_builder_get_duplicate_reason( $keys( $book( 1999, '0' ) ), $keys( $book( 2001, '0' ) ) ) );
+		$this->assertSame( 'title-author', bibliography_builder_get_duplicate_reason( $keys( $book( 1999, '0' ) ), $keys( $book( null, '0' ) ) ) );
+		// Different years are different works, even by the same author.
+		$this->assertNull( bibliography_builder_get_duplicate_reason( $keys( $book( 1999, '0' ) ), $keys( $book( 2001, '0' ) ) ) );
 	}
 
 	public function test_isbn_check_accepts_lists_and_spaced_isbns(): void {

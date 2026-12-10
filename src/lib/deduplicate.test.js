@@ -155,6 +155,45 @@ describe( 'findDuplicateCitation', () => {
 		expect( findDuplicateCitation( incoming, existing ) ).toBeNull();
 	} );
 
+	it( 'does not match the same title and first author in different years', () => {
+		const existing = [
+			createCitation( {
+				id: 'first-edition',
+				title: 'Learning Blocks',
+				family: 'Lee',
+				year: 2001,
+			} ),
+		];
+		const incoming = createCitation( {
+			id: 'second-edition',
+			title: 'Learning Blocks',
+			family: 'Lee',
+			year: 2011,
+		} );
+
+		expect( findDuplicateCitation( incoming, existing ) ).toBeNull();
+	} );
+
+	it( 'matches the same title and first author when one year is missing', () => {
+		const existing = [
+			createCitation( {
+				id: 'existing',
+				title: 'Learning Blocks',
+				family: 'Lee',
+				year: 2001,
+			} ),
+		];
+		const incoming = createCitation( {
+			id: 'incoming',
+			title: 'Learning Blocks',
+			family: 'Lee',
+		} );
+
+		expect( findDuplicateCitation( incoming, existing ) ).toEqual(
+			existing[ 0 ]
+		);
+	} );
+
 	it( 'matches the same title and first author', () => {
 		const existing = [
 			createCitation( {

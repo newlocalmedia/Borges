@@ -594,7 +594,7 @@ function bibliography_builder_normalize_duplicate_url( $value ) {
  * @return bool
  */
 function bibliography_builder_duplicate_sources_disagree( $first, $second ) {
-	$values = static function ( $key ) use ( $first, $second ) {
+	$values = static function ( string $key ) use ( $first, $second ): array {
 		return array(
 			isset( $first[ $key ] ) ? (string) $first[ $key ] : '',
 			isset( $second[ $key ] ) ? (string) $second[ $key ] : '',

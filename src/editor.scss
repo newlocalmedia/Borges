@@ -183,15 +183,15 @@
 
 	.bibliography-builder-list-unordered > .bibliography-builder-entry .bibliography-builder-entry-text {
 		display: block;
-		padding-inline-start: 2em;
-		text-indent: -2em;
+		padding-inline-start: var(--bibliography-builder-hang, 2em);
+		text-indent: calc(-1 * var(--bibliography-builder-hang, 2em));
 	}
 
 	// An entry's annotation, shown under it when "Show annotations" is on.
 	.bibliography-builder-annotation {
 		display: block;
 		margin: 0.4em 0 0;
-		padding-inline-start: 2em;
+		padding-inline-start: var(--bibliography-builder-hang, 2em);
 		text-indent: 0;
 	}
 

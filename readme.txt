@@ -110,6 +110,10 @@ Yes, if you want them to. Turn on the per-entry Cite / Export panel in the block
 
 Yes. Set the heading text and level in the block settings, and center it or align it to the start from the block toolbar. Edit any entry field by field, or reorder entries by hand in numbered styles such as IEEE and Vancouver.
 
+= Can my theme change the hanging indent? =
+
+Yes. Entries hang 2em, or 2.75em in numbered styles, and right-to-left sites hang from the right. To change the depth, set the `--bibliography-builder-hang` CSS custom property in your theme's CSS or the Site Editor's Additional CSS, for example `.wp-block-bibliography-builder-bibliography { --bibliography-builder-hang: 0.5in; }`.
+
 = Is Borges accessible? =
 
 Yes. Bibliographies use real list markup and a labeled heading, and every editing action works from the keyboard. Screen readers hear repeated authors' names even where a style prints a dash. With Block Accessibility Checks 4.0 or later active, the block also warns you about a missing heading, citations linked only by a bare URL or DOI, and an empty bibliography.

@@ -419,25 +419,24 @@ Added as the block renders, not by `save()` (`includes/microformats.php`), so st
 
 ## Frontend Styles
 
-Chicago-style bibliographies use a **hanging indent** format:
+Bibliographies use a **hanging indent**: each entry's first line starts at the margin and its wrapped lines are indented. `src/style.scss` builds it from a padding and an equal negative `text-indent`, in logical properties so right-to-left pages hang from the right:
 
 ```css
-.wp-block-bibliography-builder-bibliography ul {
-	list-style: none;
-	padding-left: 0;
+.wp-block-bibliography-builder-bibliography .bibliography-builder-list-unordered > li {
+	padding-inline-start: var(--bibliography-builder-hang, 2em);
+	text-indent: calc(-1 * var(--bibliography-builder-hang, 2em));
 }
 
-.wp-block-bibliography-builder-bibliography li {
-	padding-left: 2em;
-	text-indent: -2em;
-	margin-bottom: 0.75em;
-}
-
-/* Hide COinS spans visually */
-.wp-block-bibliography-builder-bibliography .Z3988 {
-	display: none;
+.wp-block-bibliography-builder-bibliography .bibliography-builder-list-numeric {
+	--bibliography-builder-marker-width: var(--bibliography-builder-hang, 2.75em);
 }
 ```
+
+Numbered lists (IEEE, Vancouver) hang by the width of the number column: the number is an inline-block `::before` that width wide, so the first line's text lines up with the wrapped lines.
+
+-   **`--bibliography-builder-hang`** sets the hang depth for every style. The block never sets it, so a theme can set it on the block, on `body`, or on `:root`. Unset, unordered lists hang 2em and numbered lists 2.75em. The editor's unordered list reads it too; its numbered list keeps its own number column.
+-   **Descendants of the entry text reset `text-indent` to 0.** `text-indent` is inherited, and an inline-block element applies it to its own first line, so a theme that makes links inline-block would otherwise pull a link's text back over the words before it. Inline elements ignore `text-indent`, so the reset changes nothing else.
+-   COinS spans (`.Z3988`) are hidden.
 
 The plugin provides minimal, opinionated base styles. Theme authors can override via the block's class name.
 
@@ -781,7 +780,7 @@ When `displayOverride` is set, the `lang` attribute should still reflect the CSL
 The bibliography's hanging indent and typography must remain readable in Windows High Contrast Mode and other forced-color environments:
 
 -   Do not rely on `background-color` or `box-shadow` alone to convey structure.
--   The hanging indent (`text-indent: -2em; padding-left: 2em`) is purely geometric and survives forced colors.
+-   The hanging indent (`padding-inline-start` with an equal negative `text-indent`) is purely geometric and survives forced colors.
 -   If future phases add visual indicators (e.g., colored badges for citation type), include a text or icon fallback that is visible in forced-color mode. Use `@media (forced-colors: active)` to test and adjust.
 
 ### Editor UI

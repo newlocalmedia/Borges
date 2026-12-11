@@ -323,16 +323,19 @@ final class BulkDeduplicateTest extends TestCase {
 		$split = bibliography_builder_bulk_split_duplicates(
 			array(
 				self::citation( 'a', 'Same Title', 'Lee', 2001 ),
-				self::citation( 'b', 'Same title', 'Lee', 2002 ),
+				self::citation( 'b', 'Same title', 'Lee', null ),
+				self::citation( 'e', 'Same Title', 'Lee', 2002 ),
 				self::citation( 'c', 'Same Title', 'Kim', 2001 ),
 				self::citation( 'd', 'Other', 'Lee', 2001 ),
 			)
 		);
 
-		// b matches a by title and first author; c matches a by title and year.
-		$this->assertSame( array( 'a', 'd' ), array_column( $split['kept'], 'id' ) );
-		$this->assertSame( array( 'title-author', 'title-year' ), array_column( $split['removed'], 'reason' ) );
-		$this->assertSame( array( 'a', 'a' ), array_column( $split['removed'], 'duplicateOf' ) );
+		// b (no year) matches a by title and first author. c shares a's title
+		// and year but has another first author, and e another year (a later
+		// edition), so both are other works and stay.
+		$this->assertSame( array( 'a', 'e', 'c', 'd' ), array_column( $split['kept'], 'id' ) );
+		$this->assertSame( array( 'title-author' ), array_column( $split['removed'], 'reason' ) );
+		$this->assertSame( array( 'a' ), array_column( $split['removed'], 'duplicateOf' ) );
 	}
 
 	public function test_split_fills_the_kept_copy_from_later_ones() {
@@ -364,11 +367,11 @@ final class BulkDeduplicateTest extends TestCase {
 	}
 
 	public function test_split_folds_kept_citations_a_fill_makes_match() {
-		// A has no author; B is another year; C fills A's author, and then A
-		// and B match by title and author.
+		// A has no author; B has no year; C fills A's author, and then A and
+		// B match by title and author.
 		$a = self::citation( 'a', 'Shared Title', 'Lee', 2000 );
 		unset( $a['csl']['author'] );
-		$b = self::citation( 'b', 'Shared title', 'Lee', 2001 );
+		$b = self::citation( 'b', 'Shared title', 'Lee', null );
 		$c = self::citation( 'c', 'Shared Title', 'Lee', 2000 );
 
 		$split = bibliography_builder_bulk_split_duplicates( array( $a, $b, $c ) );
@@ -386,12 +389,12 @@ final class BulkDeduplicateTest extends TestCase {
 	}
 
 	public function test_split_points_copies_at_the_citation_that_stays() {
-		// C folds into B by year. D then fills A's author, so B folds into A,
-		// and C's duplicateOf follows B to A.
+		// C folds into B by author (neither has a year). D then fills A's
+		// author, so B folds into A, and C's duplicateOf follows B to A.
 		$a = self::citation( 'a', 'Shared Title', 'Lee', 2000 );
 		unset( $a['csl']['author'] );
-		$b = self::citation( 'b', 'Shared title', 'Lee', 2001 );
-		$c = self::citation( 'c', 'Shared Title', 'Kim', 2001, '10.1000/c' );
+		$b = self::citation( 'b', 'Shared title', 'Lee', null );
+		$c = self::citation( 'c', 'Shared Title', 'Lee', null, '10.1000/c' );
 		$d = self::citation( 'd', 'Shared Title', 'Lee', 2000 );
 
 		$split = bibliography_builder_bulk_split_duplicates( array( $a, $b, $c, $d ) );
@@ -418,7 +421,7 @@ final class BulkDeduplicateTest extends TestCase {
 					'citationStyle'  => 'apa-7',
 					'citations'      => array(
 						$a,
-						self::citation( 'b', 'Shared title', 'Lee', 2001 ),
+						self::citation( 'b', 'Shared title', 'Lee', null ),
 						self::citation( 'c', 'Shared Title', 'Lee', 2000 ),
 					),
 				)

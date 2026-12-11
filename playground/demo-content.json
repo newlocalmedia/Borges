@@ -81,11 +81,19 @@
 		},
 		{
 			"title": "CSL-JSON",
-			"description": "A reference manager’s CSL JSON export, or a CSL-JSON file downloaded from Borges: an array of items, or a single item. Paste it on its own, or beside other samples with a blank line between them; mixing needs Borges 1.22.0 or later.",
+			"description": "A reference manager’s CSL JSON export, or a CSL-JSON file downloaded from Borges: an array of items, or a single item. The last two samples are webpages with one title from different sources. Paste it on its own, or beside other samples with a blank line between them; mixing needs Borges 1.22.0 or later.",
 			"samples": [
 				{
 					"format": "csl-json",
 					"input": "[{\"type\": \"book\", \"title\": \"Orientalism\", \"author\": [{\"family\": \"Said\", \"given\": \"Edward W.\"}], \"publisher\": \"Pantheon Books\", \"publisher-place\": \"New York\", \"issued\": {\"date-parts\": [[1978]]}}]"
+				},
+				{
+					"format": "csl-json",
+					"input": "{\"type\": \"webpage\", \"title\": \"Restless Legs Syndrome\", \"author\": [{\"literal\": \"National Institute of Neurological Disorders and Stroke\"}], \"URL\": \"https://www.ninds.nih.gov/health-information/disorders/restless-legs-syndrome\", \"issued\": {\"date-parts\": [[2024]]}}"
+				},
+				{
+					"format": "csl-json",
+					"input": "{\"type\": \"webpage\", \"title\": \"Restless legs syndrome\", \"container-title\": \"MedlinePlus\", \"publisher\": \"National Library of Medicine\", \"URL\": \"https://medlineplus.gov/restlesslegs.html\", \"issued\": {\"date-parts\": [[2024]]}}"
 				}
 			]
 		},
@@ -158,7 +166,7 @@
 		"<strong>Heading</strong>: type the heading in the block, and choose its level in the sidebar: H2 (where a new block starts) to H6, or <em>Paragraph</em> for styled text that stays out of the page outline. the <em>Align heading</em> menu in the block toolbar (the sidebar's <em>Heading Alignment</em> in Borges 1.20.0) centers it, as APA, MLA, Chicago, and ABNT ask, or sets it to the start of the line; the Vancouver example in section 3 uses Start. Leave it empty for no heading.",
 		"<strong>Edit fields</strong>: click any citation to correct its authors, title, year, DOI, and other fields; only the fields you change are saved. The pencil edits the displayed text instead, and <em>Reset edits</em> restores the generated text.",
 		"<strong>Manual Entry</strong>: next to <em>Paste / Import</em>, add a citation field by field when there is nothing to paste. Paste a link on its own, such as <code>https://clinicalgenome.org/site/assets/files/3635/clingen_vcep_protocol_version_11_november2023-1.pdf</code>, and Manual Entry opens with the link filled in, ready for its title: a link alone has no title, author, or date to cite.",
-		"<strong>Duplicates</strong>: paste a DOI that is already in the list; it is skipped, not added twice.",
+		"<strong>Duplicates</strong>: paste a DOI that is already in the list; it is skipped, not added twice. Works that only share a title are not duplicates: the CSL-JSON samples in section 2 have NINDS’s and MedlinePlus’s pages on restless legs syndrome, and both are added, since their authors and URLs differ (Borges 1.24.2 or later; earlier versions skipped the second).",
 		"<strong>Order</strong>: notes and author-date styles sort alphabetically. Numeric styles (IEEE, Vancouver) keep your order; use <em>Move citation up/down</em>.",
 		"<strong>Confirmations</strong>: scroll down the list and move, copy, or edit an entry. “Moved … to position 2 of 5.” and the like appear at the bottom of the editor, like WordPress’s own “Post updated.”, and the list stays put when they go. Warnings that need reading, such as a skipped duplicate, stay next to the add form until you close them. Needs Borges 1.23.0 or later.",
 		"<strong>Exports</strong> (block toolbar): copy the bibliography as text, or download BibTeX, BibLaTeX, RIS, or CSL-JSON.",

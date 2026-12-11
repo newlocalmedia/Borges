@@ -525,7 +525,7 @@ function bibliography_builder_normalize_review_text( $value ) {
  * The keys the duplicate check compares for one citation.
  *
  * @param array $citation Citation record.
- * @return array{doi: string, title: string, author: string, year: scalar|null}
+ * @return array{doi: string, title: string, author: string, year: scalar|null, url: string, publisher: string}
  */
 function bibliography_builder_get_duplicate_keys( $citation ) {
 	$csl    = isset( $citation['csl'] ) && is_array( $citation['csl'] ) ? $citation['csl'] : array();
@@ -541,14 +541,81 @@ function bibliography_builder_get_duplicate_keys( $citation ) {
 
 	// `date-parts[0][0] || null`: a falsy year (0, '') counts as missing, and
 	// the raw value is kept so the comparison can be type-strict like `===`.
-	$year = isset( $csl['issued']['date-parts'][0][0] ) ? $csl['issued']['date-parts'][0][0] : null;
+	$year      = isset( $csl['issued']['date-parts'][0][0] ) ? $csl['issued']['date-parts'][0][0] : null;
+	$publisher = isset( $csl['publisher'] ) ? $csl['publisher'] : '';
 
 	return array(
-		'doi'    => isset( $csl['DOI'] ) ? bibliography_builder_normalize_review_doi( $csl['DOI'] ) : '',
-		'title'  => isset( $csl['title'] ) ? bibliography_builder_normalize_review_text( $csl['title'] ) : '',
-		'author' => bibliography_builder_normalize_review_text( $family ),
-		'year'   => is_scalar( $year ) && bibliography_builder_js_truthy( $year ) ? $year : null,
+		'doi'       => isset( $csl['DOI'] ) ? bibliography_builder_normalize_review_doi( $csl['DOI'] ) : '',
+		'title'     => isset( $csl['title'] ) ? bibliography_builder_normalize_review_text( $csl['title'] ) : '',
+		'author'    => bibliography_builder_normalize_review_text( $family ),
+		'year'      => is_scalar( $year ) && bibliography_builder_js_truthy( $year ) ? $year : null,
+		'url'       => isset( $csl['URL'] ) ? bibliography_builder_normalize_duplicate_url( $csl['URL'] ) : '',
+		'publisher' => bibliography_builder_normalize_review_text( $publisher ),
 	);
+}
+
+/**
+ * Normalize a URL the way the editor's duplicate check does (`normalizeUrl()`
+ * in `src/lib/deduplicate.js`): no scheme, `www.`, fragment, or trailing
+ * slash, and lowercase. A `doi.org` link gives an empty string, since it names
+ * the work by its DOI rather than a page.
+ *
+ * @since 1.24.2
+ *
+ * @param mixed $value Raw URL.
+ * @return string Normalized URL, or an empty string.
+ */
+function bibliography_builder_normalize_duplicate_url( $value ) {
+	if ( ! is_string( $value ) ) {
+		return '';
+	}
+
+	$url = trim( (string) preg_replace( '/\s+/u', ' ', $value ) );
+	$url = function_exists( 'mb_strtolower' ) ? mb_strtolower( $url, 'UTF-8' ) : strtolower( $url );
+	$url = (string) preg_replace( '#^[a-z][a-z0-9+.-]*://#u', '', $url );
+	$url = (string) preg_replace( '#^www\.#u', '', $url );
+	$url = (string) preg_replace( '/#.*$/u', '', $url );
+	$url = (string) preg_replace( '#/+$#u', '', $url );
+
+	return preg_match( '#^(?:dx\.)?doi\.org/#u', $url ) ? '' : $url;
+}
+
+/**
+ * Whether two citations with the same title disagree about who or where they
+ * come from (`sourcesDisagree()` in `src/lib/deduplicate.js`): different URLs
+ * (other than `doi.org` links), different first authors, or, when either
+ * lacks an author, different publishers. A field missing on one side is not a
+ * disagreement.
+ *
+ * @since 1.24.2
+ *
+ * @param array $first  Duplicate keys of the first citation.
+ * @param array $second Duplicate keys of the second citation.
+ * @return bool
+ */
+function bibliography_builder_duplicate_sources_disagree( $first, $second ) {
+	$values = static function ( string $key ) use ( $first, $second ): array {
+		return array(
+			isset( $first[ $key ] ) ? (string) $first[ $key ] : '',
+			isset( $second[ $key ] ) ? (string) $second[ $key ] : '',
+		);
+	};
+
+	list( $first_url, $second_url ) = $values( 'url' );
+
+	if ( '' !== $first_url && '' !== $second_url && $first_url !== $second_url ) {
+		return true;
+	}
+
+	list( $first_author, $second_author ) = $values( 'author' );
+
+	if ( '' !== $first_author && '' !== $second_author ) {
+		return $first_author !== $second_author;
+	}
+
+	list( $first_publisher, $second_publisher ) = $values( 'publisher' );
+
+	return '' !== $first_publisher && '' !== $second_publisher && $first_publisher !== $second_publisher;
 }
 
 /**
@@ -574,27 +641,35 @@ function bibliography_builder_js_strict_equals( $a, $b ) {
  * Why two citations count as duplicates, or null when they do not.
  *
  * Mirrors `citationsMatch()` in `src/lib/deduplicate.js`, so the route flags
- * the same pairs the editor would have refused to add twice: a shared DOI, or
- * the same title with the same year, the same first author, or neither.
+ * the same pairs the editor would have refused to add twice. When both have a
+ * DOI, it decides: the same DOI matches and different DOIs never do.
+ * Otherwise the titles must match, the sources must not disagree
+ * (bibliography_builder_duplicate_sources_disagree(): URL, first author, or
+ * publisher). Then, when both have a year, the years decide; otherwise the
+ * first authors must match, or both records must lack both a year and an
+ * author.
  *
  * @param array $first  Duplicate keys of the first citation.
  * @param array $second Duplicate keys of the second citation.
  * @return string|null `doi`, `title-year`, `title-author`, or `title`.
  */
 function bibliography_builder_get_duplicate_reason( $first, $second ) {
-	if ( '' !== $first['doi'] && $first['doi'] === $second['doi'] ) {
-		return 'doi';
+	if ( '' !== $first['doi'] && '' !== $second['doi'] ) {
+		return $first['doi'] === $second['doi'] ? 'doi' : null;
 	}
 
 	if ( '' === $first['title'] || $first['title'] !== $second['title'] ) {
 		return null;
 	}
 
-	$same_year = null !== $first['year'] && null !== $second['year']
-		&& bibliography_builder_js_strict_equals( $first['year'], $second['year'] );
+	if ( bibliography_builder_duplicate_sources_disagree( $first, $second ) ) {
+		return null;
+	}
 
-	if ( $same_year ) {
-		return 'title-year';
+	// Different years are different works (a new edition, a revised page),
+	// even by the same author. A year missing on one side is no difference.
+	if ( null !== $first['year'] && null !== $second['year'] ) {
+		return bibliography_builder_js_strict_equals( $first['year'], $second['year'] ) ? 'title-year' : null;
 	}
 
 	if ( '' !== $first['author'] && $first['author'] === $second['author'] ) {

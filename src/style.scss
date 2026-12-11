@@ -52,15 +52,27 @@
 	margin-bottom: 0.75em;
 }
 
+/*
+ * The hanging indent. A theme sets its depth with one custom property,
+ * `--bibliography-builder-hang`, on the block or any ancestor:
+ *
+ *     .wp-block-bibliography-builder-bibliography {
+ *         --bibliography-builder-hang: 0.5in;
+ *     }
+ *
+ * The block never sets it, so a value from the theme (on `:root`, `body`, or
+ * the block) always reaches the list. Unset, unordered lists hang 2em and
+ * numbered lists 2.75em, the width of the number column.
+ */
 .wp-block-bibliography-builder-bibliography .bibliography-builder-list-unordered > li {
-	padding-inline-start: 2em;
-	text-indent: -2em;
+	padding-inline-start: var(--bibliography-builder-hang, 2em);
+	text-indent: calc(-1 * var(--bibliography-builder-hang, 2em));
 }
 
 .wp-block-bibliography-builder-bibliography .bibliography-builder-list-numeric {
 	list-style: none;
 	counter-reset: bibliography-item;
-	--bibliography-builder-marker-width: 2.75em;
+	--bibliography-builder-marker-width: var(--bibliography-builder-hang, 2.75em);
 }
 
 .wp-block-bibliography-builder-bibliography .bibliography-builder-list-numeric > li {
@@ -87,6 +99,17 @@
 .wp-block-bibliography-builder-bibliography .bibliography-builder-entry-text {
 	font-style: normal;
 	overflow-wrap: anywhere;
+}
+
+/*
+ * text-indent is inherited, and an inline-block element applies it to its own
+ * first line. A theme that makes links (or code, abbr, buttons) inline-block
+ * would otherwise pull their text back by the hang, on top of the words before
+ * them. Inline elements ignore text-indent, so resetting it on every
+ * descendant of the entry text changes nothing else.
+ */
+.wp-block-bibliography-builder-bibliography .bibliography-builder-entry-text * {
+	text-indent: 0;
 }
 
 .wp-block-bibliography-builder-bibliography .bibliography-builder-list-numeric > li > .bibliography-builder-entry-text {

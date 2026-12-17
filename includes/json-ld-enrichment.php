@@ -43,7 +43,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * CSL types the baseline maps to CreativeWork, with a closer schema.org type.
  *
  * Applied only where the saved type is still CreativeWork, so a type save()
- * already chose is never second-guessed.
+ * already chose is never second-guessed. CSL `post` (a social media post)
+ * stays CreativeWork: Google reads a SocialMediaPosting as a discussion forum
+ * item and rejects one without its text, author, and date, which a citation
+ * rarely carries.
  *
  * @since 1.13.0
  *
@@ -54,7 +57,6 @@ function bibliography_builder_json_ld_refined_types() {
 		'article'            => 'ScholarlyArticle',
 		'article-magazine'   => 'Article',
 		'article-newspaper'  => 'NewsArticle',
-		'post'               => 'SocialMediaPosting',
 		'post-weblog'        => 'BlogPosting',
 		'dataset'            => 'Dataset',
 		'software'           => 'SoftwareSourceCode',

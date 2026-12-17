@@ -50,7 +50,7 @@ function getYear( citation ) {
  * @param {string} value Raw URL.
  * @return {string} Normalized URL, or an empty string.
  *
- * @since 1.24.2
+ * @since 1.25.0
  */
 function normalizeUrl( value ) {
 	const url = normalizeWhitespace( value )
@@ -102,7 +102,7 @@ function conflicts( first, second ) {
  * @param {Object} existing  Citation already in the list.
  * @return {boolean} True when the two cannot be the same work.
  *
- * @since 1.24.2
+ * @since 1.25.0
  */
 function sourcesDisagree( candidate, existing ) {
 	if (

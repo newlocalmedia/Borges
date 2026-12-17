@@ -560,7 +560,7 @@ function bibliography_builder_get_duplicate_keys( $citation ) {
  * slash, and lowercase. A `doi.org` link gives an empty string, since it names
  * the work by its DOI rather than a page.
  *
- * @since 1.24.2
+ * @since 1.25.0
  *
  * @param mixed $value Raw URL.
  * @return string Normalized URL, or an empty string.
@@ -587,7 +587,7 @@ function bibliography_builder_normalize_duplicate_url( $value ) {
  * lacks an author, different publishers. A field missing on one side is not a
  * disagreement.
  *
- * @since 1.24.2
+ * @since 1.25.0
  *
  * @param array $first  Duplicate keys of the first citation.
  * @param array $second Duplicate keys of the second citation.

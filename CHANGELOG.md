@@ -9,6 +9,12 @@ changeset, as one list per release.
 
 <!-- bin/changeset version adds each release below this line. -->
 
+## 1.25.0 (2026-12-17)
+
+- **Theme-proof entry links and a hang-depth variable.** Links in an entry stay in place when a theme makes links inline-block, instead of sliding back over the words before them. Themes can set the depth of the hanging indent with the `--bibliography-builder-hang` CSS custom property. ([#356](https://github.com/newlocalmedia/Borges/pull/356))
+- **Cited social media posts no longer fail Google’s Discussion forum checks.** A cited social media post (CSL type `post`) is marked up as a `CreativeWork`, not a `SocialMediaPosting`. Google counted each one as a discussion forum item and flagged it as invalid for lacking the post’s text and date. ([#358](https://github.com/newlocalmedia/Borges/pull/358))
+- **Works that only share a title are no longer merged as duplicates.** Two citations with the same title and year counted as one work even when their authors differed, so pasting NINDS's and MedlinePlus's pages on one condition silently dropped the second. Now different DOIs never match, and two citations with one title are kept apart when their URLs differ (a `doi.org` link does not count), their first authors differ, or, when either lacks an author, their publishers differ. Different years also keep two citations apart, even with the same title and first author, so a new edition is no longer taken for a copy of the old one. A field missing on one side still matches, so a sparse record of a work is still caught as a copy of a fuller one. The rule is shared by the editor's paste and field-edit checks, the add and edit REST routes, the `…/duplicates` review route, bulk deduplicate, and `wp borges duplicates`. ([#355](https://github.com/newlocalmedia/Borges/pull/355))
+
 ## 1.24.1 (2026-12-09)
 
 - **Page locators print in each style's form.** A Cite page number used to print exactly as typed in every style, so "p. 12" typed under APA 7 read "(Illich p. 12)" after a switch to MLA 9. Pages now print with "p."/"pp." in APA 7, Harvard, ABNT, IEEE, and Vancouver, and bare in Chicago, MLA 9, and OSCOLA, whether or not "p." was typed; chapters, sections, and other locators still print as typed. `data-locator` keeps what the writer typed, and **Update citations** corrects citations saved before this change, with no migration. Chicago full notes get bare page numbers too. Styles flag the label with `pageLabel` in `includes/styles.json` (#349). ([#350](https://github.com/newlocalmedia/Borges/pull/350))

@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, footnotes, academic, zotero
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 1.24.1
+Stable tag: 1.25.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -209,6 +209,12 @@ Borges looks up citation metadata only when you add an identifier in the block e
 
 == Changelog ==
 
+= 1.25.0 =
+* **Added:** themes can set the depth of the hanging indent with the `--bibliography-builder-hang` CSS custom property.
+* **Fixed:** links in an entry stay in place when a theme makes links inline-block.
+* **Fixed:** a cited social media post no longer triggers Google Search Console's Discussion forum errors.
+* **Fixed:** two citations that only share a title, such as two agencies' pages on one condition, are no longer merged as duplicates.
+
 = 1.24.1 =
 * **Fixed:** page numbers in citations print the way each style wants: "p. 12" in APA 7, Harvard, ABNT, IEEE, and Vancouver, and a bare "12" in Chicago, MLA 9, and OSCOLA, whatever was typed. **Update citations** corrects older ones.
 * **Fixed:** OSCOLA sets journal names in roman type, as OSCOLA 5 asks, in bibliographies and footnotes. Book titles and newspapers stay italic.
@@ -340,6 +346,9 @@ Borges looks up citation metadata only when you add an identifier in the block e
 For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 1.25.0 =
+A hang-depth variable for themes, entry links that stay in place, no more Discussion forum errors for cited social media posts, and fewer false duplicates. Existing blocks stay valid. No configuration changes required.
 
 = 1.24.1 =
 Page numbers print in each style's form, OSCOLA journal names are roman, cited datasets pass Google's checks, and uninstalling clears Borges' cache. Existing blocks stay valid. No configuration changes required.

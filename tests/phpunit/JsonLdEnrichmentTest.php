@@ -165,6 +165,14 @@ final class JsonLdEnrichmentTest extends TestCase {
 			'title' => 'B',
 		);
 		$this->assertSame( 'Book', bibliography_builder_enrich_json_ld_work( bibliography_builder_save_csl_to_json_ld( $book ), $book, 'b', '' )['@type'] );
+
+		// A cited social media post is not marked up as a SocialMediaPosting.
+		$post = array(
+			'type'  => 'post',
+			'title' => 'A post',
+			'URL'   => 'https://example.com/post/1',
+		);
+		$this->assertSame( 'CreativeWork', bibliography_builder_enrich_json_ld_work( bibliography_builder_save_csl_to_json_ld( $post ), $post, 'p', '' )['@type'] );
 	}
 
 	public function test_filter_turns_enrichment_off(): void {

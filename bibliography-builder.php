@@ -772,6 +772,7 @@ require_once __DIR__ . '/includes/coins-enrichment.php';
 require_once __DIR__ . '/includes/microformats.php';
 require_once __DIR__ . '/includes/output-defaults.php';
 require_once __DIR__ . '/includes/abt-migration.php';
+require_once __DIR__ . '/includes/plugin-row-links.php';
 require_once __DIR__ . '/includes/email-output.php';
 require_once __DIR__ . '/includes/jetpack-search.php';
 require_once __DIR__ . '/includes/block-locator.php';

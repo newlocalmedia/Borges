@@ -1,10 +1,12 @@
 import { registerBlockType } from '@wordpress/blocks';
+import { dispatch, select, subscribe } from '@wordpress/data';
 import './editor.scss';
 import './style.scss';
 import Edit from './edit';
 import save from './save';
 import { deprecated } from './deprecated';
 import { registerCitationFormat } from './formats/citation';
+import { createAbtMigrationListener } from './lib/abt-migration-detect';
 import metadata from '../block.json';
 import {
 	DEFAULT_CITATION_STYLE,
@@ -28,3 +30,7 @@ registerBlockType( metadata.name, {
 } );
 
 registerCitationFormat();
+
+// Offer to convert Academic Blogger's Toolkit citations on posts that have
+// them; see src/lib/abt-migration-detect.js.
+subscribe( createAbtMigrationListener( { select, dispatch } ) );

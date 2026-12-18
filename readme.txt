@@ -35,6 +35,8 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Change styles without retyping.** Switch from APA to Chicago and the whole bibliography reformats in seconds. Update citations rewrites your in-text citations to match, keeping every page number and leaving any you reworded alone.
 
+**Move over from Academic Blogger's Toolkit.** That plugin is no longer maintained. Open any post you wrote with it, choose Convert to Borges, and its references become a Borges bibliography with linked in-text citations, in the closest matching style. You review the result before saving, and the toolkit's own data is never changed.
+
 **Fix anything by hand.** Edit any field of any entry, or build a citation from scratch with a simple form.
 
 **Write annotated bibliographies.** Add a note of any length under any entry, and turn on Show annotations to publish it. Notes travel with your exports.
@@ -90,7 +92,7 @@ To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JS
 
 = I used Academic Blogger's Toolkit. Can Borges replace it? =
 
-Yes. Academic Blogger's Toolkit is no longer maintained, and Borges does the same job in today's block editor: look up sources by DOI, PubMed ID, or ISBN, import RIS and BibTeX, add in-text citations that link to the bibliography, and switch citation styles at any time. Borges adds notes styles (Chicago notes-bibliography and OSCOLA, with real WordPress footnotes), structured data that search engines and Zotero read, and export to BibTeX, RIS, or CSL-JSON.
+Yes, and Borges converts your existing posts for you (below). Academic Blogger's Toolkit is no longer maintained, and Borges does the same job in today's block editor: look up sources by DOI, PubMed ID, or ISBN, import RIS and BibTeX, add in-text citations that link to the bibliography, and switch citation styles at any time. Borges adds notes styles (Chicago notes-bibliography and OSCOLA, with real WordPress footnotes), structured data that search engines and Zotero read, and export to BibTeX, RIS, or CSL-JSON.
 
 Borges converts your posts for you. Keep the toolkit's data where it is (you can deactivate the toolkit first) and open a post that used it: Borges offers to convert it. Choose **Convert to Borges**, and the post's cited references become a Borges bibliography in the closest matching style, and each in-text citation becomes a linked Borges citation. Nothing is saved until you review the post and save it, and the toolkit's own data is never changed. The toolkit's footnotes and static bibliographies are left as they are.
 

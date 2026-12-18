@@ -22,6 +22,7 @@ function makeRegistry( { blockCount = 1, prefs = {} } = {} ) {
 		succeeded: true,
 		status: 'draft',
 		blockCount,
+		citations: [ { id: 'c1' } ],
 		prefs: { ...prefs },
 	};
 	const createNotice = jest.fn();
@@ -34,10 +35,16 @@ function makeRegistry( { blockCount = 1, prefs = {} } = {} ) {
 				name === 'status' ? state.status : undefined,
 		},
 		'core/block-editor': {
-			getGlobalBlockCount: ( name ) =>
+			getBlocksByName: ( name ) =>
 				name === 'bibliography-builder/bibliography'
-					? state.blockCount
-					: 0,
+					? Array.from(
+							{ length: state.blockCount },
+							( _, i ) => `bib-${ i }`
+						)
+					: [],
+			getBlockAttributes: () => ( {
+				citations: state.citations,
+			} ),
 		},
 		'core/preferences': {
 			get: ( scope, key ) => state.prefs[ `${ scope }/${ key }` ],
@@ -108,6 +115,29 @@ describe( 'review prompt', () => {
 		expect( createNotice ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'counts once when its own dispatches call it again at once', () => {
+		const { registry, state, createNotice } = makeRegistry();
+		let listener = () => {};
+		const set = registry.dispatch( 'core/preferences' ).set;
+
+		// The data registry calls every listener on each dispatch, so the
+		// listener runs again inside its own preference and notice updates.
+		registry.dispatch( 'core/preferences' ).set = ( ...args ) => {
+			set( ...args );
+			listener();
+		};
+		createNotice.mockImplementation( () => listener() );
+		listener = createReviewPromptListener( registry );
+
+		for ( let post = 1; post <= 3; post++ ) {
+			state.status = 'draft';
+			save( listener, state, 'publish' );
+		}
+
+		expect( state.prefs[ key( PUBLISH_COUNT_KEY ) ] ).toBe( 3 );
+		expect( createNotice ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'ignores updates to published posts, drafts, autosaves, and failed saves', () => {
 		const { registry, state } = makeRegistry();
 		const listener = createReviewPromptListener( registry );
@@ -129,10 +159,15 @@ describe( 'review prompt', () => {
 		expect( state.prefs[ key( PUBLISH_COUNT_KEY ) ] ).toBeUndefined();
 	} );
 
-	it( 'counts only posts that hold a bibliography', () => {
+	it( 'counts only posts whose bibliography lists a source', () => {
 		const { registry, state } = makeRegistry( { blockCount: 0 } );
 		const listener = createReviewPromptListener( registry );
 
+		save( listener, state, 'publish' );
+
+		state.blockCount = 1;
+		state.citations = [];
+		state.status = 'draft';
 		save( listener, state, 'publish' );
 
 		expect( state.prefs[ key( PUBLISH_COUNT_KEY ) ] ).toBeUndefined();

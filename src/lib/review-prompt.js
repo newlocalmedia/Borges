@@ -1,9 +1,9 @@
 /**
  * A one-time request for a WordPress.org review, after real use.
  *
- * When someone first publishes a post that holds a Borges bibliography,
- * this counts it. On the third such post, the editor shows one dismissible
- * notice asking for a review, and never asks again. Nothing appears on the
+ * When someone first publishes a post with a Borges bibliography that lists
+ * at least one source, this counts it. On the third such post, the editor
+ * shows one dismissible notice asking for a review, and never asks again. Nothing appears on the
  * front end, in other admin screens, or before real use.
  *
  * The count and the "asked" flag live in core's preferences store, which
@@ -39,18 +39,26 @@ export const REVIEW_URL =
 /** @typedef {(storeName: string) => Object|undefined} RegistrySelect */
 
 /**
- * Whether the post in the editor holds a Borges bibliography.
+ * Whether the post in the editor holds a Borges bibliography with at least
+ * one entry: real use, not an empty block.
  *
  * @param {RegistrySelect} select Registry select.
- * @return {boolean} True when at least one bibliography block is present.
+ * @return {boolean} True when a bibliography lists at least one source.
  */
 function hasBibliography( select ) {
 	const blockEditor = select( BLOCK_EDITOR_STORE );
 
-	return (
-		typeof blockEditor?.getGlobalBlockCount === 'function' &&
-		blockEditor.getGlobalBlockCount( BLOCK_NAME ) > 0
-	);
+	if ( typeof blockEditor?.getBlocksByName !== 'function' ) {
+		return false;
+	}
+
+	return blockEditor
+		.getBlocksByName( BLOCK_NAME )
+		.some(
+			( clientId ) =>
+				blockEditor.getBlockAttributes( clientId )?.citations?.length >
+				0
+		);
 }
 
 /**
@@ -123,7 +131,8 @@ export function createReviewPromptListener(
 	openUrl = ( url ) => window.open( url, '_blank', 'noopener,noreferrer' )
 ) {
 	let wasSaving = false;
-	let statusBeforeSave = '';
+	/** @type {string|null} */
+	let statusBeforeSave = null;
 
 	return () => {
 		const editor = select( EDITOR_STORE );
@@ -133,20 +142,31 @@ export function createReviewPromptListener(
 		}
 
 		const isSaving = editor.isSavingPost() && ! editor.isAutosavingPost();
+		const finished = wasSaving && ! isSaving;
 
-		if ( isSaving && ! wasSaving ) {
+		// Update the state before any dispatch below: a dispatch calls this
+		// listener again at once, and must see the save as already handled.
+		wasSaving = isSaving;
+
+		if ( isSaving && ! finished && statusBeforeSave === null ) {
 			statusBeforeSave = editor.getCurrentPostAttribute( 'status' );
-		} else if (
-			! isSaving &&
-			wasSaving &&
+		}
+
+		if ( ! finished ) {
+			return;
+		}
+
+		const wasPublished = statusBeforeSave === 'publish';
+
+		statusBeforeSave = null;
+
+		if (
+			! wasPublished &&
 			editor.didPostSaveRequestSucceed() &&
-			statusBeforeSave !== 'publish' &&
 			editor.getCurrentPostAttribute( 'status' ) === 'publish' &&
 			hasBibliography( select )
 		) {
 			countPublishedPost( select, dispatch, openUrl );
 		}
-
-		wasSaving = isSaving;
 	};
 }

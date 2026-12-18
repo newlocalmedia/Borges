@@ -92,7 +92,7 @@ To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JS
 
 Yes. Academic Blogger's Toolkit is no longer maintained, and Borges does the same job in today's block editor: look up sources by DOI, PubMed ID, or ISBN, import RIS and BibTeX, add in-text citations that link to the bibliography, and switch citation styles at any time. Borges adds notes styles (Chicago notes-bibliography and OSCOLA, with real WordPress footnotes), structured data that search engines and Zotero read, and export to BibTeX, RIS, or CSL-JSON.
 
-Your older posts are not changed by installing Borges. To move a post over, export its references from your reference manager (or copy the formatted bibliography) and paste them into a Bibliography block, then add in-text citations with Cite.
+Borges converts your posts for you. Keep the toolkit's data where it is (you can deactivate the toolkit first) and open a post that used it: Borges offers to convert it. Choose **Convert to Borges**, and the post's cited references become a Borges bibliography in the closest matching style, and each in-text citation becomes a linked Borges citation. Nothing is saved until you review the post and save it, and the toolkit's own data is never changed. The toolkit's footnotes and static bibliographies are left as they are.
 
 = Can Borges write my footnotes? =
 

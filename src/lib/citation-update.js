@@ -586,6 +586,62 @@ function isContainer( value ) {
 }
 
 /**
+ * Rewrite the HTML in one attribute value: a string, a rich-text value
+ * object, or arrays and objects holding them (a table's cells).
+ *
+ * @param {unknown}                  value     Attribute value.
+ * @param {(html: string) => string} transform Rewrites one HTML string.
+ * @return {{value: unknown, changed: boolean}} The value (the same object
+ *     when nothing changed).
+ */
+export function mapHtmlInValue( value, transform ) {
+	if ( typeof value === 'string' ) {
+		const html = transform( value );
+
+		return { value: html, changed: html !== value };
+	}
+
+	if ( isRichTextObject( value ) ) {
+		const html = value.toHTMLString();
+		const next = transform( html );
+
+		if ( next === html ) {
+			return { value, changed: false };
+		}
+
+		// Keep the attribute's type: RichTextData.fromHTMLString(), when the
+		// value has it; else the HTML string, which rich text also accepts.
+		const Type = /** @type {RichTextType} */ ( value.constructor );
+
+		return {
+			value:
+				typeof Type?.fromHTMLString === 'function'
+					? Type.fromHTMLString( next )
+					: next,
+			changed: true,
+		};
+	}
+
+	if ( ! isContainer( value ) ) {
+		return { value, changed: false };
+	}
+
+	let changed = false;
+	const copy = Array.isArray( value ) ? [ ...value ] : { ...value };
+
+	for ( const key of Object.keys( copy ) ) {
+		const result = mapHtmlInValue( copy[ key ], transform );
+
+		if ( result.changed ) {
+			copy[ key ] = result.value;
+			changed = true;
+		}
+	}
+
+	return { value: changed ? copy : value, changed };
+}
+
+/**
  * Update the citations in one attribute value: a string, a rich-text value
  * object, or arrays and objects holding them (a table's cells).
  *
@@ -596,60 +652,16 @@ function isContainer( value ) {
  *     The value (the same object when nothing changed) and counts.
  */
 export function updateCitationsInValue( value, bibliography, options = {} ) {
-	if ( typeof value === 'string' ) {
-		const result = updateCitationsInHtml( value, bibliography, options );
-
-		return {
-			value: result.html,
-			changed: result.html !== value,
-			counts: result.counts,
-		};
-	}
-
-	if ( isRichTextObject( value ) ) {
-		const html = value.toHTMLString();
-		const result = updateCitationsInHtml( html, bibliography, options );
-
-		if ( result.html === html ) {
-			return { value, changed: false, counts: result.counts };
-		}
-
-		// Keep the attribute's type: RichTextData.fromHTMLString(), when the
-		// value has it; else the HTML string, which rich text also accepts.
-		const Type = /** @type {RichTextType} */ ( value.constructor );
-		const next =
-			typeof Type?.fromHTMLString === 'function'
-				? Type.fromHTMLString( result.html )
-				: result.html;
-
-		return { value: next, changed: true, counts: result.counts };
-	}
-
 	const counts = emptyCounts();
+	const result = mapHtmlInValue( value, ( html ) => {
+		const updated = updateCitationsInHtml( html, bibliography, options );
 
-	if ( ! isContainer( value ) ) {
-		return { value, changed: false, counts };
-	}
+		addCounts( counts, updated.counts );
 
-	let changed = false;
-	const copy = Array.isArray( value ) ? [ ...value ] : { ...value };
+		return updated.html;
+	} );
 
-	for ( const key of Object.keys( copy ) ) {
-		const result = updateCitationsInValue(
-			copy[ key ],
-			bibliography,
-			options
-		);
-
-		addCounts( counts, result.counts );
-
-		if ( result.changed ) {
-			copy[ key ] = result.value;
-			changed = true;
-		}
-	}
-
-	return { value: changed ? copy : value, changed, counts };
+	return { ...result, counts };
 }
 
 /**

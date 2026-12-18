@@ -6,6 +6,7 @@ import Edit from './edit';
 import save from './save';
 import { deprecated } from './deprecated';
 import { registerCitationFormat } from './formats/citation';
+import { createAbtMigrationListener } from './lib/abt-migration-detect';
 import { createReviewPromptListener } from './lib/review-prompt';
 import metadata from '../block.json';
 import {
@@ -30,6 +31,10 @@ registerBlockType( metadata.name, {
 } );
 
 registerCitationFormat();
+
+// Offer to convert Academic Blogger's Toolkit citations on posts that have
+// them; see src/lib/abt-migration-detect.js.
+subscribe( createAbtMigrationListener( { select, dispatch } ) );
 
 // One request for a WordPress.org review, after a third published post
 // with a bibliography; see src/lib/review-prompt.js.

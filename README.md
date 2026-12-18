@@ -164,6 +164,12 @@ Borges is reference-manager-friendly by design. It outputs portable CSL-JSON, Bi
 | **JabRef, BibDesk, LaTeX** | Compatible through UTF-8 BibTeX and BibLaTeX exports for BibTeX/Biber and LaTeX-family workflows. |
 | **CSL / citeproc tools** | Compatible through CSL-JSON, which is the plugin's canonical structured data model. |
 
+### Moving from Academic Blogger's Toolkit
+
+Posts written with Academic Blogger's Toolkit (no longer maintained) keep their references as CSL-JSON in post meta (`_abt_state`, or `_abt-reflist-state` before its 5.0 release). When the editor opens such a post, Borges offers to convert it: the cited references become a Borges bibliography in the closest Borges style (APA, Chicago, MLA, Harvard, IEEE, Vancouver, OSCOLA, or ABNT; any other style gets the default), each in-text citation becomes a Cite link per cited work, and the toolkit's bibliography block is replaced in place. The conversion is an unsaved edit to review, then save or undo. The toolkit's meta is never written, and its footnotes and static bibliographies are left alone.
+
+The editor reads the references through a read-only REST field, `bibliography_builder_abt` (edit context, `edit_post` only), from `includes/abt-migration.php`; the converter, `src/lib/abt-migration.js`, is a separate script chunk that loads only for posts with toolkit data. To find the posts to convert: `wp post list --meta_key=_abt_state --post_type=any`.
+
 ## Language Support
 
 WordPress.org language packs are generated from [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/borges-bibliography-builder/) after the Stable translation project reaches the approval threshold for a locale. The live WordPress.org plugin page's **Languages** list is the canonical list of currently published language packs; English (US) is the source language and is not counted as a translated locale.

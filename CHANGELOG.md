@@ -9,6 +9,12 @@ changeset, as one list per release.
 
 <!-- bin/changeset version adds each release below this line. -->
 
+## 1.26.0 (2026-12-20)
+
+- **Convert posts from Academic Blogger's Toolkit.** The toolkit is no longer maintained, and Borges can now convert posts written with it. Open such a post (with the toolkit active or not) and Borges offers to convert it: its cited references become a Borges bibliography in the closest style, and each in-text citation becomes a linked Borges citation. It is an ordinary edit to review, then save or undo; the toolkit's data is never changed. The converter loads only on posts with toolkit data. ([#363](https://github.com/newlocalmedia/Borges/pull/363))
+- **Neutral citations give their year once.** A case whose number is a neutral citation that opens with its year, such as “2026 ABCA 409”, had the year added again in Chicago Notes-Bibliography, “2026 ABCA 409 (2026)”, and in OSCOLA, “[2026] 2026 ABCA 409”. Both styles now leave out the second year, in bibliographies and in the full footnotes **Cite** writes. Reporter citations keep theirs, as in “410 U.S. 113 (1973)”. Saved entries keep their text until they are formatted again. ([#365](https://github.com/newlocalmedia/Borges/pull/365))
+- **One request for a review, and links to help.** After someone publishes their third post with a Borges bibliography that lists a source, the editor shows one dismissible notice asking for a review, and never asks again; the count is kept in core's editor preferences, so Borges still saves no settings. Borges's row on the Plugins screen also links to the support forum ("Get help") and the review form ("Leave a review"). ([#362](https://github.com/newlocalmedia/Borges/pull/362))
+
 ## 1.25.0 (2026-12-17)
 
 - **Theme-proof entry links and a hang-depth variable.** Links in an entry stay in place when a theme makes links inline-block, instead of sliding back over the words before them. Themes can set the depth of the hanging indent with the `--bibliography-builder-hang` CSS custom property. ([#356](https://github.com/newlocalmedia/Borges/pull/356))

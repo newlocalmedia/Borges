@@ -97,6 +97,7 @@ Editor-time PMID and formatting results are cached in the object cache and in sh
 
 ## Recent Release Highlights
 
+- **1.26.0** — Converts posts from Academic Blogger's Toolkit; neutral case citations give their year once; help and review links on the Plugins screen.
 - **1.25.0** — A hang-depth variable for themes and entry links that stay in place; cited social media posts pass Google's checks; works that only share a title are no longer merged as duplicates.
 - **1.24.1** — Page numbers print in each style's form; OSCOLA journal names in roman type; cited datasets pass Google's Dataset checks; uninstalling clears Borges' cache.
 - **1.24.0** — Footnote citations for Chicago and OSCOLA; OSCOLA's own short form; Jetpack Search results without bibliography data; lookups that identify Borges, so arXiv answers again; tested up to WordPress 7.2.

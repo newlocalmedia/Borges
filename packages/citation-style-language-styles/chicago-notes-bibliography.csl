@@ -463,7 +463,12 @@
               <text variable="title" suffix=","/>
               <text variable="container-title"/>
               <text variable="number"/>
-              <text macro="year" prefix="(" suffix=")"/>
+              <!-- The formatter marks a neutral citation that gives the year. -->
+              <choose>
+                <if variable="borges-cited-year" match="none">
+                  <text macro="year" prefix="(" suffix=")"/>
+                </if>
+              </choose>
             </group>
             <text macro="note-locator"/>
           </group>
@@ -644,7 +649,12 @@
             <group delimiter=" " suffix=".">
               <text variable="container-title"/>
               <text variable="number"/>
-              <text macro="year" prefix="(" suffix=")"/>
+              <!-- The formatter marks a neutral citation that gives the year. -->
+              <choose>
+                <if variable="borges-cited-year" match="none">
+                  <text macro="year" prefix="(" suffix=")"/>
+                </if>
+              </choose>
             </group>
           </else-if>
           <else-if type="legislation">

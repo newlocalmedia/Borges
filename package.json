@@ -125,7 +125,11 @@
 		"showdown": "^2.1.0",
 		"adm-zip": "^0.6.0",
 		"fast-uri": "^3.1.6",
-		"svgo": "^3.3.5",
+		"svgo": {
+			".": "^3.3.5",
+			"css-select": "7.0.0",
+			"css-what": "8.1.0"
+		},
 		"browserslist": "^4.28.7",
 		"baseline-browser-mapping": "^2.11.0",
 		"joi": "^18.2.5",

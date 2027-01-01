@@ -21,7 +21,7 @@
  */
 
 import { __, sprintf } from '@wordpress/i18n';
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { useRegistry, useSelect } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import {
@@ -375,6 +375,32 @@ function getNotePreview( note, inNote ) {
 			);
 }
 
+/**
+ * Scrolls a results list so that one of its entries is in view, centred when
+ * the list has to move. Only the list scrolls: scrollIntoView() would also
+ * scroll the popover and push the search box and the fields below out of
+ * sight in a short window.
+ *
+ * @param {HTMLElement} list  Scrolling results list.
+ * @param {HTMLElement} entry Entry inside it.
+ */
+export function scrollEntryIntoList( list, entry ) {
+	const listRect = list.getBoundingClientRect();
+	const entryRect = entry.getBoundingClientRect();
+
+	if (
+		entryRect.top >= listRect.top &&
+		entryRect.bottom <= listRect.bottom
+	) {
+		return;
+	}
+
+	list.scrollTop +=
+		entryRect.top -
+		listRect.top -
+		Math.max( 0, ( listRect.height - entryRect.height ) / 2 );
+}
+
 export function CitationPicker( {
 	bibliographies,
 	initialRef,
@@ -391,6 +417,9 @@ export function CitationPicker( {
 	const [ replaceText, setReplaceText ] = useState( isActive );
 	const [ placement, setPlacement ] = useState( lastPlacement );
 	const [ isBusy, setIsBusy ] = useState( false );
+	const formRef = useRef( null );
+	const resultsRef = useRef( null );
+	const selectedEntryRef = useRef( null );
 	const shown = filterCitableBibliographies( bibliographies, query );
 	const selected = findCitableEntry( bibliographies, selectedId );
 	const isNoteEntry = Boolean( selected ) && isNoteStyle( selected.styleKey );
@@ -422,6 +451,33 @@ export function CitationPicker( {
 					);
 	}
 
+	// Opened on an existing citation, start on its entry: focus it, so a
+	// screen reader announces which source is pressed, and scroll the list
+	// to it, so it shows even far down a long bibliography. Otherwise (a new
+	// citation, or an entry that is gone) focus the search box. The Cite
+	// popover leaves focus to the picker when it opens on a citation.
+	useEffect( () => {
+		if ( ! initialRef ) {
+			return;
+		}
+
+		const entry = selectedEntryRef.current;
+
+		if ( entry ) {
+			entry.focus( { preventScroll: true } );
+
+			if ( resultsRef.current ) {
+				scrollEntryIntoList( resultsRef.current, entry );
+			}
+
+			return;
+		}
+
+		formRef.current?.querySelector( 'input' )?.focus();
+		// Only on open: later picks and searches move nothing.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
+
 	if ( ! bibliographies.length ) {
 		return (
 			<div className="bibliography-builder-citation-picker">
@@ -437,6 +493,7 @@ export function CitationPicker( {
 
 	return (
 		<form
+			ref={ formRef }
 			className="bibliography-builder-citation-picker"
 			onSubmit={ ( event ) => {
 				event.preventDefault();
@@ -478,6 +535,7 @@ export function CitationPicker( {
 				onChange={ setQuery }
 			/>
 			<div
+				ref={ resultsRef }
 				className="bibliography-builder-citation-picker__results"
 				role="group"
 				aria-label={ __(
@@ -508,6 +566,11 @@ export function CitationPicker( {
 								<li key={ entry.id }>
 									<Button
 										__next40pxDefaultSize
+										ref={
+											entry.id === initialRef
+												? selectedEntryRef
+												: undefined
+										}
 										className="bibliography-builder-citation-picker__entry"
 										isPressed={ entry.id === selectedId }
 										onClick={ () =>
@@ -800,7 +863,8 @@ function CitationEdit( {
 				<Popover
 					anchor={ anchor }
 					placement="bottom"
-					focusOnMount="firstElement"
+					// On a citation the picker focuses its entry instead.
+					focusOnMount={ isActive ? false : 'firstElement' }
 					onClose={ close }
 					className="bibliography-builder-citation-popover"
 				>

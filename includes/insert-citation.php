@@ -787,23 +787,59 @@ function bibliography_builder_rest_insert_citation( WP_REST_Request $request ) {
 			)
 		);
 
-		$plan    = bibliography_builder_plan_note_citation_updates(
-			array(
-				'content'        => $updated,
-				'bibliographies' => bibliography_builder_note_bibliographies_in_content( $updated ),
-				'index'          => $index,
-				'footnotes'      => bibliography_builder_parse_footnotes( (string) wp_json_encode( $stored ) ),
-			)
-		);
-		$planned = array_column( $plan['footnotes'] ?? array(), 'content', 'id' );
-
 		/** This filter is documented in includes/write-routes.php */
-		$update_all = apply_filters( 'bibliography_builder_update_note_citations', true, $post->ID );
+		$update_all     = apply_filters( 'bibliography_builder_update_note_citations', true, $post->ID );
+		$bibliographies = bibliography_builder_note_bibliographies_in_content( $updated );
+		$footnotes      = bibliography_builder_parse_footnotes( (string) wp_json_encode( $stored ) ) ?? array();
+		$plan           = null;
+
+		// A new marker shifts every later note, so every bibliography's
+		// notes are planned again ("(n X)" and "Ibid." of other
+		// bibliographies can change), each over the notes the one before
+		// left, as bibliography_builder_refresh_note_citations() does. With
+		// the update filter off, only the new note is written.
+		foreach ( array_keys( $bibliographies ) as $planned_index ) {
+			if ( ! $update_all && $planned_index !== $index ) {
+				continue;
+			}
+
+			$result = bibliography_builder_plan_note_citation_updates(
+				array(
+					'content'        => $updated,
+					'bibliographies' => $bibliographies,
+					'index'          => $planned_index,
+					'footnotes'      => $footnotes,
+				)
+			);
+
+			if ( $planned_index === $index ) {
+				$plan = $result;
+			}
+
+			if ( null === $result['footnotes'] ) {
+				continue;
+			}
+
+			if ( $update_all ) {
+				$footnotes = $result['footnotes'];
+				continue;
+			}
+
+			$new_content = array_column( $result['footnotes'], 'content', 'id' )[ $note_id ] ?? null;
+
+			foreach ( $footnotes as $position => $footnote ) {
+				if ( $footnote['id'] === $note_id && null !== $new_content ) {
+					$footnotes[ $position ]['content'] = $new_content;
+				}
+			}
+		}
+
+		$planned = array_column( $footnotes, 'content', 'id' );
 
 		foreach ( $stored as $slot => $stored_note ) {
 			$id = is_array( $stored_note ) && is_string( $stored_note['id'] ?? null ) ? $stored_note['id'] : null;
 
-			if ( null !== $id && isset( $planned[ $id ] ) && ( $update_all || $id === $note_id ) ) {
+			if ( null !== $id && isset( $planned[ $id ] ) ) {
 				$stored[ $slot ]['content'] = $planned[ $id ];
 			}
 		}
@@ -818,7 +854,7 @@ function bibliography_builder_rest_insert_citation( WP_REST_Request $request ) {
 			'content' => $planned[ $note_id ] ?? $placeholder,
 		);
 
-		if ( $update_all && $plan['counts']['updated'] > 1 ) {
+		if ( $update_all && null !== $plan && $plan['counts']['updated'] > 1 ) {
 			$counts = $plan['counts'];
 		}
 	}

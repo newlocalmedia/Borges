@@ -51,18 +51,18 @@ final class InsertCitationTest extends TestCase {
 	 * @param string $style Style key.
 	 * @return string
 	 */
-	private static function bibliography( $style ) {
+	private static function bibliography( $style, $id = 'works' ) {
 		$attrs = array(
-			'bibliographyId' => 'works',
+			'bibliographyId' => $id,
 			'citationStyle'  => $style,
 			'citations'      => array(
 				array(
-					'id'            => 'illich',
+					'id'            => 'works' === $id ? 'illich' : $id . '-illich',
 					'csl'           => self::book( 'Illich', 'Ivan', 'Tools for Conviviality', 1973 ),
 					'formattedText' => 'Illich, Ivan. Tools for Conviviality. Harper & Row, 1973.',
 				),
 				array(
-					'id'            => 'hart',
+					'id'            => 'works' === $id ? 'hart' : $id . '-hart',
 					'csl'           => self::book( 'Hart', 'H. L. A.', 'The Concept of Law', 1961 ),
 					'formattedText' => 'Hart, H. L. A. The Concept of Law. Harper & Row, 1961.',
 				),
@@ -410,6 +410,58 @@ final class InsertCitationTest extends TestCase {
 
 		$this->assertStringContainsString( 'union of rules ' . self::link( 'hart' ) . 'Hart, <em>The Concept of Law</em></a>.', self::content() );
 		$this->assertSame( '', bibliography_builder_get_footnotes_meta( self::POST_ID ) );
+	}
+
+	public function test_other_bibliographies_notes_are_replanned(): void {
+		if ( ! class_exists( '\\Seboettg\\CiteProc\\CiteProc' ) ) {
+			$this->markTestSkipped( 'citeproc-php is required.' );
+		}
+
+		$marker = static fn( $n ) => '<sup data-fn="fn-' . $n . '" class="fn"><a href="#fn-' . $n . '" id="fn-' . $n . '-link">' . $n . '</a></sup>';
+		$body   = self::paragraph( 'Rules first. Law' . $marker( 1 ) . ' again' . $marker( 2 ) ) . "<!-- wp:footnotes /-->\n\n";
+		$law    = self::bibliography( 'oscola', 'law' ) . "\n\n";
+
+		self::set_up_post( $law . $body, 'chicago-notes-bibliography' );
+
+		$link = static fn( $locator ) => self::link( 'law-hart', $locator );
+
+		update_post_meta(
+			self::POST_ID,
+			'footnotes',
+			wp_slash(
+				wp_json_encode(
+					array(
+						array(
+							'content' => $link( '135' ) . 'HLA Hart, <em>The Concept of Law</em> (Harper &amp; Row 1961) 135</a>.',
+							'id'      => 'fn-1',
+						),
+						array(
+							'content' => $link( '140' ) . 'Hart (n 1) 140</a>.',
+							'id'      => 'fn-2',
+						),
+					),
+					JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+				)
+			)
+		);
+
+		$request = new WP_REST_Request( 'POST', '/cite' );
+		$request->set_query_params(
+			array(
+				'post_id'     => self::POST_ID,
+				'ref'         => 'works',
+				'citation_id' => 'illich',
+				'dry_run'     => false,
+			)
+		);
+		$request->set_body_params( array( 'anchor' => 'Rules first.' ) );
+		$request->set_header( 'If-Match', bibliography_builder_post_etag( get_post( self::POST_ID ) ) );
+		bibliography_builder_rest_insert_citation( $request );
+
+		$notes = array_column( self::notes(), 'content', 'id' );
+
+		// The OSCOLA note moved from 1 to 2, so its back-reference follows.
+		$this->assertSame( $link( '140' ) . 'Hart (n 2) 140</a>.', $notes['fn-2'] );
 	}
 
 	public function test_the_ability_runs_the_route(): void {

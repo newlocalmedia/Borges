@@ -75,3 +75,10 @@ Keep 7.4 for now. Revisit when WordPress core moves its minimum to 8.x or 7.4
 drops below about 5% of installs. When raising, go straight to **8.1**: it is
 the first version whose features (`array_is_list`, enums, `readonly`) buy
 anything here.
+
+## Resolution (2027-01-01)
+
+1.22.0 (2026-11-29) raised the floor to PHP 8.1, as recommended above once
+the floor moved at all: the plugin header, `readme.txt`, and `composer.json`
+declare 8.1, PHPCompatibility checks against 8.1, and the runtime matrix runs
+PHP 8.1 through 8.5 (#305). Sites below PHP 8.1 stay on 1.21.0.

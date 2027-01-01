@@ -521,6 +521,9 @@ function bibliography_builder_extract_citeproc_entries( $html, $style ) {
  * - Years before 1000, BCE years among them: citeproc-php renders none of
  *   them, so such a date becomes a year-only literal. See
  *   bibliography_builder_early_date_literal().
+ * - A case whose neutral citation already gives its year ("2026 ABCA 409") is
+ *   marked `borges-cited-year`, since CSL cannot look inside a variable. The
+ *   notes styles test the mark and leave their own year out.
  *
  * @param array  $item                    CSL-JSON item.
  * @param bool   $demote_particle_display Whether the style demotes particles in display.
@@ -602,7 +605,47 @@ function bibliography_builder_prepare_csl_for_formatter( $item, $demote_particle
 		}
 	}
 
+	// Only the formatter sets this mark; stored CSL may carry any key.
+	unset( $item['borges-cited-year'] );
+
+	if ( bibliography_builder_case_citation_gives_year( $item ) ) {
+		$item['borges-cited-year'] = '1';
+	}
+
 	return $item;
+}
+
+/**
+ * Whether a case's citation opens with the year it was decided, as a neutral
+ * citation does: "2026 ABCA 409", "[2019] UKSC 12".
+ *
+ * The year must be the `issued` year and be followed by a court or reporter,
+ * so a docket number ("2026-0412") or a year alone does not count.
+ *
+ * @param array $item CSL-JSON item.
+ * @return bool
+ */
+function bibliography_builder_case_citation_gives_year( $item ) {
+	if ( ! isset( $item['type'] ) || 'legal_case' !== $item['type'] ) {
+		return false;
+	}
+
+	$year = bibliography_builder_sort_year( $item );
+
+	if ( ! is_finite( $year ) || $year < 1000 ) {
+		return false;
+	}
+
+	$pattern = sprintf( '/^\s*(?:\[%1$d\]\s*[\p{L}\d]|%1$d\s+\p{L})/u', (int) $year );
+
+	foreach ( array( 'container-title', 'number' ) as $variable ) {
+		if ( isset( $item[ $variable ] ) && is_string( $item[ $variable ] )
+			&& 1 === preg_match( $pattern, $item[ $variable ] ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**

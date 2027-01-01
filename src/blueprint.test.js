@@ -26,7 +26,11 @@ describe( 'Playground blueprints', () => {
 		}
 	);
 
-	test( 'GitHub demo blueprint installs from the latest GitHub release zip via Playground CORS proxy', () => {
+	// The released version installs from WordPress.org, which Playground
+	// downloads without its CORS proxy (the proxy stalled this demo in
+	// Chromium and Firefox from December 2026, #373). WordPress.org serves the
+	// same build as the latest GitHub Release.
+	test( 'GitHub demo blueprint installs the current release from WordPress.org', () => {
 		const blueprint = JSON.parse(
 			fs.readFileSync(
 				path.join( rootDir, 'playground/blueprint.json' ),
@@ -41,8 +45,8 @@ describe( 'Playground blueprints', () => {
 		expect( installStep ).toEqual(
 			expect.objectContaining( {
 				pluginData: {
-					resource: 'url',
-					url: 'https://wordpress-playground-cors-proxy.net/?https://github.com/newlocalmedia/Borges/releases/latest/download/borges-bibliography-builder.zip',
+					resource: 'wordpress.org/plugins',
+					slug: 'borges-bibliography-builder',
 				},
 			} )
 		);

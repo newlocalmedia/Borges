@@ -3785,6 +3785,41 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "chicago-neutral-citation",
+			"note": "A case whose neutral citation opens with its year gives the year once; an ordinary reporter citation keeps it in parentheses. NeutralCitationTest checks that the formatter renders these texts.",
+			"attributes": {
+				"citationStyle": "chicago-notes-bibliography",
+				"headingText": "Bibliography",
+				"outputJsonLd": true,
+				"outputCoins": true,
+				"outputCslJson": true,
+				"outputCiteExport": true,
+				"citations": [
+					{
+						"id": "roe",
+						"csl": {
+							"type": "legal_case",
+							"title": "Roe v. Wade",
+							"number": "410 U.S. 113",
+							"issued": { "date-parts": [[1973]] }
+						},
+						"formattedText": "Roe v. Wade. 410 U.S. 113 (1973)."
+					},
+					{
+						"id": "sturgeon",
+						"csl": {
+							"type": "legal_case",
+							"title": "Sturgeon Lake Cree Nation v Alberta (Minister of Indigenous Relations)",
+							"authority": "Court of Appeal of Alberta",
+							"number": "2026 ABCA 409",
+							"issued": { "date-parts": [[2026, 12, 14]] }
+						},
+						"formattedText": "Sturgeon Lake Cree Nation v Alberta (Minister of Indigenous Relations). 2026 ABCA 409."
+					}
+				]
+			}
 		}
 	]
 }

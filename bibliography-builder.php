@@ -3,7 +3,7 @@
  * Plugin Name:       Borges Bibliography Builder
  * Plugin URI:        https://github.com/newlocalmedia/Borges/
  * Description:       Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Just paste a DOI.
- * Version:           1.25.0
+ * Version:           1.26.0
  * Requires at least: 6.4
  * Tested up to:      7.2
  * Requires PHP:      8.1
@@ -772,6 +772,7 @@ require_once __DIR__ . '/includes/coins-enrichment.php';
 require_once __DIR__ . '/includes/microformats.php';
 require_once __DIR__ . '/includes/output-defaults.php';
 require_once __DIR__ . '/includes/abt-migration.php';
+require_once __DIR__ . '/includes/plugin-row-links.php';
 require_once __DIR__ . '/includes/email-output.php';
 require_once __DIR__ . '/includes/jetpack-search.php';
 require_once __DIR__ . '/includes/block-locator.php';

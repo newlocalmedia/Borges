@@ -10,6 +10,8 @@
 #   - fail if any install step uses `resource: "git:directory"`
 #   - for every `resource: "url"` step, probe the full install URL (through the
 #     CORS proxy, exactly as Playground fetches it) and fail if it is unreachable.
+#   - for every `resource: "wordpress.org/plugins"` step, probe the slug's
+#     downloads.wordpress.org ZIP, the file Playground installs.
 #
 # Run locally:  npm run test:demo-links
 # In CI:        .github/workflows/demo-links.yml (scheduled + manual)
@@ -39,7 +41,9 @@ for bp in "$ROOT"/playground/blueprint*.json "$ROOT"/.wordpress-org/blueprints/*
 	# Check every url-resource install target is reachable. Fail loudly if the
 	# blueprint is not valid JSON, rather than silently treating an unparseable
 	# file as "no URLs to check".
-	if ! urls=$(jq -r '.. | objects | select(.resource? == "url") | .url' "$bp"); then
+	# WordPress.org plugins become their downloads.wordpress.org ZIP, so a
+	# slug that is renamed or closed shows up here too.
+	if ! urls=$(jq -r '.. | objects | select(.resource? == "url" or .resource? == "wordpress.org/plugins") | if .resource == "url" then .url else "https://downloads.wordpress.org/plugin/\(.slug).zip" end' "$bp"); then
 		echo "  ERROR: could not parse $name (invalid JSON)"
 		fail=1
 		continue

@@ -21,8 +21,8 @@ pre-release with `gh release upload --clobber`. GitHub's release downloads send
 no CORS header, so the blueprint has to fetch it through Playground's CORS proxy,
 which answers with a redirect that the browser can follow.
 
-- **Good:** nothing to set up beyond the release, and the stable demo
-  (`playground/blueprint.json`, the latest release) works the same way.
+- **Good:** nothing to set up beyond the release. The stable demo
+  (`playground/blueprint.json`) worked this way until #373 (see below).
 - **Weak spot:** the proxy is a third-party service, and it sometimes stalls. On
   2026-11-09 a live probe (`playground-live-probe.yml`) loaded the Main build
   demo 9 times across Chromium, Firefox, and WebKit: 7 loads got the proxy's
@@ -63,10 +63,14 @@ directly and the CORS proxy is out of the path.
   redirect and the custom domain also sends the CORS header, so the blueprints
   keep working.
 
-The stable demo (`playground/blueprint.json`) and WordPress.org's preview still
-use Option A for the latest release. Moving the stable demo too would mean
-adding the release ZIP to every Pages deployment, because each deployment
-replaces the whole site.
+The stable demo (`playground/blueprint.json`) needs neither option: since
+January 2027 (#373) it installs the current release from WordPress.org with
+Playground's `wordpress.org/plugins` resource, which Playground downloads
+without its CORS proxy. The proxy had been stalling that demo in Chromium and
+Firefox since December 30, 2026. The WordPress.org copy is the same build as
+the latest GitHub Release (`release.yml` dispatches `wp-deploy.yml`), so for a
+few minutes after a release the demo can still install the previous version.
+WordPress.org's own Preview button installs the plugin itself.
 
 ## Switching between them
 

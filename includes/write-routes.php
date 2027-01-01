@@ -66,13 +66,87 @@ function bibliography_builder_write_routes_enabled() {
  * The ETag for a post's current content.
  *
  * A hash of post_content, not of post_modified_gmt: two saves in the same
- * second would share a modified time, but never content.
+ * second would share a modified time, but never content. Since 1.27.0 the
+ * write routes also update citations in the post's footnotes, so the hash
+ * covers the `footnotes` meta too when the post has any; a post without
+ * footnotes keeps the ETag it had before.
+ *
+ * @since 1.27.0 Covers the `footnotes` meta.
  *
  * @param object $post Post object.
  * @return string Quoted strong ETag.
  */
 function bibliography_builder_post_etag( $post ) {
-	return '"' . sha1( (string) $post->post_content ) . '"';
+	$content   = (string) $post->post_content;
+	$footnotes = isset( $post->ID ) ? bibliography_builder_get_footnotes_meta( (int) $post->ID ) : '';
+
+	return '"' . sha1( '' === $footnotes ? $content : $content . "\0footnotes\0" . $footnotes ) . '"';
+}
+
+/**
+ * The note citation changes a write brings with it: the updated `footnotes`
+ * meta for the bibliographies it changed, and what changed, for the
+ * response. See bibliography_builder_refresh_note_citations().
+ *
+ * @since 1.27.0
+ *
+ * @param int    $post_id Post ID.
+ * @param string $content Post content as it will be saved.
+ * @param int[]  $indices Block indices of the bibliographies written.
+ * @param array  $options `repoint` (old citation ID => new, for links to
+ *                        citations the write removed in favour of another
+ *                        copy) and `previousCsl` (block index => citation ID
+ *                        => the CSL items it had before the write).
+ * @return array{meta: string|null, notes: array<int, array<string, int>>}
+ */
+function bibliography_builder_write_note_changes( $post_id, $content, $indices, $options = array() ) {
+	/**
+	 * Filters whether a write to a bibliography also brings the citations in
+	 * the post's footnotes up to date (1.27.0). Only citations whose text
+	 * Borges wrote are changed; reworded ones are reported and kept.
+	 *
+	 * @since 1.27.0
+	 *
+	 * @param bool $update  Default true.
+	 * @param int  $post_id Post ID.
+	 */
+	if ( ! apply_filters( 'bibliography_builder_update_note_citations', true, $post_id ) ) {
+		return array(
+			'meta'  => null,
+			'notes' => array(),
+		);
+	}
+
+	return bibliography_builder_refresh_note_citations(
+		$content,
+		bibliography_builder_get_footnotes_meta( $post_id ),
+		$indices,
+		$options
+	);
+}
+
+/**
+ * The post fields for wp_update_post(): the content, and the `footnotes`
+ * meta when notes changed, so the revision holds both.
+ *
+ * @since 1.27.0
+ *
+ * @param int         $post_id Post ID.
+ * @param string      $content Post content.
+ * @param string|null $meta    New `footnotes` meta, or null.
+ * @return array
+ */
+function bibliography_builder_write_post_fields( $post_id, $content, $meta ) {
+	$fields = array(
+		'ID'           => $post_id,
+		'post_content' => wp_slash( $content ),
+	);
+
+	if ( null !== $meta ) {
+		$fields['meta_input'] = array( 'footnotes' => wp_slash( $meta ) );
+	}
+
+	return $fields;
 }
 
 /**
@@ -403,10 +477,22 @@ function bibliography_builder_write_bibliography( WP_REST_Request $request, $mut
 		return $updated;
 	}
 
+	$notes   = bibliography_builder_write_note_changes(
+		$post->ID,
+		$updated,
+		array( $index ),
+		array( 'previousCsl' => array( $index => bibliography_builder_note_previous_csl( $before, $result['attrs'] ) ) )
+	);
+	$changes = $result['changes'];
+
+	if ( isset( $notes['notes'][ $index ] ) ) {
+		$changes['noteCitations'] = $notes['notes'][ $index ];
+	}
+
 	$body = array(
 		'postId'       => $post->ID,
 		'dryRun'       => $dry_run,
-		'changes'      => $result['changes'],
+		'changes'      => $changes,
 		'bibliography' => bibliography_builder_write_record( $result['attrs'], $index ),
 	);
 
@@ -443,10 +529,7 @@ function bibliography_builder_write_bibliography( WP_REST_Request $request, $mut
 	}
 
 	$saved = wp_update_post(
-		array(
-			'ID'           => $post->ID,
-			'post_content' => wp_slash( $updated ),
-		),
+		bibliography_builder_write_post_fields( $post->ID, $updated, $notes['meta'] ),
 		true
 	);
 
@@ -864,6 +947,7 @@ function bibliography_builder_write_setting_defaults() {
 		'outputCiteExport'   => false,
 		'showAnnotations'    => false,
 		'repeatedAuthorMark' => 'style',
+		'noteIbid'           => false,
 	);
 }
 
@@ -918,7 +1002,9 @@ function bibliography_builder_write_set_attribute( $attrs, $name, $value, $defau
  * Body: any of `headingText` (string), `headingLevel` (0 for a paragraph, or
  * 2 to 6), `headingAlign` (`center` or `start`), `repeatedAuthorMark` (`style`, `dash`, `underscore`, or
  * `none`), and the booleans `outputJsonLd`, `outputCoins`, `outputCslJson`,
- * `outputCiteExport`, and `showAnnotations`. Citations are not
+ * `outputCiteExport`, `showAnnotations`, and `noteIbid` (1.27.0: "Ibid." for a
+ * repeated note, Chicago Notes-Bibliography only; the change rewrites the
+ * post's generated note citations in the same save). Citations are not
  * touched. `citationStyle` is refused with a pointer to POST …/reformat.
  *
  * @param WP_REST_Request $request REST request.

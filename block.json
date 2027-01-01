@@ -77,6 +77,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"noteIbid": {
+			"type": "boolean",
+			"default": false
+		},
 		"repeatedAuthorMark": {
 			"type": "string",
 			"enum": [ "style", "dash", "underscore", "none" ],

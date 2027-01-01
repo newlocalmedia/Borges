@@ -39,6 +39,8 @@ $ wp borges export 42 --bibliography-id=reading-list --format=text
 
 Errors and warnings for each entry, by the same rules as the review route. With no `--index` or `--bibliography-id` it checks every bibliography in the post. The `table` (default), `csv`, and `yaml` formats print one row per issue (`bibliography`, `entry`, `id`, `severity`, `code`, `field`, `message`) and a summary line; `json` prints the full reports.
 
+Since 1.27.0 it also checks the bibliography's citations in the post's footnotes: an entry whose generated note citation no longer reads as its position and style call for gets a `note_citation_out_of_date` warning naming the note, and the `json` report carries the `noteCitations` counts. `wp borges reformat` and `wp borges deduplicate` bring those note citations up to date in the same save (see [`rest-write-routes.md`](./rest-write-routes.md#note-citations-127)).
+
 It exits with status 1 when any entry has an error, so a script can stop on it. Warnings alone exit 0.
 
 ```

@@ -133,6 +133,37 @@ describe( 'getNotePositions', () => {
 
 			expect( positions[ 1 ].position ).toBe( 'subsequent' );
 		} );
+
+		it( 'does not use ibid. after a note with words of its own', () => {
+			const positions = getNotePositions(
+				[
+					{ ...note( 'fn-a', 'hart' ), onlyCitations: false },
+					note( 'fn-b', 'hart' ),
+				],
+				ibid
+			);
+
+			expect( positions[ 1 ].position ).toBe( 'subsequent' );
+		} );
+
+		it( 'asks a test which entries may use ibid.', () => {
+			const positions = getNotePositions(
+				[
+					note( 'fn-a', 'hart' ),
+					note( 'fn-b', 'hart' ),
+					note( 'fn-c', 'williams' ),
+					note( 'fn-d', 'williams' ),
+				],
+				{ ibid: ( ref ) => ref === 'williams' }
+			);
+
+			expect( positions.map( ( item ) => item.position ) ).toEqual( [
+				'first',
+				'subsequent',
+				'first',
+				'ibid',
+			] );
+		} );
 	} );
 
 	it( 'ignores bad input', () => {

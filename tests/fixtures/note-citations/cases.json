@@ -1,0 +1,1110 @@
+[
+	{
+		"id": "oscola-order",
+		"description": "OSCOLA: the first note in core's order gets the full note, later ones (n X).",
+		"paragraphs": [
+			"Text<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> more<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "oscola",
+				"citations": [
+					{
+						"id": "hart",
+						"csl": {
+							"type": "book",
+							"title": "The Concept of Law",
+							"author": [
+								{
+									"family": "Hart",
+									"given": "H. L. A."
+								}
+							],
+							"publisher": "Clarendon Press",
+							"issued": {
+								"date-parts": [
+									[
+										1961
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-2",
+				"content": "As <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"140\">HLA Hart, The Concept of Law (Clarendon Press 1961) 140</a> holds."
+			},
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"135\">Hart (n 2) 135</a>."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "oscola",
+				"ref": "hart",
+				"locator": "135",
+				"text": "HLA Hart, The Concept of Law (Clarendon Press 1961) 135"
+			},
+			{
+				"style": "oscola",
+				"ref": "hart",
+				"locator": "140",
+				"text": "HLA Hart, The Concept of Law (Clarendon Press 1961) 140"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hart",
+				"locator": "135",
+				"text": "H. L. A. Hart, The Concept of Law (Oxford: Clarendon Press, 1961), 135"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hart",
+				"locator": "140",
+				"text": "H. L. A. Hart, The Concept of Law (Oxford: Clarendon Press, 1961), 140"
+			}
+		],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-2",
+					"content": "As <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"140\">Hart (n 1) 140</a> holds."
+				},
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"135\">HLA Hart, <em>The Concept of Law</em> (Clarendon Press 1961) 135</a>."
+				}
+			],
+			"counts": {
+				"total": 2,
+				"updated": 2,
+				"unchanged": 0,
+				"reworded": 0,
+				"stale": 2,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "chicago-ibid-on",
+		"description": "Chicago with noteIbid: a note citing only the work of the note before reads Ibid.; a note with words of its own stops it.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup> c<sup data-fn=\"fn-3\" class=\"fn\"><a href=\"#fn-3\" id=\"fn-3-link\">*</a></sup> d<sup data-fn=\"fn-4\" class=\"fn\"><a href=\"#fn-4\" id=\"fn-4-link\">*</a></sup> e<sup data-fn=\"fn-5\" class=\"fn\"><a href=\"#fn-5\" id=\"fn-5-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "chicago-notes-bibliography",
+				"noteIbid": true,
+				"citations": [
+					{
+						"id": "illich",
+						"csl": {
+							"type": "book",
+							"title": "Tools for Conviviality",
+							"author": [
+								{
+									"family": "Illich",
+									"given": "Ivan"
+								}
+							],
+							"publisher": "Harper & Row",
+							"issued": {
+								"date-parts": [
+									[
+										1973
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">Ivan Illich, <em>Tools for Conviviality</em> (New York: Harper &amp; Row, 1973), 12</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"40\">Illich, <em>Tools for Conviviality</em>, 40</a>."
+			},
+			{
+				"id": "fn-3",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\">Illich, <em>Tools for Conviviality</em></a>."
+			},
+			{
+				"id": "fn-4",
+				"content": "See <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">Ibid., 12</a>, and compare the preface."
+			},
+			{
+				"id": "fn-5",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"40\">Ibid., 40</a>."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 12"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 40"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973)"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 12"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 40"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973)"
+			}
+		],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">Ivan Illich, <em>Tools for Conviviality</em> (New York: Harper &amp; Row, 1973), 12</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"40\">Ibid., 40</a>."
+				},
+				{
+					"id": "fn-3",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\">Ibid.</a>."
+				},
+				{
+					"id": "fn-4",
+					"content": "See <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">Ibid., 12</a>, and compare the preface."
+				},
+				{
+					"id": "fn-5",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"40\">Illich, <em>Tools for Conviviality</em>, 40</a>."
+				}
+			],
+			"counts": {
+				"total": 5,
+				"updated": 3,
+				"unchanged": 2,
+				"reworded": 0,
+				"stale": 3,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "chicago-ibid-off",
+		"description": "Chicago without noteIbid: Ibid. goes back to the short note.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "chicago-notes-bibliography",
+				"citations": [
+					{
+						"id": "illich",
+						"csl": {
+							"type": "book",
+							"title": "Tools for Conviviality",
+							"author": [
+								{
+									"family": "Illich",
+									"given": "Ivan"
+								}
+							],
+							"publisher": "Harper & Row",
+							"issued": {
+								"date-parts": [
+									[
+										1973
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">Ivan Illich, <em>Tools for Conviviality</em> (New York: Harper &amp; Row, 1973), 12</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"p. 40\">Ibid., 40</a>."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 12"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 40"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973)"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 12"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 40"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973)"
+			}
+		],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">Ivan Illich, <em>Tools for Conviviality</em> (New York: Harper &amp; Row, 1973), 12</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"p. 40\">Illich, <em>Tools for Conviviality</em>, 40</a>."
+				}
+			],
+			"counts": {
+				"total": 2,
+				"updated": 1,
+				"unchanged": 1,
+				"reworded": 0,
+				"stale": 1,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "apa-in-notes",
+		"description": "An author-date bibliography gives notes its in-text form, pages with p.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "apa-7",
+				"citations": [
+					{
+						"id": "illich",
+						"csl": {
+							"type": "book",
+							"title": "Tools for Conviviality",
+							"author": [
+								{
+									"family": "Illich",
+									"given": "Ivan"
+								}
+							],
+							"publisher": "Harper & Row",
+							"issued": {
+								"date-parts": [
+									[
+										1973
+									]
+								]
+							}
+						}
+					},
+					{
+						"id": "scott",
+						"csl": {
+							"type": "article-journal",
+							"title": "Seeing Like a State: Notes",
+							"author": [
+								{
+									"family": "Scott",
+									"given": "James C."
+								}
+							],
+							"container-title": "Journal of Things",
+							"issued": {
+								"date-parts": [
+									[
+										1998
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">Ivan Illich, <em>Tools for Conviviality</em> (New York: Harper &amp; Row, 1973), 12</a>; <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-scott\" data-bibliography-ref=\"scott\" data-locator=\"3-5\">Scott, “Seeing Like a State,” 3-5</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"40\">Illich, <em>Tools for Conviviality</em>, 40</a>."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 12"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 40"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973)"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 12"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 40"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973)"
+			}
+		],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">(Illich 1973, p. 12)</a>; <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-scott\" data-bibliography-ref=\"scott\" data-locator=\"3-5\">(Scott 1998, pp. 3-5)</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"40\">(Illich 1973, p. 40)</a>."
+				}
+			],
+			"counts": {
+				"total": 3,
+				"updated": 3,
+				"unchanged": 0,
+				"reworded": 0,
+				"stale": 3,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "ieee-in-notes",
+		"description": "A numeric bibliography numbers entries as stored.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "ieee",
+				"citations": [
+					{
+						"id": "scott",
+						"csl": {
+							"type": "article-journal",
+							"title": "Seeing Like a State: Notes",
+							"author": [
+								{
+									"family": "Scott",
+									"given": "James C."
+								}
+							],
+							"container-title": "Journal of Things",
+							"issued": {
+								"date-parts": [
+									[
+										1998
+									]
+								]
+							}
+						}
+					},
+					{
+						"id": "illich",
+						"csl": {
+							"type": "book",
+							"title": "Tools for Conviviality",
+							"author": [
+								{
+									"family": "Illich",
+									"given": "Ivan"
+								}
+							],
+							"publisher": "Harper & Row",
+							"issued": {
+								"date-parts": [
+									[
+										1973
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"5\">(Illich 1973, p. 5)</a> and <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-scott\" data-bibliography-ref=\"scott\">[9]</a>."
+			}
+		],
+		"fullNotes": [],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"5\">[2, p. 5]</a> and <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-scott\" data-bibliography-ref=\"scott\">[1]</a>."
+				}
+			],
+			"counts": {
+				"total": 2,
+				"updated": 2,
+				"unchanged": 0,
+				"reworded": 0,
+				"stale": 2,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "reworded-kept",
+		"description": "A reworded citation is kept.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "oscola",
+				"citations": [
+					{
+						"id": "hart",
+						"csl": {
+							"type": "book",
+							"title": "The Concept of Law",
+							"author": [
+								{
+									"family": "Hart",
+									"given": "H. L. A."
+								}
+							],
+							"publisher": "Clarendon Press",
+							"issued": {
+								"date-parts": [
+									[
+										1961
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"135\">HLA Hart, The Concept of Law (Clarendon Press 1961) 135</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"140\">Hart’s book</a>, at 140."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "oscola",
+				"ref": "hart",
+				"locator": "135",
+				"text": "HLA Hart, The Concept of Law (Clarendon Press 1961) 135"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hart",
+				"locator": "135",
+				"text": "x"
+			},
+			{
+				"style": "oscola",
+				"ref": "hart",
+				"locator": "140",
+				"text": "HLA Hart, The Concept of Law (Clarendon Press 1961) 140"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hart",
+				"locator": "140",
+				"text": "y"
+			}
+		],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"135\">HLA Hart, <em>The Concept of Law</em> (Clarendon Press 1961) 135</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"140\">Hart’s book</a>, at 140."
+				}
+			],
+			"counts": {
+				"total": 2,
+				"updated": 1,
+				"unchanged": 0,
+				"reworded": 1,
+				"stale": 1,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "reworded-replaced",
+		"description": "A reworded citation is replaced when asked.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "oscola",
+				"citations": [
+					{
+						"id": "hart",
+						"csl": {
+							"type": "book",
+							"title": "The Concept of Law",
+							"author": [
+								{
+									"family": "Hart",
+									"given": "H. L. A."
+								}
+							],
+							"publisher": "Clarendon Press",
+							"issued": {
+								"date-parts": [
+									[
+										1961
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"135\">HLA Hart, The Concept of Law (Clarendon Press 1961) 135</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"140\">Hart’s book</a>, at 140."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "oscola",
+				"ref": "hart",
+				"locator": "135",
+				"text": "HLA Hart, The Concept of Law (Clarendon Press 1961) 135"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hart",
+				"locator": "135",
+				"text": "x"
+			},
+			{
+				"style": "oscola",
+				"ref": "hart",
+				"locator": "140",
+				"text": "HLA Hart, The Concept of Law (Clarendon Press 1961) 140"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hart",
+				"locator": "140",
+				"text": "y"
+			}
+		],
+		"includeReworded": true,
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"135\">HLA Hart, <em>The Concept of Law</em> (Clarendon Press 1961) 135</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"140\">Hart (n 1) 140</a>, at 140."
+				}
+			],
+			"counts": {
+				"total": 2,
+				"updated": 2,
+				"unchanged": 0,
+				"reworded": 1,
+				"stale": 1,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "legacy-missing-hidden",
+		"description": "A citation with no data-locator gets its locator back; unknown refs count as missing; another bibliography's are ignored; a note with no marker is left alone.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "chicago-notes-bibliography",
+				"citations": [
+					{
+						"id": "illich",
+						"csl": {
+							"type": "book",
+							"title": "Tools for Conviviality",
+							"author": [
+								{
+									"family": "Illich",
+									"given": "Ivan"
+								}
+							],
+							"publisher": "Harper & Row",
+							"issued": {
+								"date-parts": [
+									[
+										1973
+									]
+								]
+							}
+						}
+					}
+				]
+			},
+			{
+				"citationStyle": "oscola",
+				"citations": [
+					{
+						"id": "hart",
+						"csl": {
+							"type": "book",
+							"title": "The Concept of Law",
+							"author": [
+								{
+									"family": "Hart",
+									"given": "H. L. A."
+								}
+							],
+							"publisher": "Clarendon Press",
+							"issued": {
+								"date-parts": [
+									[
+										1961
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">x</a>; <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-ghost\" data-bibliography-ref=\"ghost\">Ghost</a>; <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"1\">Hart 1</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\">Illich, <em>Tools for Conviviality</em>, 77</a>."
+			},
+			{
+				"id": "fn-9",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\">Illich, <em>Tools for Conviviality</em>, 3</a>."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 12"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973), 40"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (New York: Harper & Row, 1973)"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "12",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 12"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "40",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973) 40"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "",
+				"text": "Ivan Illich, Tools for Conviviality (Harper & Row 1973)"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "illich",
+				"locator": "77",
+				"text": "z"
+			},
+			{
+				"style": "oscola",
+				"ref": "illich",
+				"locator": "77",
+				"text": "z"
+			}
+		],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"12\">x</a>; <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-ghost\" data-bibliography-ref=\"ghost\">Ghost</a>; <a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hart\" data-bibliography-ref=\"hart\" data-locator=\"1\">Hart 1</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\" data-locator=\"77\">Illich, <em>Tools for Conviviality</em>, 77</a>."
+				},
+				{
+					"id": "fn-9",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-illich\" data-bibliography-ref=\"illich\">Illich, <em>Tools for Conviviality</em>, 3</a>."
+				}
+			],
+			"counts": {
+				"total": 3,
+				"updated": 1,
+				"unchanged": 1,
+				"reworded": 1,
+				"stale": 0,
+				"missing": 1
+			}
+		}
+	},
+	{
+		"id": "oscola-case-statute",
+		"description": "OSCOLA short forms: a case by its italic name with (n X), a statute by title and year with a comma and no (n X). A case full note with its italics counts as current.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup> c<sup data-fn=\"fn-3\" class=\"fn\"><a href=\"#fn-3\" id=\"fn-3-link\">*</a></sup> d<sup data-fn=\"fn-4\" class=\"fn\"><a href=\"#fn-4\" id=\"fn-4-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "oscola",
+				"citations": [
+					{
+						"id": "don",
+						"csl": {
+							"type": "legal_case",
+							"title": "Donoghue v Stevenson",
+							"issued": {
+								"date-parts": [
+									[
+										1932
+									]
+								]
+							}
+						}
+					},
+					{
+						"id": "hra",
+						"csl": {
+							"type": "legislation",
+							"title": "Human Rights Act",
+							"issued": {
+								"date-parts": [
+									[
+										1998
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 0,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-don\" data-bibliography-ref=\"don\" data-locator=\"580\">Donoghue v Stevenson [1932] AC 562 (HL) 580</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hra\" data-bibliography-ref=\"hra\" data-locator=\"s 6\">Human Rights Act 1998, s 6</a>."
+			},
+			{
+				"id": "fn-3",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-don\" data-bibliography-ref=\"don\" data-locator=\"581\">Donoghue v Stevenson 581</a>."
+			},
+			{
+				"id": "fn-4",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hra\" data-bibliography-ref=\"hra\" data-locator=\"s 7\">Human Rights Act 1998, s 7</a>."
+			}
+		],
+		"fullNotes": [
+			{
+				"style": "oscola",
+				"ref": "don",
+				"locator": "580",
+				"text": "Donoghue v Stevenson [1932] AC 562 (HL) 580"
+			},
+			{
+				"style": "oscola",
+				"ref": "hra",
+				"locator": "s 6",
+				"text": "Human Rights Act 1998, s 6"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "don",
+				"locator": "580",
+				"text": "a"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hra",
+				"locator": "s 6",
+				"text": "b"
+			},
+			{
+				"style": "oscola",
+				"ref": "don",
+				"locator": "581",
+				"text": "c"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "don",
+				"locator": "581",
+				"text": "d"
+			},
+			{
+				"style": "oscola",
+				"ref": "hra",
+				"locator": "s 7",
+				"text": "e"
+			},
+			{
+				"style": "chicago-notes-bibliography",
+				"ref": "hra",
+				"locator": "s 7",
+				"text": "f"
+			}
+		],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-don\" data-bibliography-ref=\"don\" data-locator=\"580\"><em>Donoghue v Stevenson</em> [1932] AC 562 (HL) 580</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hra\" data-bibliography-ref=\"hra\" data-locator=\"s 6\">Human Rights Act 1998, s 6</a>."
+				},
+				{
+					"id": "fn-3",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-don\" data-bibliography-ref=\"don\" data-locator=\"581\"><em>Donoghue v Stevenson</em> (n 1) 581</a>."
+				},
+				{
+					"id": "fn-4",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-hra\" data-bibliography-ref=\"hra\" data-locator=\"s 7\">Human Rights Act 1998, s 7</a>."
+				}
+			],
+			"counts": {
+				"total": 4,
+				"updated": 2,
+				"unchanged": 2,
+				"reworded": 0,
+				"stale": 2,
+				"missing": 0
+			}
+		}
+	},
+	{
+		"id": "escaping-second-bibliography",
+		"description": "Escaping differences are not changes; the second bibliography is planned by its index; missing full notes leave first citations alone.",
+		"paragraphs": [
+			"A<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">*</a></sup> b<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">*</a></sup> c<sup data-fn=\"fn-3\" class=\"fn\"><a href=\"#fn-3\" id=\"fn-3-link\">*</a></sup>"
+		],
+		"bibliographies": [
+			{
+				"citationStyle": "apa-7",
+				"citations": [
+					{
+						"id": "illich",
+						"csl": {
+							"type": "book",
+							"title": "Tools for Conviviality",
+							"author": [
+								{
+									"family": "Illich",
+									"given": "Ivan"
+								}
+							],
+							"publisher": "Harper & Row",
+							"issued": {
+								"date-parts": [
+									[
+										1973
+									]
+								]
+							}
+						}
+					}
+				]
+			},
+			{
+				"citationStyle": "chicago-notes-bibliography",
+				"citations": [
+					{
+						"id": "law",
+						"csl": {
+							"type": "book",
+							"title": "Law & Order",
+							"author": [
+								{
+									"family": "Smith",
+									"given": "Ann"
+								},
+								{
+									"family": "Jones",
+									"given": "Bo"
+								}
+							],
+							"issued": {
+								"date-parts": [
+									[
+										2001
+									]
+								]
+							}
+						}
+					}
+				]
+			}
+		],
+		"index": 1,
+		"footnotes": [
+			{
+				"id": "fn-1",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-law\" data-bibliography-ref=\"law\" data-locator=\"5\">Ann Smith and Bo Jones, <i>Law &#38; Order</i> (2001), 5</a>."
+			},
+			{
+				"id": "fn-2",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-law\" data-bibliography-ref=\"law\" data-locator=\"6\">Smith and Jones, <em>Law &#38; Order</em>, 6</a>."
+			},
+			{
+				"id": "fn-3",
+				"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-law\" data-bibliography-ref=\"law\" data-locator=\"7\">(Smith and Jones 2001, p. 7)</a>."
+			}
+		],
+		"fullNotes": [],
+		"expected": {
+			"footnotes": [
+				{
+					"id": "fn-1",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-law\" data-bibliography-ref=\"law\" data-locator=\"5\">Ann Smith and Bo Jones, <i>Law &#38; Order</i> (2001), 5</a>."
+				},
+				{
+					"id": "fn-2",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-law\" data-bibliography-ref=\"law\" data-locator=\"6\">Smith and Jones, <em>Law &#38; Order</em>, 6</a>."
+				},
+				{
+					"id": "fn-3",
+					"content": "<a class=\"bibliography-builder-citation h-cite\" href=\"#ref-law\" data-bibliography-ref=\"law\" data-locator=\"7\">Smith and Jones, <em>Law &amp; Order</em>, 7</a>."
+				}
+			],
+			"counts": {
+				"total": 3,
+				"updated": 1,
+				"unchanged": 1,
+				"reworded": 1,
+				"stale": 1,
+				"missing": 0
+			}
+		}
+	}
+]

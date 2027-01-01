@@ -70,7 +70,11 @@ A real write needs an `If-Match` header carrying the post's current ETag. Dry ru
 - **ETag no longer current:** `412 Precondition Failed`, because someone changed the post since your read. The error carries the current ETag. Read the post again, then retry.
 - **Success:** the response carries the new ETag, so writes can be chained.
 
-The ETag is a hash of the post's content. Any change invalidates it, including a change to a different block.
+The ETag is a hash of the post's content, and since 1.27.0 of its `footnotes` meta too when the post has any notes (a post without notes keeps the ETag it had). Any change invalidates it, including a change to a different block or to a note.
+
+### Note citations (1.27.0)
+
+Every write also brings the post's note citations up to date: citations of the bibliography it wrote that sit in core footnotes (the post's `footnotes` meta) and whose text Borges wrote get the form their position and the block's style now call for, as the editor's **Update citations** does (the full note for a work's first note, then the short note, OSCOLA's `(n X)`, or `Ibid.` with `noteIbid` on). Reworded citations are counted and kept. Text Borges wrote from a citation's fields before the write (an edited author or title, or the fields deduplicate merged in) still counts as Borges's own, so it is updated rather than kept as reworded. The notes are saved in the same `wp_update_post()` as the content, so one revision holds both, and a dry run reports what would change without saving it. The counts are in `changes.noteCitations` (`total`, `updated`, `unchanged`, `reworded`, `stale`, `missing`, and `unavailable` for first notes the formatter could not render), present when the bibliography has any note citations. `POST /bulk/deduplicate` first points every citation link to a removed copy, in the post's text and in its notes, at the copy it keeps (`data-bibliography-ref` and the `#ref-…` href), so those citations follow the kept entry instead of turning up missing. Return false from the `bibliography_builder_update_note_citations` filter (it gets the post ID) to leave notes alone; the links in the text are re-pointed either way.
 
 ### Responses
 
@@ -112,8 +116,9 @@ The `changes` object depends on the route:
 | `outputCiteExport` | boolean | `false` | Per-entry Cite / Export |
 | `showAnnotations` | boolean | `false` | Show annotations |
 | `repeatedAuthorMark` | string: `style`, `dash`, `underscore`, or `none` | `style` | Repeated authors |
+| `noteIbid` | boolean | `false` | Use "Ibid." for repeated notes (Chicago Notes-Bibliography only; 1.27.0) |
 
-Citations are not touched. An unknown setting, a wrong type, a `repeatedAuthorMark` outside its four values, or a `headingAlign` other than `center` or `start` gets `400`. A mark the style does not offer (`dash` on an APA block) is stored and ignored, as in the editor (see [`docs/csl-styles.md`](./csl-styles.md)). A setting sent with its default value is left out of the block comment, as the editor leaves it out. `citationStyle` is refused with `400` (`bibliography_builder_style_needs_reformat`), because changing the style means reformatting every entry. Use `…/reformat` for that.
+Citations are not touched, but changing `noteIbid` rewrites the post's generated note citations (see [Note citations](#note-citations-127)). An unknown setting, a wrong type, a `repeatedAuthorMark` outside its four values, or a `headingAlign` other than `center` or `start` gets `400`. A mark the style does not offer (`dash` on an APA block) is stored and ignored, as in the editor (see [`docs/csl-styles.md`](./csl-styles.md)). A setting sent with its default value is left out of the block comment, as the editor leaves it out. `citationStyle` is refused with `400` (`bibliography_builder_style_needs_reformat`), because changing the style means reformatting every entry. Use `…/reformat` for that.
 
 ### Reformatting
 

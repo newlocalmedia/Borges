@@ -77,6 +77,9 @@ function bibliography_builder_collect_blocks( $blocks, $results = array() ) {
 					&& is_string( $attrs['repeatedAuthorMark'] )
 						? $attrs['repeatedAuthorMark']
 						: 'style',
+				// Whether a repeated note may read "Ibid." (1.27.0): the block
+				// setting, which only Chicago Notes-Bibliography uses.
+				'noteIbid'           => ! empty( $attrs['noteIbid'] ),
 				'citations'          => isset( $attrs['citations'] )
 					&& is_array( $attrs['citations'] )
 						? array_values(
@@ -129,6 +132,14 @@ function bibliography_builder_get_bibliographies_for_post( $post ) {
 	$content        = $post->post_content;
 	$parsed_blocks  = parse_blocks( (string) $content );
 	$bibliographies = bibliography_builder_collect_blocks( $parsed_blocks );
+
+	// How many citations in the post's footnotes cite each bibliography
+	// (1.27.0). The validation report says which are out of date.
+	$note_counts = bibliography_builder_count_note_citations( $post, $bibliographies );
+
+	foreach ( $bibliographies as $index => $bibliography ) {
+		$bibliographies[ $index ]['noteCitationCount'] = $note_counts[ $index ] ?? 0;
+	}
 
 	return bibliography_builder_prepare_bibliographies( $bibliographies );
 }

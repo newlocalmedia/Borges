@@ -13,10 +13,17 @@
  *   `<citation>` layout (`POST /bibliography/v1/format` with
  *   `layout: "citation"`, fetched and cached by fetchFullNotes());
  * - later notes give the short form (src/lib/citation-short-form.js), which
- *   for OSCOLA carries the number of the first note, "Hart (n 1) 135".
+ *   for OSCOLA carries the number of the first note, "Hart (n 1) 135";
+ * - with the block's `noteIbid` setting on (Chicago only, 1.27.0), a note
+ *   citing the same work as the note just before, which holds nothing else,
+ *   reads "Ibid." or "Ibid., 40".
  *
  * In a bibliography whose style is not a notes style, a citation in a note
  * gets that style's in-text form, as Stage 1 gives it.
+ *
+ * includes/note-citations.php ports the planning to PHP for the write
+ * routes, bulk routes, and WP-CLI; tests/fixtures/note-citations/ pins the
+ * two to each other.
  *
  * Everything here is pure except fetchFullNotes(), which calls the REST
  * route, and the cache it fills. See docs/planning/note-citations-plan.md.
@@ -40,7 +47,7 @@ import {
 	isGeneratedText,
 	setLocatorOnTag,
 } from './citation-update';
-import { formatLocator } from './citation-locator';
+import { formatLocator, getLocatorVariants } from './citation-locator';
 import { getDisplaySegments, getRomanContainerTypes } from './formatting';
 import { getNotePositions } from './note-positions';
 import { collectCitableBibliographies } from './citation-entries';
@@ -57,6 +64,19 @@ export const NOTE_STYLE_KEYS = Object.freeze( [
 	'chicago-notes-bibliography',
 	'oscola',
 ] );
+
+/**
+ * The styles that may use "Ibid." for a note citing the same work as the note
+ * just before (the block's `noteIbid` setting, off by default). OSCOLA 5
+ * dropped ibid (§1.2), so only Chicago Notes-Bibliography has it.
+ *
+ * @since 1.27.0
+ */
+export const IBID_STYLE_KEYS = Object.freeze( [
+	'chicago-notes-bibliography',
+] );
+
+const IBID = 'Ibid.';
 
 const FORMAT_ENDPOINT = '/bibliography/v1/format';
 
@@ -84,6 +104,67 @@ const NOTE_NUMBER_PLACEHOLDER = 987654321;
  */
 export function isNoteStyle( styleKey ) {
 	return NOTE_STYLE_KEYS.includes( styleKey );
+}
+
+/**
+ * Whether a style can use "Ibid." in notes.
+ *
+ * @since 1.27.0
+ *
+ * @param {string} styleKey Style key.
+ * @return {boolean} True for Chicago Notes-Bibliography.
+ */
+export function supportsNoteIbid( styleKey ) {
+	return IBID_STYLE_KEYS.includes( styleKey );
+}
+
+/**
+ * The text of "Ibid." with a pinpoint: "Ibid." or "Ibid., 40" (CMOS 18,
+ * 13.37). The note's closing full stop comes after the link.
+ *
+ * @since 1.27.0
+ *
+ * @param {string} locator  Pinpoint, as stored.
+ * @param {string} styleKey Style key.
+ * @return {string} Text.
+ */
+export function getIbidText(
+	locator,
+	styleKey = 'chicago-notes-bibliography'
+) {
+	const printed = formatLocator( locator, styleKey );
+
+	return printed ? `${ IBID }, ${ printed }` : IBID;
+}
+
+/**
+ * Whether a note holds nothing but its citation links, punctuation, and
+ * spaces: words of its own may cite a source Borges does not know, so the
+ * note after it cannot be "Ibid.".
+ *
+ * @since 1.27.0
+ *
+ * @param {string} html  The note's HTML.
+ * @param {Array}  links findCitationLinks( html ).
+ * @return {boolean} True when nothing but the citations has letters or
+ *     digits.
+ */
+export function noteHoldsOnlyCitations( html, links ) {
+	let rest = '';
+	let cursor = 0;
+
+	for ( const link of links ) {
+		rest += html.slice( cursor, link.start );
+		cursor = link.end;
+	}
+
+	rest += html.slice( cursor );
+
+	const text = rest
+		.replace( /<[^>]*>/g, ' ' )
+		.replace( /&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);/gi, ' ' );
+
+	return ! /[\p{L}\p{N}]/u.test( text );
 }
 
 /**
@@ -284,10 +365,11 @@ export function getNewNoteIndex( blocks, clientId, markersBefore = 0 ) {
  * The citations in each note, in core's order, for getNotePositions().
  *
  * @since 1.24.0
+ * @since 1.27.0 Each note says whether it holds only its citations.
  *
  * @param {string[]}   order     Footnote IDs in order.
  * @param {Footnote[]} footnotes Footnotes from the meta.
- * @return {Array<{id: string, citations: Array<{ref: string, locator: string}>}>}
+ * @return {Array<{id: string, citations: Array<{ref: string, locator: string}>, onlyCitations: boolean}>}
  *     Notes, note 1 first.
  */
 export function getNotesForPositions( order, footnotes ) {
@@ -295,15 +377,19 @@ export function getNotesForPositions( order, footnotes ) {
 		( footnotes || [] ).map( ( note ) => [ note.id, note ] )
 	);
 
-	return ( order || [] ).map( ( id ) => ( {
-		id,
-		citations: findCitationLinks( byId.get( id )?.content || '' ).map(
-			( link ) => ( {
+	return ( order || [] ).map( ( id ) => {
+		const content = byId.get( id )?.content || '';
+		const links = findCitationLinks( content );
+
+		return {
+			id,
+			citations: links.map( ( link ) => ( {
 				ref: link.ref,
 				locator: normalizeLocator( link.locator ?? '' ),
-			} )
-		),
-	} ) );
+			} ) ),
+			onlyCitations: noteHoldsOnlyCitations( content, links ),
+		};
+	} );
 }
 
 /**
@@ -513,9 +599,11 @@ export function getFullNoteSegments( csl, text, styleKey = '' ) {
 
 /**
  * The segments a citation in a note takes: the full note for a first
- * citation in a notes style, else the short form (with OSCOLA's "(n X)").
+ * citation in a notes style, "Ibid." where the position allows it (Chicago
+ * with `noteIbid` on), else the short form (with OSCOLA's "(n X)").
  *
  * @since 1.24.0
+ * @since 1.27.0 Gives "Ibid." for an `ibid` position.
  *
  * @param {Object}   entry   Citable entry (`csl`, `styleKey`, `number`).
  * @param {string}   locator Pinpoint.
@@ -524,6 +612,12 @@ export function getFullNoteSegments( csl, text, styleKey = '' ) {
  *     when the full note is not in the cache yet.
  */
 export function getNoteCitationSegments( entry, locator, form ) {
+	if ( form.position === 'ibid' && supportsNoteIbid( entry.styleKey ) ) {
+		return [
+			{ text: getIbidText( locator, entry.styleKey ), italic: false },
+		];
+	}
+
 	if ( isNoteStyle( entry.styleKey ) && form.position === 'first' ) {
 		const text = getCachedFullNote( entry.styleKey, entry.csl, locator );
 
@@ -574,9 +668,11 @@ function normalizeText( text ) {
 
 /**
  * Whether a note citation's text is one Borges writes: any short form
- * (OSCOLA's with any note number too), or a full note in either notes style.
+ * (OSCOLA's with any note number too), "Ibid.", or a full note in either
+ * notes style.
  *
  * @since 1.24.0
+ * @since 1.27.0 "Ibid." counts.
  *
  * @param {string} text     Normalized text.
  * @param {Object} csl      CSL-JSON item.
@@ -586,6 +682,17 @@ function normalizeText( text ) {
  */
 export function isGeneratedNoteText( text, csl, locator, styleKey ) {
 	if ( isGeneratedText( text, csl, locator, styleKey ) ) {
+		return true;
+	}
+
+	// "Ibid.", with the pinpoint as typed, with "p.", or without it.
+	if (
+		getLocatorVariants( locator ).some(
+			( variant ) =>
+				text === ( variant ? `${ IBID }, ${ variant }` : IBID ) ||
+				text === getIbidText( variant )
+		)
+	) {
 		return true;
 	}
 
@@ -651,9 +758,11 @@ function canonicalHtml( html ) {
  * `includeReworded` is off. Generated citations are recognized by
  * isGeneratedNoteText(); a citation with no `data-locator` gets its locator
  * from classifyCitation(), as in-text citations do. Notes and the text
- * around their citations are kept byte for byte.
+ * around their citations are kept byte for byte. A repeated note reads
+ * "Ibid." when its entry's bibliography turns `noteIbid` on (entry.ibid).
  *
  * @since 1.24.0
+ * @since 1.27.0 Follows each bibliography's "Ibid." setting.
  *
  * @param {Object}  args                   Arguments.
  * @param {Array}   args.blocks            Block tree.
@@ -693,14 +802,21 @@ export function planNoteCitationUpdates( {
 	const entries = new Map(
 		bibliography.entries.map( ( entry ) => [ entry.id, entry ] )
 	);
+	const ibidRefs = new Set(
+		bibliographies.flatMap( ( candidate ) =>
+			candidate.entries
+				.filter( ( entry ) => entry.ibid === true )
+				.map( ( entry ) => entry.id )
+		)
+	);
 	const order = getFootnoteOrder( blocks );
 	const positions = new Map(
-		getNotePositions( getNotesForPositions( order, footnotes ) ).map(
-			( position ) => [
-				`${ position.noteId }\u0000${ position.index }`,
-				position,
-			]
-		)
+		getNotePositions( getNotesForPositions( order, footnotes ), {
+			ibid: ( ref ) => ibidRefs.has( ref ),
+		} ).map( ( position ) => [
+			`${ position.noteId }\u0000${ position.index }`,
+			position,
+		] )
 	);
 	const numbers = new Map( order.map( ( id, index ) => [ id, index + 1 ] ) );
 	let changed = false;

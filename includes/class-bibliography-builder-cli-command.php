@@ -59,7 +59,7 @@ final class Bibliography_Builder_CLI_Command {
 	 *
 	 * [--fields=<fields>]
 	 * : Columns to show. Also available: headingLevel, headingAlign, outputJsonLd, outputCoins, outputCslJson,
-	 * showAnnotations, repeatedAuthorMark.
+	 * showAnnotations, repeatedAuthorMark, noteIbid, noteCitationCount.
 	 *
 	 * [--format=<format>]
 	 * : Output format.

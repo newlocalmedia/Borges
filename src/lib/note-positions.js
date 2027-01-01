@@ -33,8 +33,15 @@
 
 /**
  * @typedef {Object} NoteInput
- * @property {string}            id        The note's ID (core's `fn-…`).
- * @property {NoteCitationRef[]} citations Its citations, in text order.
+ * @property {string}            id              The note's ID (core's `fn-…`).
+ * @property {NoteCitationRef[]} citations       Its citations, in text order.
+ * @property {boolean}           [onlyCitations] Whether the note holds
+ *                                               nothing but its citations and
+ *                                               punctuation. A note with other
+ *                                               words may name a source Borges
+ *                                               does not know, so the next
+ *                                               note cannot be "Ibid.".
+ *                                               Taken as true when left out.
  */
 
 /**
@@ -55,16 +62,20 @@
 
 /**
  * @typedef {Object} NotePositionOptions
- * @property {boolean} [ibid] Mark a citation "ibid" when the note just before
- *                            cites only the same work and this citation comes
- *                            first in its note. Off by default; never use it
- *                            for OSCOLA.
+ * @property {boolean|((ref: string) => boolean)} [ibid] Mark a citation
+ *                                                       "ibid" when the note just before cites only the same work, holds
+ *                                                       nothing else (`onlyCitations`), and this citation comes first in its
+ *                                                       note. True for every entry, or a test of the entry's ID (each
+ *                                                       bibliography has its own setting). Off by default; never use it for
+ *                                                       OSCOLA.
  */
 
 /**
  * Work out the position of every citation in a post's notes.
  *
  * @since 1.24.0
+ * @since 1.27.0 `options.ibid` may be a test of the entry's ID, and a note
+ *               with words of its own never leads to "Ibid.".
  *
  * @param {NoteInput[]}         notes     Notes in core's order (note 1
  *                                        first).
@@ -74,6 +85,10 @@
 export function getNotePositions( notes, options = {} ) {
 	const firstNotes = new Map();
 	const positions = [];
+	const allowsIbid =
+		typeof options.ibid === 'function'
+			? options.ibid
+			: () => options.ibid === true;
 	let previousRefs = [];
 
 	( Array.isArray( notes ) ? notes : [] ).forEach( ( note, noteIndex ) => {
@@ -95,10 +110,10 @@ export function getNotePositions( notes, options = {} ) {
 				firstNotes.set( ref, number );
 				position = 'first';
 			} else if (
-				options.ibid &&
 				index === 0 &&
 				previousRefs.length === 1 &&
-				previousRefs[ 0 ] === ref
+				previousRefs[ 0 ] === ref &&
+				allowsIbid( ref )
 			) {
 				position = 'ibid';
 			}
@@ -115,10 +130,17 @@ export function getNotePositions( notes, options = {} ) {
 		} );
 
 		// The works the note cites, once each. A note that cites one work
-		// twice still "cites only that work" for the next note's ibid.
-		previousRefs = [
-			...new Set( citations.map( ( citation ) => citation.ref ) ),
-		];
+		// twice still "cites only that work" for the next note's ibid; a note
+		// with words of its own might cite something else, so it counts as
+		// citing nothing Borges can follow.
+		previousRefs =
+			note?.onlyCitations === false
+				? []
+				: [
+						...new Set(
+							citations.map( ( citation ) => citation.ref )
+						),
+					];
 	} );
 
 	return positions;

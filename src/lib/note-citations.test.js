@@ -8,9 +8,11 @@ import {
 	getNewNoteHtml,
 	getNewNoteIndex,
 	getNoteCitationSegments,
+	getIbidText,
 	getNotesForPositions,
 	isGeneratedNoteText,
 	isNoteStyle,
+	noteHoldsOnlyCitations,
 	parseFootnotes,
 	planNoteCitationUpdates,
 	segmentsToHtml,
@@ -170,9 +172,13 @@ describe( 'footnote order', () => {
 				]
 			)
 		).toEqual( [
-			{ id: 'fn-2', citations: [] },
-			{ id: 'fn-1', citations: [ { ref: 'hart', locator: '12' } ] },
-			{ id: 'fn-x', citations: [] },
+			{ id: 'fn-2', citations: [], onlyCitations: false },
+			{
+				id: 'fn-1',
+				citations: [ { ref: 'hart', locator: '12' } ],
+				onlyCitations: true,
+			},
+			{ id: 'fn-x', citations: [], onlyCitations: true },
 		] );
 	} );
 } );
@@ -445,6 +451,142 @@ describe( 'getNewNoteHtml', () => {
 				{ text: 'Ibid.', italic: false },
 			] )
 		).toBe( `${ link( 'x' ) }Ibid.</a>` );
+	} );
+} );
+
+describe( 'Ibid.', () => {
+	it( 'writes Ibid. with the pinpoint the style prints', () => {
+		expect( getIbidText( '' ) ).toBe( 'Ibid.' );
+		expect( getIbidText( '40' ) ).toBe( 'Ibid., 40' );
+		expect( getIbidText( 'p. 40' ) ).toBe( 'Ibid., 40' );
+		expect( getIbidText( 'chap. 3' ) ).toBe( 'Ibid., chap. 3' );
+	} );
+
+	it( 'gives Chicago an ibid. position as Ibid.', () => {
+		expect(
+			getNoteCitationSegments(
+				entry( 'illich', illich, 'chicago-notes-bibliography' ),
+				'40',
+				{ position: 'ibid', firstNote: 1, note: 2 }
+			)
+		).toEqual( [ { text: 'Ibid., 40', italic: false } ] );
+	} );
+
+	it( 'never gives OSCOLA Ibid.', () => {
+		expect(
+			getNoteCitationSegments( entry( 'hart', hart, 'oscola' ), '40', {
+				position: 'ibid',
+				firstNote: 1,
+				note: 2,
+			} )
+		).toEqual( [ { text: 'Hart (n 1) 40', italic: false } ] );
+	} );
+
+	it( 'counts Ibid. as generated, with or without a page label', () => {
+		for ( const text of [ 'Ibid.', 'Ibid., 40', 'Ibid., p. 40' ] ) {
+			expect(
+				isGeneratedNoteText(
+					text,
+					illich,
+					text === 'Ibid.' ? '' : 'p. 40',
+					'chicago-notes-bibliography'
+				)
+			).toBe( true );
+		}
+
+		expect(
+			isGeneratedNoteText(
+				'Ibid., 41',
+				illich,
+				'40',
+				'chicago-notes-bibliography'
+			)
+		).toBe( false );
+	} );
+
+	it( 'tells a bare note from one with words of its own', () => {
+		const bare = `${ link( 'hart', '12' ) }Hart 12</a>.&nbsp;`;
+		const worded = `See ${ link( 'hart', '12' ) }Hart 12</a>.`;
+		const citations = ( html ) =>
+			getNotesForPositions(
+				[ 'fn-1' ],
+				[ { id: 'fn-1', content: html } ]
+			)[ 0 ].onlyCitations;
+
+		expect( citations( bare ) ).toBe( true );
+		expect( citations( worded ) ).toBe( false );
+		expect( noteHoldsOnlyCitations( '<em>; </em>', [] ) ).toBe( true );
+		expect( noteHoldsOnlyCitations( 'Smith 1990.', [] ) ).toBe( false );
+	} );
+
+	it( 'plans Ibid. only for a bibliography that turns it on', () => {
+		const footnotes = [
+			{
+				id: 'fn-1',
+				content: `${ link(
+					'illich',
+					'12'
+				) }Ivan Illich, <em>Tools for Conviviality</em> (Harper &amp; Row, 1973), 12</a>.`,
+			},
+			{
+				id: 'fn-2',
+				content: `${ link( 'illich', '40' ) }Illich, <em>Tools for Conviviality</em>, 40</a>.`,
+			},
+		];
+		const blocks = ( noteIbid ) => [
+			paragraph(
+				'p1',
+				`One${ marker( 'fn-1' ) } two${ marker( 'fn-2' ) }`
+			),
+			{
+				...bibBlock( 'chicago-notes-bibliography', [
+					{ id: 'illich', csl: illich },
+				] ),
+				attributes: {
+					citationStyle: 'chicago-notes-bibliography',
+					citations: [ { id: 'illich', csl: illich } ],
+					noteIbid,
+				},
+			},
+		];
+
+		cacheFullNotes( 'chicago-notes-bibliography', [
+			{ csl: illich, locator: '12', text: ILLICH_FULL_12 },
+		] );
+		cacheFullNotes( 'oscola', [
+			{ csl: illich, locator: '12', text: 'x' },
+			{ csl: illich, locator: '40', text: 'y' },
+		] );
+		cacheFullNotes( 'chicago-notes-bibliography', [
+			{ csl: illich, locator: '40', text: 'z' },
+		] );
+
+		expect(
+			planNoteCitationUpdates( {
+				blocks: blocks( false ),
+				footnotes,
+				clientId: 'bib',
+			} ).footnotes
+		).toBeNull();
+
+		const on = planNoteCitationUpdates( {
+			blocks: blocks( true ),
+			footnotes,
+			clientId: 'bib',
+		} );
+
+		expect( on.footnotes[ 1 ].content ).toBe(
+			`${ link( 'illich', '40' ) }Ibid., 40</a>.`
+		);
+
+		// Turned off again, Ibid. goes back to the short note.
+		const off = planNoteCitationUpdates( {
+			blocks: blocks( false ),
+			footnotes: on.footnotes,
+			clientId: 'bib',
+		} );
+
+		expect( off.footnotes[ 1 ].content ).toBe( footnotes[ 1 ].content );
 	} );
 } );
 

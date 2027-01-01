@@ -61,6 +61,7 @@ import {
 	SUPPORTED_INPUT_MESSAGE,
 } from './lib/input-support';
 import { sortCitations } from './lib/sorter';
+import { supportsNoteIbid } from './lib/note-citations';
 import { getGroupLabelTag, groupCitations } from './lib/bibliography-groups';
 import { computeExportStrings } from './hooks/compute-export-strings';
 import {
@@ -118,6 +119,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		outputCiteExport = false,
 		showAnnotations = false,
 		repeatedAuthorMark = 'style',
+		noteIbid = false,
 	} = attributes;
 	const selectableStyles = useMemo( () => getSelectableStyles(), [] );
 	const captureScrollAnchor = useEntryScrollAnchor();
@@ -845,6 +847,22 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { repeatedAuthorMark: value } )
 						}
 					/>
+					{ supportsNoteIbid( citationStyle ) && (
+						<ToggleControl
+							label={ __(
+								'Use “Ibid.” for repeated notes',
+								'borges-bibliography-builder'
+							) }
+							checked={ noteIbid }
+							onChange={ ( value ) =>
+								setAttributes( { noteIbid: value } )
+							}
+							help={ __(
+								'When a footnote cites the same work as the note just before it, and that note cites nothing else, write “Ibid.” instead of the short note. The Chicago Manual of Style prefers the short note. Run Update citations after changing this.',
+								'borges-bibliography-builder'
+							) }
+						/>
+					) }
 					<TextControl
 						label={ __(
 							'Visible Heading',

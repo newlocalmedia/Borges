@@ -27,13 +27,16 @@ import {
 
 /**
  * @typedef {Object} CitableEntry
- * @property {string} id       Citation ID (the `<li>` is `ref-{id}`).
- * @property {number} number   1-based position in its bibliography's list.
- * @property {Object} csl      CSL-JSON item.
- * @property {string} author   Short author names, or an empty string.
- * @property {string} year     Year, or "n.d.".
- * @property {string} title    Full title as plain text.
- * @property {string} styleKey The bibliography's style key.
+ * @property {string}  id       Citation ID (the `<li>` is `ref-{id}`).
+ * @property {number}  number   1-based position in its bibliography's list.
+ * @property {Object}  csl      CSL-JSON item.
+ * @property {string}  author   Short author names, or an empty string.
+ * @property {string}  year     Year, or "n.d.".
+ * @property {string}  title    Full title as plain text.
+ * @property {string}  styleKey The bibliography's style key.
+ * @property {boolean} ibid     Whether a repeated note citing it may read
+ *                              "Ibid." (the block's `noteIbid`, Chicago
+ *                              Notes-Bibliography only; 1.27.0).
  */
 
 /**
@@ -43,6 +46,7 @@ import {
  * @property {string}         styleKey       Citation style key.
  * @property {string}         family         Style family.
  * @property {string}         label          Heading text, else "Bibliography n".
+ * @property {boolean}        ibid           See CitableEntry.
  * @property {CitableEntry[]} entries        Entries in list order.
  */
 
@@ -101,6 +105,11 @@ export function collectCitableBibliographies( blocks ) {
 					typeof citation.csl === 'object'
 			);
 			const sorted = sortCitations( citations, styleKey );
+			// "Ibid." for a repeated note (1.27.0): Chicago Notes-Bibliography
+			// only, and only when the block turns it on.
+			const ibid =
+				attributes.noteIbid === true &&
+				styleKey === 'chicago-notes-bibliography';
 			const entries = sorted
 				.map( ( citation, index ) => ( {
 					id: citation.id,
@@ -112,6 +121,7 @@ export function collectCitableBibliographies( blocks ) {
 						String( stripNocase( citation.csl.title ) ?? '' )
 					).trim(),
 					styleKey,
+					ibid,
 				} ) )
 				.filter( ( entry ) => isStableCitationId( entry.id ) );
 			const heading = stripInlineMarkup(
@@ -124,6 +134,7 @@ export function collectCitableBibliographies( blocks ) {
 				styleKey,
 				family: getShortFormFamily( styleKey ),
 				label: heading || `Bibliography ${ blockIndex + 1 }`,
+				ibid,
 				entries,
 			};
 		} )

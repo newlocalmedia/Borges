@@ -99,7 +99,7 @@ See "Immediate next-task priorities" in `ROADMAP.md` for the full ordering
 (set by the owner on 2026-10-29, updated 2027-01-01). In short:
 
 1. **CI, runtime, and Playground hygiene** (standing)
-2. **Nature and AMA styles** (in progress since 2027-01-01), then the smaller
+2. **Nature and AMA styles** (built in #376 for 1.27.0), then the smaller
    manual gaps and an independent check of the goldens
 3. **Note citations PR 4** (#243): the read model, validate, write routes,
    bulk, and WP-CLI learn note citations; then `borges/insert-citation`

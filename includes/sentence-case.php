@@ -33,9 +33,11 @@
  * `styles.json` turns it on per style with `sentenceCase`: `scope` is
  * `works` (titles of every work but legal sources, periodicals, and
  * software, plus the book a chapter or entry appears in and the work a
- * review reviews) or `parts` (only
+ * review reviews), `parts` (only
  * the titles of articles, chapters, and papers, which IEEE quotes; book
- * titles keep title case), and `subtitle` is `capitalize` or `lowercase`.
+ * titles keep title case), or `articles` (AMA 11, Nature: the `parts`
+ * titles plus web pages and preprints), and `subtitle` is `capitalize` or
+ * `lowercase`.
  *
  * @package BibliographyBuilder
  */
@@ -159,8 +161,18 @@ function bibliography_builder_sentence_case_fields( $csl, $sentence_case ) {
 
 	$type = $csl['type'];
 
-	if ( 'parts' === ( isset( $sentence_case['scope'] ) ? $sentence_case['scope'] : '' ) ) {
+	$scope = isset( $sentence_case['scope'] ) ? $sentence_case['scope'] : '';
+
+	if ( 'parts' === $scope ) {
 		return in_array( $type, bibliography_builder_save_container_title_types(), true ) ? array( 'title' ) : array();
+	}
+
+	// AMA 11 and Nature case the titles `parts` covers, plus web pages and
+	// preprints, whose titles they print upright like an article's.
+	if ( 'articles' === $scope ) {
+		$types = array_merge( bibliography_builder_save_container_title_types(), array( 'webpage', 'article' ) );
+
+		return in_array( $type, $types, true ) ? array( 'title' ) : array();
 	}
 
 	if ( in_array( $type, bibliography_builder_sentence_case_skipped_types(), true ) ) {

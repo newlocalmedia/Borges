@@ -138,7 +138,7 @@ Editor-time PMID and formatting results are cached in the object cache and in sh
 ## Features
 
 - **Multiple input paths** — Add bare DOIs and DOI URLs (Crossref, with DataCite for datasets and software), PubMed/PMID and PubMed Central/PMCID records, arXiv IDs and links, ISBNs, OCLC numbers, LCCNs, Open Library and Internet Archive items, BibTeX and BibLaTeX entries, RIS records, CSL-JSON, and supported formatted citations, up to 50 at a time.
-- **Nine citation styles** — Chicago Notes-Bibliography by default, with Chicago Author-Date, APA 7, Harvard, Vancouver, IEEE, MLA 9, OSCOLA, and ABNT (Associação Brasileira de Normas Técnicas / NBR 6023:2025) selectable, each following its manual's current edition (see [docs/csl-styles.md](./docs/csl-styles.md)). Each style is a [Citation Style Language](https://citationstyles.org/) (CSL) file written for Borges and rendered by [citeproc-php](https://github.com/pkp/citeproc-php), which the [Public Knowledge Project](https://pkp.sfu.ca/) maintains.
+- **Eleven citation styles** — Chicago Notes-Bibliography by default, with Chicago Author-Date, APA 7, Harvard, Vancouver, AMA 11 (AMA Manual of Style), Nature, IEEE, MLA 9, OSCOLA, and ABNT (Associação Brasileira de Normas Técnicas / NBR 6023:2025) selectable, each following its manual's current edition (see [docs/csl-styles.md](./docs/csl-styles.md)). Each style is a [Citation Style Language](https://citationstyles.org/) (CSL) file written for Borges and rendered by [citeproc-php](https://github.com/pkp/citeproc-php), which the [Public Knowledge Project](https://pkp.sfu.ca/) maintains.
 - **In-text and margin citations** — A **Cite** control in any paragraph (including a theme's margin-note style) links a short citation, such as "Illich, *Tools for Conviviality*, 12", "(Illich 1973, 12)", or "[2]", to its entry in a bibliography on the same post. It is a plain anchor link, so it works without JavaScript. After a style change, **Update citations** rewrites them in the new style, keeping each page number.
 - **Footnote citations** — In Chicago Notes-Bibliography and OSCOLA, **Cite** can put the citation in a core WordPress footnote: the full note the first time a work is cited, the short form after that. Update citations rewrites notes too.
 - **Academic Blogger's Toolkit converter** — Open a post written with Academic Blogger's Toolkit (no longer maintained) and choose **Convert to Borges**: its references become a Borges bibliography in the closest style, and its in-text citations become Cite links. See [Moving from Academic Blogger's Toolkit](#moving-from-academic-bloggers-toolkit).
@@ -209,7 +209,7 @@ The free-text parser currently supports a growing set of formatted citations for
 - reviews
 - theses and dissertations
 
-in Chicago, APA, Harvard, IEEE, Vancouver, ABNT, and OSCOLA (secondary sources) forms. The block's style is tried first.
+in Chicago, APA, Harvard, IEEE, Vancouver (which also reads AMA journal articles), ABNT, and OSCOLA (secondary sources) forms. The block's style is tried first.
 
 Support is heuristic rather than universal. Unsupported inputs fail closed with a block-local inline Gutenberg notice. Manual entry is now available as a fallback for unsupported formats. A link pasted on its own, such as a PDF or a web page with no DOI in its address, opens Manual Entry with the link filled in, since a link alone has no title, author, or date to cite; Borges does not fetch it.
 

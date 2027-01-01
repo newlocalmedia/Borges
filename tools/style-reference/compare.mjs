@@ -57,6 +57,8 @@ const OFFICIAL = {
 	ieee: { file: 'ieee' },
 	// vancouver.csl is a dependent style of this one.
 	vancouver: { file: 'nlm-citation-sequence' },
+	'ama-11': { file: 'american-medical-association' },
+	nature: { file: 'nature' },
 	oscola: {
 		file: 'oscola',
 		edition:

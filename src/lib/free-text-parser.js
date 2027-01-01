@@ -931,6 +931,9 @@ const STYLE_PATTERN_GROUPS = {
 	harvard: [ parseHarvardCitation ],
 	ieee: [ parseIeeeCitation ],
 	vancouver: [ parseVancouverCitation ],
+	// AMA 11 writes journal articles as Vancouver does ("Green S. Title.
+	// J Libr Syst. 2020;27(2):97-111."), so the Vancouver reader serves it.
+	'ama-11': [ parseVancouverCitation ],
 	abnt: [ parseAbntCitation ],
 	oscola: [ parseOscolaCitation ],
 };

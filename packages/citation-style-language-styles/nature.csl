@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nature (reference list entries), following Nature's formatting guide for
+  authors (nature.com/nature/for-authors/formatting-guide). Project-authored
+  for Borges Bibliography Builder from those rules; GPL-2.0-or-later. Not
+  derived from the CSL project's nature.csl. Shared conventions:
+  docs/csl-styles.md. The block numbers entries itself, so no citation
+  number is rendered.
+
+  Nature lists every author up to five, surname first with initials
+  ("Becker, T. J. & Nakamura, Y."), and gives only the first author and
+  "et al." for six or more. Article titles are upright, with only the first
+  word and proper nouns capitalized (the formatter's `sentenceCase`, in
+  includes/styles.json); book titles keep their capitals. Journal names are
+  abbreviated as the record gives them ("J. Libr. Syst."), followed by the
+  volume, the full page range and the year in parentheses:
+  "J. Libr. Syst. 27, 97–111 (2020)." Books end with the publisher, the
+  city and the year in parentheses. Web-only sources end with the URL and
+  the year. Nature sets the volume in bold; the block saves plain text with
+  only titles italicized, so the volume prints in the body weight.
+-->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-GB" demote-non-dropping-particle="never" initialize-with-hyphen="true">
+  <info>
+    <title>Borges: Nature</title>
+    <id>https://github.com/newlocalmedia/Borges/styles/nature</id>
+    <author><name>Borges Bibliography Builder contributors</name></author>
+    <category citation-format="numeric"/>
+    <updated>2027-01-01T00:00:00+00:00</updated>
+    <rights license="https://www.gnu.org/licenses/gpl-2.0.html">GPL-2.0-or-later</rights>
+  </info>
+
+  <locale xml:lang="en">
+    <terms>
+      <term name="edition" form="short">edn</term>
+      <term name="editor" form="short"><single>ed.</single><multiple>eds</multiple></term>
+    </terms>
+  </locale>
+
+  <macro name="creators">
+    <choose>
+      <if variable="author">
+        <names variable="author" suffix=".">
+          <name and="symbol" delimiter=", " delimiter-precedes-last="never" delimiter-precedes-et-al="never" name-as-sort-order="all" sort-separator=", " initialize-with=". "/>
+        </names>
+      </if>
+      <else-if variable="editor">
+        <names variable="editor">
+          <name and="symbol" delimiter=", " delimiter-precedes-last="never" delimiter-precedes-et-al="never" name-as-sort-order="all" sort-separator=", " initialize-with=". "/>
+          <label form="short" prefix=" (" suffix=")" strip-periods="true"/>
+        </names>
+      </else-if>
+    </choose>
+  </macro>
+
+  <!-- "(eds Okafor, C. & Lindqvist, A.)" after a book's title. -->
+  <macro name="container-editors">
+    <names variable="editor" prefix="(" suffix=")">
+      <label form="short" suffix="&#160;"/>
+      <name and="symbol" delimiter=", " delimiter-precedes-last="never" delimiter-precedes-et-al="never" name-as-sort-order="all" sort-separator=", " initialize-with=". "/>
+    </names>
+  </macro>
+
+  <macro name="translators">
+    <names variable="translator" prefix="(" suffix=")">
+      <label form="short" suffix="&#160;"/>
+      <name and="symbol" delimiter=", " delimiter-precedes-last="never" delimiter-precedes-et-al="never" name-as-sort-order="all" sort-separator=", " initialize-with=". "/>
+    </names>
+  </macro>
+
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <number variable="edition" form="ordinal"/>
+          <text term="edition" form="short"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
+
+  <macro name="year">
+    <choose>
+      <if variable="issued">
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+      </if>
+      <else>
+        <text term="no date" form="short"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- "2 November 2022", for print newspapers and magazines. -->
+  <macro name="full-date">
+    <date variable="issued">
+      <date-part name="day" suffix=" "/>
+      <date-part name="month" suffix=" "/>
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <!-- The year in parentheses; for an undated online source, the date it
+       was accessed: "(accessed 14 February 2025)". -->
+  <macro name="year-or-accessed">
+    <choose>
+      <if variable="issued">
+        <text macro="year" prefix="(" suffix=")"/>
+      </if>
+      <else-if variable="URL accessed" match="all">
+        <group delimiter=" " prefix="(" suffix=")">
+          <text term="accessed"/>
+          <date variable="accessed">
+            <date-part name="day" suffix=" "/>
+            <date-part name="month" suffix=" "/>
+            <date-part name="year"/>
+          </date>
+        </group>
+      </else-if>
+      <else>
+        <text macro="year" prefix="(" suffix=")"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- "(Delta Academic, Oxford, 2018)". -->
+  <macro name="publisher-place-year">
+    <group delimiter=", " prefix="(" suffix=")">
+      <text variable="publisher"/>
+      <text variable="publisher-place"/>
+      <text macro="year"/>
+    </group>
+  </macro>
+
+  <!-- A DOI as a link, else the URL. -->
+  <macro name="link">
+    <choose>
+      <if variable="DOI">
+        <text variable="DOI" prefix="https://doi.org/"/>
+      </if>
+      <else>
+        <text variable="URL"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- Nature gives no review form; this uses its sentence pattern:
+       "Review of Title, by Author, A." after the review's title. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if type="review review-book" match="any">
+        <choose>
+          <if variable="reviewed-title">
+            <group delimiter=", ">
+              <group delimiter=" ">
+                <text value="Review of"/>
+                <text variable="reviewed-title"/>
+              </group>
+              <group delimiter=" ">
+                <text term="reviewed-author" form="verb"/>
+                <names variable="reviewed-author">
+                  <name and="symbol" delimiter=", " delimiter-precedes-last="never" name-as-sort-order="all" sort-separator=", " initialize-with=". "/>
+                </names>
+              </group>
+            </group>
+          </if>
+        </choose>
+      </if>
+    </choose>
+  </macro>
+
+  <bibliography hanging-indent="false" et-al-min="6" et-al-use-first="1">
+    <layout>
+      <group delimiter=" ">
+        <text macro="creators"/>
+        <choose>
+          <if type="article-journal review review-book" match="any">
+            <text variable="title" suffix="."/>
+            <text macro="reviewed-work" suffix="."/>
+            <choose>
+              <if variable="volume issue" match="any">
+                <group delimiter=" " suffix=".">
+                  <group delimiter=", ">
+                    <group delimiter=" ">
+                      <text variable="container-title" form="short"/>
+                      <text variable="volume"/>
+                    </group>
+                    <choose>
+                      <if variable="page">
+                        <text variable="page"/>
+                      </if>
+                      <else-if variable="number">
+                        <!-- An article number in place of pages. -->
+                        <text variable="number"/>
+                      </else-if>
+                      <else>
+                        <text macro="link"/>
+                      </else>
+                    </choose>
+                  </group>
+                  <text macro="year" prefix="(" suffix=")"/>
+                </group>
+              </if>
+              <else-if variable="URL DOI" match="any">
+                <!-- Web-only and online-first articles: the journal, the
+                     DOI or URL, and the year. -->
+                <group delimiter=" " suffix=".">
+                  <text variable="container-title" form="short"/>
+                  <text macro="link"/>
+                  <text macro="year" prefix="(" suffix=")"/>
+                </group>
+              </else-if>
+              <else>
+                <!-- A review in a newspaper or magazine keeps its date. -->
+                <group delimiter=" " suffix=".">
+                  <text variable="container-title" form="short"/>
+                  <text macro="full-date" prefix="(" suffix=")"/>
+                </group>
+              </else>
+            </choose>
+          </if>
+          <else-if type="article-magazine article-newspaper" match="any">
+            <text variable="title" suffix="."/>
+            <choose>
+              <if variable="URL DOI" match="any">
+                <group delimiter=" " suffix=".">
+                  <text variable="container-title"/>
+                  <text macro="link"/>
+                  <text macro="year-or-accessed"/>
+                </group>
+              </if>
+              <else>
+                <group delimiter=" " suffix=".">
+                  <text variable="container-title"/>
+                  <text macro="full-date" prefix="(" suffix=")"/>
+                </group>
+              </else>
+            </choose>
+          </else-if>
+          <else-if type="webpage post post-weblog" match="any">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text variable="container-title"/>
+              <text macro="link"/>
+              <text macro="year-or-accessed"/>
+            </group>
+          </else-if>
+          <else-if type="chapter paper-conference entry entry-encyclopedia entry-dictionary" match="any">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text term="in"/>
+              <text variable="container-title"/>
+              <text macro="edition"/>
+              <text macro="container-editors"/>
+              <text variable="page"/>
+              <text macro="publisher-place-year"/>
+            </group>
+            <choose>
+              <if variable="page" match="none">
+                <text variable="DOI" prefix="https://doi.org/"/>
+              </if>
+            </choose>
+          </else-if>
+          <else-if type="software dataset" match="any">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text term="version" text-case="capitalize-first"/>
+              <text variable="version"/>
+            </group>
+            <group delimiter=" " suffix=".">
+              <choose>
+                <if variable="container-title">
+                  <text variable="container-title"/>
+                </if>
+                <else>
+                  <text variable="publisher"/>
+                </else>
+              </choose>
+              <text macro="link"/>
+              <text macro="year-or-accessed"/>
+            </group>
+          </else-if>
+          <else-if type="thesis">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <group delimiter=", ">
+                <choose>
+                  <if variable="genre">
+                    <text variable="genre"/>
+                  </if>
+                  <else>
+                    <text value="Thesis"/>
+                  </else>
+                </choose>
+                <text variable="publisher"/>
+              </group>
+              <text macro="year" prefix="(" suffix=")"/>
+            </group>
+            <text macro="link"/>
+          </else-if>
+          <else-if type="report">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <group delimiter=" ">
+                <text value="Report"/>
+                <text variable="number"/>
+              </group>
+              <text macro="publisher-place-year"/>
+            </group>
+            <text macro="link"/>
+          </else-if>
+          <else-if type="article">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text value="Preprint at"/>
+              <text macro="link"/>
+              <text macro="year" prefix="(" suffix=")"/>
+            </group>
+          </else-if>
+          <else-if type="legal_case legislation regulation" match="any">
+            <group delimiter=" " suffix=".">
+              <group delimiter=", ">
+                <text variable="title"/>
+                <group delimiter=" ">
+                  <text variable="container-title"/>
+                  <text variable="number"/>
+                </group>
+              </group>
+              <text macro="year" prefix="(" suffix=")"/>
+            </group>
+          </else-if>
+          <else>
+            <group delimiter=" " suffix=".">
+              <text variable="title"/>
+              <choose>
+                <if variable="author">
+                  <text macro="container-editors"/>
+                </if>
+              </choose>
+              <text macro="translators"/>
+              <text macro="edition"/>
+              <text macro="publisher-place-year"/>
+            </group>
+            <text variable="DOI" prefix="https://doi.org/"/>
+          </else>
+        </choose>
+      </group>
+    </layout>
+  </bibliography>
+</style>

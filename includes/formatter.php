@@ -443,7 +443,43 @@ function bibliography_builder_normalize_formatted_text( $text, $style ) {
 		$text
 	);
 
+	// AMA 11 writes a hyphenated given name's initials without the hyphen,
+	// as the NLM does ("Kim JW" for Ji-woo Kim). Only initials that end a name
+	// in the author list (before its first period) are joined.
+	if ( isset( $style['template'] ) && 'american-medical-association' === $style['template'] ) {
+		$text = bibliography_builder_ama_join_hyphenated_initials( $text );
+	}
+
 	return str_replace( 'and et al.', 'et al.', $text );
+}
+
+/**
+ * Drop the hyphens between initials in an AMA author list: "Kim J-W, Lopez A."
+ * becomes "Kim JW, Lopez A.". Only the text before the entry's first period
+ * (the names, since AMA initials take no periods) is changed, and only
+ * capital initials that end a name, before a comma or that period.
+ *
+ * @since 1.27.0
+ *
+ * @param string $text Formatted AMA entry.
+ * @return string
+ */
+function bibliography_builder_ama_join_hyphenated_initials( $text ) {
+	$end = strpos( $text, '.' );
+
+	if ( false === $end ) {
+		return $text;
+	}
+
+	$names = (string) preg_replace_callback(
+		'/(?<= )\p{Lu}(?:-\p{Lu})+(?=,|$)/u',
+		static function ( $initials ) {
+			return str_replace( '-', '', $initials[0] );
+		},
+		substr( $text, 0, $end )
+	);
+
+	return $names . substr( $text, $end );
 }
 
 /**

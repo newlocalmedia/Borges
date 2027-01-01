@@ -35,6 +35,41 @@ exports[`sortCitations snapshot baseline records current ordering for abnt 1`] =
 ]
 `;
 
+exports[`sortCitations snapshot baseline records current ordering for ama-11 1`] = `
+[
+  "title-only-zebra-handbook",
+  "smith-zeta-2024",
+  "binder-zeta-2025",
+  "garcia-alpha-2020",
+  "de-beauvoir-beta-2024",
+  "oconnor-missing-date",
+  "editor-marks-book-design-2019",
+  "who-alpha-report-2021",
+  "title-only-assistant-handbook",
+  "anderson-three-authors-2022",
+  "brown-two-authors-2021",
+  "angstrom-beta-2024",
+  "van-der-berg-alpha-2023",
+  "jones-alpha-2018",
+  "jones-alpha-2020",
+  "jones-beta-2020",
+  "jones-zebra-2020",
+  "jones-aardvark-2020",
+  "lee-mixedcase-2024",
+  "lee-alpha-2024",
+  "miller-a-theory-2021",
+  "miller-theory-2020",
+  "ng-zeta-2019",
+  "editor-owens-companion-2022",
+  "unesco-cultural-2020",
+  "zimmer-omega-2017",
+  "adams-two-authors-2024",
+  "title-only-bare-alpha",
+  "no-author-no-title",
+  "corporate-lowercase-archive-2018",
+]
+`;
+
 exports[`sortCitations snapshot baseline records current ordering for apa-7 1`] = `
 [
   "adams-two-authors-2024",
@@ -242,6 +277,41 @@ exports[`sortCitations snapshot baseline records current ordering for mla-9 1`] 
   "title-only-zebra-handbook",
   "zimmer-omega-2017",
   "no-author-no-title",
+]
+`;
+
+exports[`sortCitations snapshot baseline records current ordering for nature 1`] = `
+[
+  "title-only-zebra-handbook",
+  "smith-zeta-2024",
+  "binder-zeta-2025",
+  "garcia-alpha-2020",
+  "de-beauvoir-beta-2024",
+  "oconnor-missing-date",
+  "editor-marks-book-design-2019",
+  "who-alpha-report-2021",
+  "title-only-assistant-handbook",
+  "anderson-three-authors-2022",
+  "brown-two-authors-2021",
+  "angstrom-beta-2024",
+  "van-der-berg-alpha-2023",
+  "jones-alpha-2018",
+  "jones-alpha-2020",
+  "jones-beta-2020",
+  "jones-zebra-2020",
+  "jones-aardvark-2020",
+  "lee-mixedcase-2024",
+  "lee-alpha-2024",
+  "miller-a-theory-2021",
+  "miller-theory-2020",
+  "ng-zeta-2019",
+  "editor-owens-companion-2022",
+  "unesco-cultural-2020",
+  "zimmer-omega-2017",
+  "adams-two-authors-2024",
+  "title-only-bare-alpha",
+  "no-author-no-title",
+  "corporate-lowercase-archive-2018",
 ]
 `;
 

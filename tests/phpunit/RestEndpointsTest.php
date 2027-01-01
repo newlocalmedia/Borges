@@ -1164,6 +1164,8 @@ final class RestEndpointsTest extends TestCase {
 				'harvard',
 				'ieee',
 				'vancouver',
+				'ama-11',
+				'nature',
 				'oscola',
 				'abnt',
 			),

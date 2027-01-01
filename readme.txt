@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, footnotes, academic, zotero
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 1.26.0
+Stable tag: 1.27.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -211,6 +211,13 @@ Borges looks up citation metadata only when you add an identifier in the block e
 
 == Changelog ==
 
+= 1.27.0 =
+* **Added:** AMA 11 and Nature citation styles, for medicine and the natural sciences.
+* **Added:** an optional "Ibid." for repeated notes in Chicago Notes-Bibliography, off by default.
+* **Added:** AI agents and scripts can insert a citation into a post's text, or as a footnote in Chicago and OSCOLA, through the new `borges/insert-citation` ability (write routes only).
+* **Improved:** footnote citations stay current when a bibliography is restyled or deduplicated through the REST API, the bulk tools, or WP-CLI, and `wp borges validate` flags notes that are out of date.
+* **Improved:** Cite opens on the source you already cited, in view, with its page field.
+
 = 1.26.0 =
 * **Added:** a converter for posts written with Academic Blogger's Toolkit, which is no longer maintained. Open such a post and Borges offers to turn its references and in-text citations into a Borges bibliography and linked citations. Review the result, then save or undo.
 * **Added:** "Get help" and "Leave a review" links on the Plugins screen, and one dismissible request for a review after you publish a third post with a Borges bibliography. It never asks again.
@@ -353,6 +360,9 @@ Borges looks up citation metadata only when you add an identifier in the block e
 For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 1.27.0 =
+Adds AMA and Nature styles, optional "Ibid." in Chicago notes, footnote citations that stay current outside the editor, and an insert-citation ability for agents. Existing blocks stay valid. No configuration changes required.
 
 = 1.26.0 =
 Converts posts from Academic Blogger's Toolkit, gives the year once in neutral case citations, and adds help and review links. Existing blocks stay valid. No configuration changes required.

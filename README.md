@@ -99,6 +99,7 @@ Editor-time PMID and formatting results are cached in the object cache and in sh
 
 ## Recent Release Highlights
 
+- **1.27.0** — AMA 11 and Nature styles; optional "Ibid." in Chicago notes; footnote citations kept current by the write routes, bulk tools, and WP-CLI; a `borges/insert-citation` ability for agents; Cite opens on the cited source.
 - **1.26.0** — Converts posts from Academic Blogger's Toolkit; neutral case citations give their year once; help and review links on the Plugins screen.
 - **1.25.0** — A hang-depth variable for themes and entry links that stay in place; cited social media posts pass Google's checks; works that only share a title are no longer merged as duplicates.
 - **1.24.1** — Page numbers print in each style's form; OSCOLA journal names in roman type; cited datasets pass Google's Dataset checks; uninstalling clears Borges' cache.

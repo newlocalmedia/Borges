@@ -155,7 +155,7 @@ final class WriteRoutesTest extends TestCase {
 		bibliography_builder_register_write_routes();
 
 		$routes = array_column( $GLOBALS['bibliography_builder_test_rest_routes'], 'route' );
-		$this->assertCount( 7, $routes );
+		$this->assertCount( 8, $routes );
 		$this->assertStringEndsWith( ')', $routes[0] );
 		$this->assertStringEndsWith( '/reformat', $routes[1] );
 		$this->assertStringEndsWith( '/citations/order', $routes[2] );
@@ -163,6 +163,7 @@ final class WriteRoutesTest extends TestCase {
 		$this->assertStringContainsString( '(?P<citation_id>', $routes[4] );
 		$this->assertSame( '/bulk/reformat', $routes[5] );
 		$this->assertSame( '/bulk/deduplicate', $routes[6] );
+		$this->assertStringEndsWith( '/cite', $routes[7] );
 	}
 
 	public function test_permission_needs_edit_post() {

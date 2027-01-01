@@ -31,6 +31,7 @@ await borgesWrite.remove( 'demo-chicago-notes', 'demo-chicago-notes-4', { commit
 await borgesWrite.reorder( 'demo-ieee', [ 'demo-ieee-3', 'demo-ieee-1', 'demo-ieee-2' ], { commit: true } )
 await borgesWrite.settings( 'demo-apa-7', { headingText: 'Sources', outputCoins: true }, { commit: true } )
 await borgesWrite.reformat( 'demo-apa-7', 'mla-9', { commit: true } )
+await borgesWrite.cite( 'demo-apa-7', 'demo-apa-7-1', { anchor: 'some words of the post', locator: '12' }, { commit: true } )
 ```
 
 Every call makes a dry run first. With `{ commit: true }`, it then writes, sending the dry run's ETag as `If-Match`, and reloads the editor, which would otherwise hold the old post and overwrite the write on save. The helper lives in `playground/dev/`.
@@ -49,6 +50,7 @@ All routes live under `/wp-json/bibliography/v1/posts/<post_id>/bibliographies/<
 | `PUT` | `…/citations/order` | `{ "ids": [ … ] }` | Reorder a numeric-style bibliography |
 | `PATCH` | `…` (the bibliography itself) | Any of the block settings below | Change block settings |
 | `POST` | `…/reformat` | `{ "style": "<key>" }` | Switch the citation style and reformat every entry |
+| `POST` | `…/citations/<citation_id>/cite` | `{ "anchor": "…" }` and options | Cite that entry in the post's text or a new footnote (1.27.0; see [Inserting a citation](#inserting-a-citation-127)) |
 
 Every route requires `edit_post` on the post.
 
@@ -132,6 +134,26 @@ Citations are not touched, but changing `noteIbid` rewrites the post's generated
 `style` must be one of the supported keys: `chicago-notes-bibliography`, `chicago-author-date`, `apa-7`, `mla-9`, `harvard`, `ieee`, `vancouver`, `oscola`, or `abnt`. Sending the current style reformats in place, so the request is idempotent.
 
 The stored CSL-JSON is not changed. If any entry has CSL-JSON the formatter cannot use (or none, as with some very old pasted entries), nothing is written: the response is `409` (`bibliography_builder_unformattable_entries`) and lists each such entry's `index`, `id`, and reason in `data.entries`. Fix those entries with `PATCH …/citations/<citation_id>` or remove them, then reformat.
+
+## Inserting a citation (1.27.0)
+
+`POST …/bibliographies/<ref>/citations/<citation_id>/cite` cites one entry in the post's own text, writing the markup the editor's **Cite** button writes, so agents never hand-write it (`includes/insert-citation.php`). Like the other writes it is a dry run unless `dry_run=false`, needs `If-Match` to save, and saves in one `wp_update_post()`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `anchor` | required | Text of the post as a reader sees it (no tags; entities decoded; a line break and any run of whitespace match any other whitespace), up to 1,000 characters. |
+| `occurrence` | none | Which occurrence to use, 1 for the first. Without it, an anchor found more than once is refused with `409` (`bibliography_builder_insert_anchor_ambiguous`, with `occurrences` in the data). |
+| `position` | `after` | `after` or `before` the anchor, or `wrap`: the anchor's own words become the citation link, as when Cite is used on selected text. Only plain text can be wrapped (no formatting or link inside it). |
+| `placement` | `footnote` for Chicago Notes-Bibliography and OSCOLA, else `text` | `text` puts the citation in the text; `footnote` (notes styles only) adds a core footnote holding it. |
+| `locator` | none | A page, chapter, or section, such as `12` or `chap. 3`. It is stored as typed in `data-locator`; pages print in the style's form (`p. 12` in APA). |
+
+Where it looks: only the block's own HTML of paragraphs, headings, list items, quotes, pullquotes, verse, tables, and details blocks (filter `bibliography_builder_citable_block_names`). Bibliography blocks, the Footnotes block, code blocks, and classic content outside any block are not searched. A citation placed at the edge of inline formatting steps outside it (after `<em>Tools</em>`, not inside it), and a place inside a link or an existing citation is refused with `400` (`bibliography_builder_insert_inside_link`), because links cannot nest.
+
+In the text, the link text is the style's short form, the one **Update citations** recognises: `(Illich 1973, 12)`, `[2, p. 5]` (numeric styles print the entry's place in the bibliography, which inserting a citation does not change), `Illich, <em>Tools for Conviviality</em>, 12`. A space separates it from the anchor.
+
+In a footnote, the route inserts a core footnote marker at the place, adds a Footnotes block at the end of the post when it has none, renumbers the markers after it, and puts the new note in its place in the `footnotes` meta, as core's footnote sync does in the editor. The note holds the citation in the form its position calls for, planned by the same code as every other note update: the full note for the work's first citation, then the short note, OSCOLA's `(n X)`, or `Ibid.` with `noteIbid` on. A new first citation of a work turns the work's old first note into a short note; since the new marker shifts every later note, the generated notes of every bibliography in the post are planned again (an OSCOLA "(n 1)" that now points at note 2 follows it), unless the `bibliography_builder_update_note_citations` filter returns false, in which case only the new note is written. The note ID is a new UUID on every call, so a dry run and the save that follows give different IDs.
+
+The response has `changes.inserted` (`citationId`, `placement`, `position`, `locator`, `html` of what was inserted, `blockName`, and the block's HTML `before` and `after`), and for a footnote `changes.note` (`id`, `number`, `content`), `changes.footnotesBlockAdded`, and `changes.noteCitations` when other notes changed too. An anchor not found is `404` (`bibliography_builder_insert_anchor_not_found`); a footnote for a style that is not a notes style is `400`; a post type without footnotes is `422`.
 
 ## What a write does
 
@@ -320,6 +342,7 @@ On WordPress 6.9 and later, the same writes are also available as abilities thro
 | `borges/reorder-citations` | `PUT …/citations/order` | `ids` |
 | `borges/update-bibliography-settings` | `PATCH …/bibliographies/<ref>` | `settings` |
 | `borges/reformat-bibliography` | `POST …/reformat` | `style` |
+| `borges/insert-citation` | `POST …/citations/<citation_id>/cite` | `citation_id`, `anchor`, and optionally `occurrence`, `position`, `placement`, `locator` |
 
 `borges/bulk-reformat` wraps `POST /bulk/reformat`. Its input is `style`, `posts` (each `{ id, etag }`), and `dry_run`, and its permission is `edit_others_posts`. It calls the route's callback, so it spends the same budget and waits for the same lock; a refused call returns the route's `429` as an error, with `reset` in its data. `borges/bulk-deduplicate` wraps `POST /bulk/deduplicate` the same way, with `posts` and `dry_run` as its input, and is annotated as destructive.
 

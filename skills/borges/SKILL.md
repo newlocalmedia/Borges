@@ -36,6 +36,7 @@ Read-only abilities run with `GET /wp-json/wp-abilities/v1/abilities/<name>/run`
 | `borges/reorder-citations` | `ids` (every citation ID, in order) | Numeric styles (IEEE, Vancouver, AMA 11, Nature) only; other styles sort themselves. |
 | `borges/update-bibliography-settings` | `settings` | Heading and output switches; not the style. |
 | `borges/reformat-bibliography` | `style` | Switches the style and reformats every entry. |
+| `borges/insert-citation` | `citation_id`, `anchor`, optional `occurrence`, `position`, `placement`, `locator` | Cites one entry in the post's text, or in a new footnote for the notes styles. See below. |
 | `borges/bulk-reformat` | `style`, `posts` (up to 25 `{"id": 42}` objects) | Restyles every bibliography in those posts. Needs `edit_others_posts`. |
 | `borges/bulk-deduplicate` | `posts` (as above) | Removes repeats within each bibliography, merging their fields. |
 
@@ -60,21 +61,30 @@ For other DOIs, the editor asks Crossref directly: `https://api.crossref.org/wor
 
 ## In-text and footnote citations
 
-No ability or route writes in-text citations yet: they live in the post's own paragraphs, not in the bibliography block. When you edit a post's content yourself (through `/wp/v2/posts`, or any tool that edits post content), write each in-text citation exactly as Borges' Cite format saves it, so that Borges can find and update it later:
+Citations in the post's paragraphs link to bibliography entries. Insert them with `borges/insert-citation` (Borges 1.27.0 and later, when writing is on), which writes exactly what the editor's Cite button writes:
+
+```json
+{ "input": { "post_id": 42, "bibliography_id": "…", "citation_id": "…", "anchor": "tools for conviviality", "locator": "12" } }
+```
+
+- `citation_id` is the entry's ID from `borges/get-bibliographies`. Add the entry to the bibliography first.
+- `anchor` is a run of the post's text exactly as a reader sees it, without markup. The citation goes after it (`position: "after"`, the default), `before` it, or, with `wrap`, the anchor's own words become the link. The anchor must occur once in the post's paragraphs, headings, and list items; if it occurs more than once, the ability refuses with the count, so send a longer anchor or `occurrence` (1 is the first). To cite before a sentence's period, end the anchor before the period.
+- `locator` is an optional page, chapter, or section (`12`, `chap. 3`). Borges prints pages in the style's form.
+- `placement` is `text` or `footnote`. For Chicago notes-bibliography and OSCOLA it defaults to `footnote`: Borges adds a core footnote marker, a Footnotes block if the post has none, and a note with the full note the first time a work is cited, then the short note, OSCOLA's "(n X)", or "Ibid." when the block uses it. Other styles always cite in the text, in the style's short form: `(Illich 1973, 12)`, `[3]` in the numeric styles.
+- Dry-run first, as with every write: show the user `changes.inserted.after` (the paragraph with the citation) and, for a footnote, `changes.note.content`, then save with `dry_run: false` and the `etag`. Insert one citation per call and read the new `etag` from each response.
+
+Never create or renumber footnotes by hand. If writing is off, or the site runs an older Borges, and you must edit post content yourself, write each in-text citation exactly as Borges' Cite format saves it, so that Borges can find and update it later:
 
 ```html
 <a class="bibliography-builder-citation h-cite" href="#ref-{id}" data-bibliography-ref="{id}" data-locator="12">(Illich 1973, 12)</a>
 ```
 
-- `{id}` is the citation's ID from `borges/get-bibliographies`. Add the entry to the bibliography first; a link to an ID that isn't there is broken.
-- `data-locator` holds the locator exactly as it prints, such as `12` (MLA, Chicago, OSCOLA) or `p. 12` (APA, IEEE); leave the attribute out when there is none. Borges keeps it as written in every style, so after a switch between styles that do and don't use "p.", edit `data-locator` and the link text to match (OSCOLA alone drops a leading "p." itself).
-- The link text is the style's short form, for example `(Illich 1973, 12)` in Chicago author-date, `(LeCun and Bengio 2015, p. 437)` in APA, `(Illich 12)` in MLA, `[3]` or `[1, p. 5]` in the numeric styles (IEEE, Vancouver, AMA 11, Nature) (the entry's position in the bibliography), `Illich, <em>Tools for Conviviality</em>, 12` (a book title in `<em>`, an article title in quotation marks) in Chicago notes-bibliography, and `Hart 135` in OSCOLA.
-- **Update citations** rewrites only links whose text matches one of these short forms; anything else counts as the writer's own wording and is left alone. If you can't produce the exact form, write the numeric form (`[3]`, the entry's position) and tell the user to run Update citations, which turns it into the right form for the style.
+- `data-locator` holds the locator as typed; leave the attribute out when there is none.
+- The link text is the style's short form, for example `(Illich 1973, 12)` in Chicago author-date, `(LeCun and Bengio 2015, p. 437)` in APA, `(Illich 12)` in MLA, `[3]` or `[1, p. 5]` in the numeric styles (IEEE, Vancouver, AMA 11, Nature) (the entry's position in the bibliography), `Illich, <em>Tools for Conviviality</em>, 12` (a book title in `<em>`, an article title in quotation marks) in Chicago notes-bibliography, and `Hart 135` in OSCOLA. If you can't produce the exact form, write the numeric form (`[3]`) and tell the user to run **Update citations**, which turns it into the right form. Links with any other text count as the writer's own wording and are left alone.
+- For footnote citations without the ability, place the in-text form and ask the user to convert it with Cite's "In a footnote" in the editor.
 - Change only text you were asked to change. Never edit inside an existing citation link except its text and `data-locator`.
 
-Footnote citations (Chicago notes-bibliography and OSCOLA) are core WordPress footnotes, stored in the post's `footnotes` meta with numbered markers in the text. Do not create or renumber footnotes by hand. Place the in-text form instead and ask the user to convert it with Cite's "In a footnote" in the editor, or tell them where a note belongs.
-
-After any restyle, reorder, or deletion, tell the user to open the post and choose **Update citations** in the bibliography's settings: it brings every in-text and footnote citation into line with the new style and numbering.
+After a restyle, reorder, or deletion, citations in footnotes are updated in the same save. Citations in the text are not: tell the user to open the post and choose **Update citations** in the bibliography's settings, which brings every in-text citation into line with the new style and numbering.
 
 ## Choosing a style
 
@@ -85,7 +95,7 @@ The style keys are `chicago-notes-bibliography`, `chicago-author-date`, `apa-7`,
 Every ability has a REST route under `/wp-json/bibliography/v1`, with the same permissions and the same results. Use them on WordPress before 6.9 or when a tool speaks plain REST.
 
 - Read: `GET /posts/<post_id>/bibliographies` (all blocks), `GET /posts/<post_id>/bibliographies/<ref>?format=json|text|csl-json` (`<ref>` is the index or the `bibliographyId`), and `…/<ref>/validate`, `…/<ref>/duplicates`, `…/<ref>/preview?style=<key>`.
-- Write (only when enabled): `POST …/<ref>/citations` adds, `PATCH …/<ref>/citations/<id>` updates, `DELETE …/<ref>/citations/<id>` deletes, `PUT …/<ref>/citations` reorders, `PATCH …/<ref>` changes settings, and `POST …/<ref>/reformat` restyles. `POST /bulk/reformat` and `POST /bulk/deduplicate` work across posts.
+- Write (only when enabled): `POST …/<ref>/citations` adds, `PATCH …/<ref>/citations/<id>` updates, `DELETE …/<ref>/citations/<id>` deletes, `POST …/<ref>/citations/<id>/cite` inserts a citation of that entry in the post's text, `PUT …/<ref>/citations/order` reorders, `PATCH …/<ref>` changes settings, and `POST …/<ref>/reformat` restyles. `POST /bulk/reformat` and `POST /bulk/deduplicate` work across posts.
 - Writes are dry runs unless the query has `dry_run=false`, and saving needs the post's ETag in an `If-Match` header, taken from the dry run's response. A `412` means the post changed: read it again.
 
 Full reference: `docs/rest-write-routes.md` in the Borges repository.

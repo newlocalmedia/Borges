@@ -110,6 +110,7 @@ final class WriteAbilitiesTest extends TestCase {
 				'borges/reorder-citations',
 				'borges/update-bibliography-settings',
 				'borges/reformat-bibliography',
+				'borges/insert-citation',
 				'borges/bulk-reformat',
 				'borges/bulk-deduplicate',
 			),

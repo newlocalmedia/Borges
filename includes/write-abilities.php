@@ -214,6 +214,61 @@ function bibliography_builder_register_write_abilities() {
 			'callback'    => 'bibliography_builder_ability_reformat_bibliography',
 			'meta'        => bibliography_builder_get_write_ability_meta( false, true ),
 		),
+		'borges/insert-citation'              => array(
+			'label'       => __( 'Insert a citation', 'borges-bibliography-builder' ),
+			'description' => __(
+				'Cites a bibliography entry in the post text at the anchor text, as the editor\'s Cite does.',
+				'borges-bibliography-builder'
+			),
+			'properties'  => array(
+				'citation_id' => $citation_id,
+				'anchor'      => array(
+					'type'        => 'string',
+					'minLength'   => 1,
+					'maxLength'   => BIBLIOGRAPHY_BUILDER_INSERT_MAX_ANCHOR,
+					'description' => __(
+						'Post text as it reads, without markup. Must be unique, or pass occurrence.',
+						'borges-bibliography-builder'
+					),
+				),
+				'occurrence'  => array(
+					'type'        => 'integer',
+					'minimum'     => 1,
+					'description' => __(
+						'Which occurrence of the anchor text to use, 1 for the first.',
+						'borges-bibliography-builder'
+					),
+				),
+				'position'    => array(
+					'type'        => 'string',
+					'enum'        => array( 'after', 'before', 'wrap' ),
+					'default'     => 'after',
+					'description' => __(
+						'After or before the anchor, or wrap: the anchor\'s own words become the link (text only).',
+						'borges-bibliography-builder'
+					),
+				),
+				'placement'   => array(
+					'type'        => 'string',
+					'enum'        => array( 'text', 'footnote' ),
+					'description' => __(
+						'In the text, or a new footnote (notes styles only, and their default).',
+						'borges-bibliography-builder'
+					),
+				),
+				'locator'     => array(
+					'type'        => 'string',
+					'maxLength'   => 200,
+					'description' => __(
+						'Optional page, chapter, or section, such as "12" or "chap. 3".',
+						'borges-bibliography-builder'
+					),
+				),
+			),
+			'required'    => array( 'citation_id', 'anchor' ),
+			'callback'    => 'bibliography_builder_ability_insert_citation',
+			'meta'        => bibliography_builder_get_write_ability_meta( false, false ),
+		),
 	);
 
 	foreach ( $abilities as $name => $ability ) {
@@ -489,6 +544,32 @@ function bibliography_builder_ability_delete_citation( $input ) {
 	return bibliography_builder_write_ability_result(
 		bibliography_builder_rest_delete_citation(
 			bibliography_builder_write_ability_request( $input, 'DELETE', null, (string) $input['citation_id'] )
+		)
+	);
+}
+
+/**
+ * Execute callback for `borges/insert-citation`.
+ *
+ * @since 1.27.0
+ *
+ * @param array $input Validated ability input.
+ * @return array|WP_Error
+ */
+function bibliography_builder_ability_insert_citation( $input ) {
+	$body = array_intersect_key(
+		$input,
+		array_flip( array( 'anchor', 'occurrence', 'position', 'placement', 'locator' ) )
+	);
+
+	return bibliography_builder_write_ability_result(
+		bibliography_builder_rest_insert_citation(
+			bibliography_builder_write_ability_request(
+				$input,
+				'POST',
+				$body,
+				(string) ( $input['citation_id'] ?? '' )
+			)
 		)
 	);
 }

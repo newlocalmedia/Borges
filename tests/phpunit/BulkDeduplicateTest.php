@@ -166,9 +166,10 @@ final class BulkDeduplicateTest extends TestCase {
 		bibliography_builder_register_write_routes();
 
 		$routes = array_column( $GLOBALS['bibliography_builder_test_rest_routes'], 'route' );
-		$this->assertSame( array( '/bulk/reformat', '/bulk/deduplicate' ), array_slice( $routes, -2 ) );
+		// The insert-citation route (1.27.0) follows them.
+		$this->assertSame( array( '/bulk/reformat', '/bulk/deduplicate' ), array_slice( $routes, -3, 2 ) );
 
-		$route = end( $GLOBALS['bibliography_builder_test_rest_routes'] );
+		$route = $GLOBALS['bibliography_builder_test_rest_routes'][ count( $routes ) - 2 ];
 		$this->assertSame( 'bibliography_builder_rest_bulk_permissions_check', $route['args']['permission_callback'] );
 		$this->assertSame( 'bibliography_builder_rest_bulk_deduplicate', $route['args']['callback'] );
 	}

@@ -102,7 +102,8 @@ See "Immediate next-task priorities" in `ROADMAP.md` for the full ordering
 2. **Nature and AMA styles** (built in #376 for 1.27.0), then the smaller
    manual gaps and an independent check of the goldens
 3. **Note citations PR 4** (#243): the read model, validate, write routes,
-   bulk, and WP-CLI learn note citations; then `borges/insert-citation`
+   bulk, and WP-CLI learn note citations (merged, #377); then
+   `borges/insert-citation` (built for 1.27.0)
 4. **Decide whether the write routes should ever be on by default**
 5. **Remaining WP-CLI commands**: `preview` and per-citation writes
 6. **Phase 06 CI optimization**: measure first

@@ -566,15 +566,14 @@ longer waiting for a user to ask:
 -   **Nature and AMA styles** (item 2.3 above, now committed), written from
     their manuals like the others; AMA is close to Vancouver.
 
--   **An ability that inserts an in-text citation** (`borges/insert-citation`
-    or similar), so agents stop hand-writing Cite link markup (the agent skill
-    in `skills/borges/` documents that markup in the meantime). Build it with
-    note citations PR 4, not before: it needs a PHP port of
-    `citation-short-form.js` pinned by parity fixtures, a way to name the
-    insertion point in arbitrary paragraph HTML (anchor text plus block
-    index), numeric renumbering, and, for notes styles, writing core
-    `footnotes` meta. Ship the read side first (list a post's in-text and note
-    citations, and a server-side Update citations), then insert.
+-   **An ability that inserts an in-text citation** (`borges/insert-citation`):
+    built for 1.27.0 on top of note citations PR 4. The place is named by
+    anchor text (unique, or picked with `occurrence`) rather than a block
+    index; numeric styles need no renumbering, since their numbers are
+    bibliography positions; footnote placement writes core markers and the
+    `footnotes` meta through the PHP note planning. Follow-ups if asked for:
+    a read route listing a post's in-text citations, and a server-side
+    Update citations for text (notes already update on every write).
 
 The readme now also answers "I used Academic Blogger's Toolkit. Can Borges
 replace it?" The converter for that plugin's stored citations shipped in

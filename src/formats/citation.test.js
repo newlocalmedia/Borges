@@ -14,7 +14,9 @@ import {
 	getCitationFormat,
 	getCitationRange,
 	registerCitationFormat,
+	keepLocatorInView,
 	removeCitation,
+	scrollEntryIntoList,
 } from './citation';
 
 const ID = '3f1c2b7e-9a4d-4c1e-8f2a-5b6c7d8e9f01';
@@ -376,6 +378,122 @@ describe( 'CitationPicker', () => {
 		).toBeTruthy();
 	} );
 
+	describe( 'opened on an existing citation', () => {
+		// Illich comes last, below the fold of the results list.
+		const longList = [
+			{
+				...bibliographies[ 0 ],
+				entries: [
+					...[
+						'Arendt',
+						'Barthes',
+						'Benjamin',
+						'Dewey',
+						'Freire',
+					].map( ( author, index ) => ( {
+						...entry,
+						id: `other-${ index }`,
+						author,
+						year: '1950',
+						title: `Work ${ index }`,
+					} ) ),
+					{ ...entry, author: 'Illich', year: '1973' },
+				],
+			},
+		];
+		const rect = ( top, height ) => ( {
+			top,
+			bottom: top + height,
+			height,
+		} );
+		let rectSpy;
+
+		beforeEach( () => {
+			// jsdom lays nothing out: the list shows 0–200px, and each entry
+			// is 40px tall, in document order.
+			rectSpy = jest
+				.spyOn( window.HTMLElement.prototype, 'getBoundingClientRect' )
+				.mockImplementation( function () {
+					if (
+						this.classList.contains(
+							'bibliography-builder-citation-picker__results'
+						)
+					) {
+						return rect( 0, 200 );
+					}
+
+					const buttons = Array.from(
+						this.ownerDocument.querySelectorAll(
+							'.bibliography-builder-citation-picker__entry'
+						)
+					);
+
+					return rect( buttons.indexOf( this ) * 40, 40 );
+				} );
+		} );
+
+		afterEach( () => rectSpy.mockRestore() );
+
+		it( 'focuses the selected source and scrolls the list to it', () => {
+			render(
+				<CitationPicker
+					bibliographies={ longList }
+					initialRef={ ID }
+					initialLocator="12"
+					hasText
+					isActive
+					onApply={ () => {} }
+					onRemove={ () => {} }
+				/>
+			);
+
+			const selected = screen.getByRole( 'button', {
+				name: /Illich 1973/,
+			} );
+
+			expect( selected.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+			expect( document.activeElement ).toBe( selected );
+			// Entry 6 sits at 200–240px; centred in a 200px list: 200 - 80.
+			expect(
+				selected.closest(
+					'.bibliography-builder-citation-picker__results'
+				).scrollTop
+			).toBe( 120 );
+		} );
+
+		it( 'focuses the search box when the cited source is gone', () => {
+			render(
+				<CitationPicker
+					bibliographies={ longList }
+					initialRef="missing"
+					hasText
+					isActive
+					onApply={ () => {} }
+					onRemove={ () => {} }
+				/>
+			);
+
+			expect( document.activeElement ).toBe(
+				screen.getByLabelText( 'Search bibliography entries' )
+			);
+		} );
+
+		it( 'leaves focus to the popover for a new citation', () => {
+			render(
+				<CitationPicker
+					bibliographies={ longList }
+					initialRef=""
+					hasText={ false }
+					isActive={ false }
+					onApply={ () => {} }
+					onRemove={ () => {} }
+				/>
+			);
+
+			expect( document.activeElement ).toBe( document.body );
+		} );
+	} );
+
 	it( 'starts empty for a new citation', () => {
 		render(
 			<CitationPicker
@@ -535,5 +653,92 @@ describe( 'CitationPicker', () => {
 		);
 
 		expect( screen.queryByLabelText( 'In a footnote' ) ).toBeNull();
+	} );
+} );
+
+describe( 'scrollEntryIntoList', () => {
+	const at = ( top, height ) => ( {
+		getBoundingClientRect: () => ( {
+			top,
+			bottom: top + height,
+			height,
+		} ),
+	} );
+
+	it( 'leaves the list alone when the entry shows', () => {
+		const list = { ...at( 100, 200 ), scrollTop: 30 };
+
+		scrollEntryIntoList( list, at( 150, 40 ) );
+
+		expect( list.scrollTop ).toBe( 30 );
+	} );
+
+	it( 'centres an entry below the visible part', () => {
+		const list = { ...at( 100, 200 ), scrollTop: 0 };
+
+		scrollEntryIntoList( list, at( 400, 40 ) );
+
+		expect( list.scrollTop ).toBe( 220 );
+	} );
+
+	it( 'centres an entry above the visible part', () => {
+		const list = { ...at( 100, 200 ), scrollTop: 300 };
+
+		scrollEntryIntoList( list, at( 20, 40 ) );
+
+		expect( list.scrollTop ).toBe( 140 );
+	} );
+} );
+
+describe( 'keepLocatorInView', () => {
+	const makeForm = () => {
+		const box = document.createElement( 'div' );
+		box.innerHTML =
+			'<form><div class="bibliography-builder-citation-picker__locator"><input></div></form>';
+		document.body.appendChild( box );
+		const form = box.querySelector( 'form' );
+		const input = form.querySelector( 'input' );
+		input.scrollIntoView = jest.fn();
+
+		return { box, form, input };
+	};
+
+	afterEach( () => {
+		document.body.innerHTML = '';
+		delete window.ResizeObserver;
+	} );
+
+	it( 'scrolls the page field into view at once', () => {
+		const { form, input } = makeForm();
+
+		expect( keepLocatorInView( form ) ).toBeUndefined();
+		expect( input.scrollIntoView ).toHaveBeenCalledWith( {
+			block: 'nearest',
+		} );
+	} );
+
+	it( 'does it again as the popover resizes, until the writer acts', () => {
+		let onResize;
+		const disconnect = jest.fn();
+		window.ResizeObserver = jest.fn( ( callback ) => {
+			onResize = callback;
+
+			return { observe: jest.fn(), disconnect };
+		} );
+		const { box, form, input } = makeForm();
+
+		const stop = keepLocatorInView( form );
+		onResize();
+
+		expect( input.scrollIntoView ).toHaveBeenCalledTimes( 2 );
+
+		fireEvent.pointerDown( box );
+
+		expect( disconnect ).toHaveBeenCalled();
+		expect( typeof stop ).toBe( 'function' );
+	} );
+
+	it( 'does nothing without a page field', () => {
+		expect( keepLocatorInView( null ) ).toBeUndefined();
 	} );
 } );

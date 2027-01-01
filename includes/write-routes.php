@@ -93,11 +93,13 @@ function bibliography_builder_post_etag( $post ) {
  * @param int    $post_id Post ID.
  * @param string $content Post content as it will be saved.
  * @param int[]  $indices Block indices of the bibliographies written.
- * @param array  $repoint Old citation ID => new, for links to citations the
- *                        write removed in favour of another copy.
+ * @param array  $options `repoint` (old citation ID => new, for links to
+ *                        citations the write removed in favour of another
+ *                        copy) and `previousCsl` (block index => citation ID
+ *                        => the CSL items it had before the write).
  * @return array{meta: string|null, notes: array<int, array<string, int>>}
  */
-function bibliography_builder_write_note_changes( $post_id, $content, $indices, $repoint = array() ) {
+function bibliography_builder_write_note_changes( $post_id, $content, $indices, $options = array() ) {
 	/**
 	 * Filters whether a write to a bibliography also brings the citations in
 	 * the post's footnotes up to date (1.27.0). Only citations whose text
@@ -119,7 +121,7 @@ function bibliography_builder_write_note_changes( $post_id, $content, $indices, 
 		$content,
 		bibliography_builder_get_footnotes_meta( $post_id ),
 		$indices,
-		array( 'repoint' => $repoint )
+		$options
 	);
 }
 
@@ -475,7 +477,12 @@ function bibliography_builder_write_bibliography( WP_REST_Request $request, $mut
 		return $updated;
 	}
 
-	$notes   = bibliography_builder_write_note_changes( $post->ID, $updated, array( $index ) );
+	$notes   = bibliography_builder_write_note_changes(
+		$post->ID,
+		$updated,
+		array( $index ),
+		array( 'previousCsl' => array( $index => bibliography_builder_note_previous_csl( $before, $result['attrs'] ) ) )
+	);
 	$changes = $result['changes'];
 
 	if ( isset( $notes['notes'][ $index ] ) ) {

@@ -1458,6 +1458,9 @@ function bibliography_builder_note_empty_counts() {
  *     @type callable $renderer        Full-note renderer; defaults to
  *                                     bibliography_builder_render_full_notes().
  *     @type array    $fullNotes       Full notes already rendered (tests).
+ *     @type array    $previousCsl     Citation ID => CSL items it printed from
+ *                                     before a write; text generated from
+ *                                     them counts as generated too.
  * }
  * @return array{footnotes: array|null, counts: array<string, int>, citations: array} The new
  *     footnotes (null when none change), counts, and one record per note
@@ -1468,6 +1471,7 @@ function bibliography_builder_plan_note_citation_updates( $args ) {
 	$footnotes = $args['footnotes'] ?? null;
 	$citable   = bibliography_builder_note_citable_bibliographies( $args['bibliographies'] ?? array() );
 	$index     = (int) ( $args['index'] ?? 0 );
+	$previous  = isset( $args['previousCsl'] ) && is_array( $args['previousCsl'] ) ? $args['previousCsl'] : array();
 	$empty     = array(
 		'footnotes' => null,
 		'counts'    => $counts,
@@ -1526,13 +1530,24 @@ function bibliography_builder_plan_note_citation_updates( $args ) {
 			}
 
 			$entry   = $entries[ $link['ref'] ];
-			$locator = bibliography_builder_citation_link_locator( $link, $entry['csl'], $entry['styleKey'] );
+			$earlier = $previous[ $link['ref'] ] ?? array();
+
+			// Legacy links keep the locator only in their text, written from
+			// the CSL they had then.
+			$locator = bibliography_builder_citation_link_locator(
+				$link,
+				array() !== $earlier ? $earlier[0] : $entry['csl'],
+				$entry['styleKey']
+			);
 
 			$links[ $note_index ][ $link_index ] = $locator;
-			$wanted[]                            = array(
-				'csl'     => $entry['csl'],
-				'locator' => $locator,
-			);
+
+			foreach ( array_merge( array( $entry['csl'] ), $earlier ) as $csl ) {
+				$wanted[] = array(
+					'csl'     => $csl,
+					'locator' => $locator,
+				);
+			}
 		}
 	}
 
@@ -1586,13 +1601,20 @@ function bibliography_builder_plan_note_citation_updates( $args ) {
 			}
 
 			$locator   = $links[ $note_index ][ $link_index ];
-			$generated = bibliography_builder_is_generated_note_text(
-				$link['text'],
-				$entry['csl'],
-				$locator,
-				$entry['styleKey'],
-				$full_notes
-			);
+			$generated = false;
+
+			foreach ( array_merge( array( $entry['csl'] ), $previous[ $link['ref'] ] ?? array() ) as $csl ) {
+				if ( bibliography_builder_is_generated_note_text(
+					$link['text'],
+					$csl,
+					$locator,
+					$entry['styleKey'],
+					$full_notes
+				) ) {
+					$generated = true;
+					break;
+				}
+			}
 
 			if ( ! $generated ) {
 				++$counts['reworded'];
@@ -1669,6 +1691,50 @@ function bibliography_builder_get_footnotes_meta( $post_id ) {
 }
 
 /**
+ * What each citation of a bibliography printed from before a write: citation
+ * ID => the CSL items of the entries it had or absorbed, for those whose CSL
+ * the write changed. Note text written from the old CSL is still Borges's
+ * own, so the plan updates it instead of keeping it as reworded.
+ *
+ * @since 1.27.0
+ *
+ * @param array $before  Block attributes before the write (plain arrays).
+ * @param array $after   Block attributes after it.
+ * @param array $repoint Old citation ID => the ID that replaced it.
+ * @return array<string, array<int, array>>
+ */
+function bibliography_builder_note_previous_csl( $before, $after, $repoint = array() ) {
+	$now = array();
+
+	foreach ( (array) ( $after['citations'] ?? array() ) as $citation ) {
+		$id = bibliography_builder_get_citation_id( $citation );
+
+		if ( null !== $id ) {
+			$now[ $id ] = bibliography_builder_citation_csl( $citation );
+		}
+	}
+
+	$previous = array();
+
+	foreach ( (array) ( $before['citations'] ?? array() ) as $citation ) {
+		$id = bibliography_builder_get_citation_id( $citation );
+
+		if ( null === $id ) {
+			continue;
+		}
+
+		$target = isset( $repoint[ $id ] ) ? (string) $repoint[ $id ] : $id;
+		$csl    = bibliography_builder_citation_csl( $citation );
+
+		if ( isset( $now[ $target ] ) && $now[ $target ] !== $csl ) {
+			$previous[ $target ][] = $csl;
+		}
+	}
+
+	return $previous;
+}
+
+/**
  * Point citation links at other entries: each link whose
  * `data-bibliography-ref` is a key of the map gets the mapped ID there and
  * in its `#ref-…` href. Bulk deduplicate uses it to move links from a
@@ -1718,9 +1784,10 @@ function bibliography_builder_repoint_citation_links( $html, $map ) {
  * @param string $content  Post content as it will be saved.
  * @param string $raw      The post's `footnotes` meta.
  * @param int[]  $indices  Block indices of the bibliographies to update.
- * @param array  $options  `renderer`, `includeReworded`, and `repoint`
+ * @param array  $options  `renderer`, `includeReworded`, `repoint`
  *                         (old citation ID => new), applied to every
- *                         note's links before planning.
+ *                         note's links before planning, and `previousCsl`
+ *                         (block index => bibliography_builder_note_previous_csl()).
  * @return array{meta: string|null, notes: array<int, array<string, int>>} The
  *     new meta value (null when no note changes) and counts by block index.
  */
@@ -1761,6 +1828,7 @@ function bibliography_builder_refresh_note_citations( $content, $raw, $indices, 
 				'footnotes'       => $footnotes,
 				'includeReworded' => ! empty( $options['includeReworded'] ),
 				'renderer'        => $options['renderer'] ?? null,
+				'previousCsl'     => $options['previousCsl'][ $index ] ?? array(),
 			)
 		);
 

@@ -227,6 +227,7 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 	$updated        = $content;
 	$bibliographies = array();
 	$repoint        = array();
+	$previous       = array();
 
 	foreach ( $ranges as $index => $range ) {
 		// Splicing earlier blocks moves later ones but never changes their
@@ -258,9 +259,17 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 			);
 		}
 
-		$id               = $change['attrs']['bibliographyId'] ?? null;
-		$updated          = $splice;
-		$repoint          = array_merge( $repoint, $change['repoint'] ?? array() );
+		$id                 = $change['attrs']['bibliographyId'] ?? null;
+		$updated            = $splice;
+		$before             = bibliography_builder_write_to_arrays( $range['attrs'] );
+		$moved              = $change['repoint'] ?? array();
+		$previous[ $index ] = bibliography_builder_note_previous_csl( $before, $change['attrs'], $moved );
+
+		// Keep every key as it is: an all-digit citation ID is an int key,
+		// which array_merge() would renumber.
+		foreach ( $moved as $old_id => $new_id ) {
+			$repoint[ (string) $old_id ] = $new_id;
+		}
 		$bibliographies[] = array(
 			'index'          => $index,
 			'bibliographyId' => null === $id ? null : (string) $id,
@@ -275,7 +284,10 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 		$post->ID,
 		$updated,
 		array_column( $bibliographies, 'index' ),
-		$repoint
+		array(
+			'repoint'     => $repoint,
+			'previousCsl' => $previous,
+		)
 	);
 
 	foreach ( $bibliographies as $position => $bibliography ) {

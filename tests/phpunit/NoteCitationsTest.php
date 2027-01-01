@@ -459,4 +459,92 @@ final class NoteCitationsTest extends TestCase {
 		$this->assertStringContainsString( $link( 'hart', '9' ) . '(Hart 9)</a>', $saved );
 		$this->assertStringNotContainsString( 'data-bibliography-ref="hart-copy"', $saved );
 	}
+
+	public function test_an_edit_updates_notes_written_from_the_old_fields(): void {
+		$this->set_up_notes_post();
+
+		// Both notes now hold generated text: the full note, then the short one.
+		bibliography_builder_rest_reformat_bibliography( self::reformat_request( 'chicago-notes-bibliography', false ) );
+		$this->assertStringContainsString( '>Hart, <em>The Concept of Law</em>, 140</a>', self::notes()['fn-2'] );
+
+		$request = new WP_REST_Request( 'PATCH', '/bibliography/v1/posts/' . self::POST_ID . '/bibliographies/notes/citations/hart' );
+		$request->set_query_params(
+			array(
+				'post_id'     => self::POST_ID,
+				'ref'         => 'notes',
+				'citation_id' => 'hart',
+				'dry_run'     => false,
+			)
+		);
+		$request->set_body(
+			(string) wp_json_encode(
+				array(
+					'author' => array(
+						array(
+							'family' => 'Dworkin',
+							'given'  => 'Ronald',
+						),
+					),
+				)
+			)
+		);
+		$request->set_header( 'If-Match', bibliography_builder_post_etag( get_post( self::POST_ID ) ) );
+
+		$data = bibliography_builder_rest_update_citation( $request )->get_data();
+
+		$this->assertSame( 0, $data['changes']['noteCitations']['reworded'] );
+		$this->assertSame( 2, $data['changes']['noteCitations']['updated'] );
+		$this->assertStringContainsString( '>Dworkin, <em>The Concept of Law</em>, 140</a>', self::notes()['fn-2'] );
+	}
+
+	public function test_bulk_deduplicate_repoints_all_digit_citation_ids(): void {
+		if ( ! bibliography_builder_can_render_save_markup() || ! class_exists( '\\Seboettg\\CiteProc\\CiteProc' ) ) {
+			$this->markTestSkipped( 'intl and citeproc-php are required.' );
+		}
+
+		$csl   = array(
+			'type'   => 'book',
+			'title'  => 'The Concept of Law',
+			'author' => array(
+				array(
+					'family' => 'Hart',
+					'given'  => 'H. L. A.',
+				),
+			),
+			'issued' => array( 'date-parts' => array( array( 1961 ) ) ),
+		);
+		$attrs = array(
+			'bibliographyId' => 'digits',
+			'citationStyle'  => 'chicago-notes-bibliography',
+			'citations'      => array(
+				array(
+					'id'            => '41',
+					'csl'           => $csl,
+					'formattedText' => 'Hart, H. L. A. The Concept of Law. 1961.',
+				),
+				array(
+					'id'            => '42',
+					'csl'           => $csl,
+					'formattedText' => 'Hart, H. L. A. The Concept of Law. 1961.',
+				),
+			),
+		);
+		$link    = static fn( $ref ) => '<a class="bibliography-builder-citation h-cite" href="#ref-' . $ref . '" data-bibliography-ref="' . $ref . '">';
+		$html    = bibliography_builder_render_save_markup( bibliography_builder_decode_save_attributes( wp_json_encode( $attrs ) ) );
+		$content = "<!-- wp:paragraph -->\n<p>" . $link( '42' ) . '(Hart)</a> ' . $link( '0' ) . "(other)</a></p>\n<!-- /wp:paragraph -->\n\n"
+			. bibliography_builder_serialize_bibliography_block( $attrs, $html ) . "\n";
+
+		bibliography_builder_test_set_post( self::POST_ID, 'publish', $content );
+		bibliography_builder_test_set_parsed_blocks( $content, ( new WP_Block_Parser() )->parse( $content ) );
+		bibliography_builder_test_set_current_user( self::USER_ID );
+		bibliography_builder_test_grant_cap( self::USER_ID, 'edit_post', self::POST_ID );
+		add_filter( 'bibliography_builder_enable_write_routes', '__return_true' );
+
+		$preview = bibliography_builder_bulk_deduplicate_post( self::POST_ID, true );
+		bibliography_builder_bulk_deduplicate_post( self::POST_ID, false, $preview['etag'] );
+
+		$saved = (string) get_post( self::POST_ID )->post_content;
+		$this->assertStringContainsString( $link( '41' ) . '(Hart)</a>', $saved );
+		$this->assertStringContainsString( $link( '0' ) . '(other)</a>', $saved );
+	}
 }

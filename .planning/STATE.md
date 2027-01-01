@@ -4,11 +4,14 @@ _Last reviewed: 2027-01-01._
 
 ## Current Focus
 
-0. **`v1.26.0` (2026-12-20) is the current release baseline.** Version strings
+0. **`v1.27.0` (2027-01-01) is the current release baseline.** Version strings
    agree across the plugin header, `package.json`, `block.json`, and
-   `readme.txt` (`Stable tag: 1.26.0`, `Tested up to: 7.2`). Treat the live
+   `readme.txt` (`Stable tag: 1.27.0`, `Tested up to: 7.2`). Treat the live
    WordPress.org plugin page as canonical for the publicly available version.
-1. **1.26.0** converts Academic Blogger's Toolkit posts, asks once for a
+1. **1.27.0** adds AMA 11 and Nature, keeps note citations current in the
+   write routes, bulk tools, and WP-CLI, adds Chicago's optional "Ibid.", the
+   `borges/insert-citation` ability, and a Cite picker that opens on the cited
+   source (#376–#379). **1.26.0** converts Academic Blogger's Toolkit posts, asks once for a
    WordPress.org review, and gives a neutral citation's year once (#362,
    #363, #365). **1.25.0** keeps works that only share a title apart when
    deduplicating, keeps entry links in place under inline-block themes, and

@@ -275,6 +275,14 @@ final class InsertCitationTest extends TestCase {
 		$this->assertSame( 'bibliography_builder_insert_anchor_not_found', self::insert( array( 'anchor' => 'Law is', 'occurrence' => 3 ) )->get_error_code() );
 	}
 
+	public function test_a_line_break_reads_as_whitespace(): void {
+		self::set_up_post( "<!-- wp:verse -->\n<pre class=\"wp-block-verse\">First line<br>second line.</pre>\n<!-- /wp:verse -->\n\n" );
+
+		self::insert( array( 'anchor' => "First line\nsecond line" ) );
+
+		$this->assertStringContainsString( 'First line<br>second line ' . self::link( 'illich' ) . '(Illich 1973)</a>.', self::content() );
+	}
+
 	public function test_only_running_text_is_searched(): void {
 		self::set_up_post( "<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>Tools for Conviviality</code></pre>\n<!-- /wp:code -->\n\n" );
 

@@ -141,7 +141,7 @@ The stored CSL-JSON is not changed. If any entry has CSL-JSON the formatter cann
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `anchor` | required | Text of the post as a reader sees it (no tags; entities decoded; any run of whitespace matches any other), up to 1,000 characters. |
+| `anchor` | required | Text of the post as a reader sees it (no tags; entities decoded; a line break and any run of whitespace match any other whitespace), up to 1,000 characters. |
 | `occurrence` | none | Which occurrence to use, 1 for the first. Without it, an anchor found more than once is refused with `409` (`bibliography_builder_insert_anchor_ambiguous`, with `occurrences` in the data). |
 | `position` | `after` | `after` or `before` the anchor, or `wrap`: the anchor's own words become the citation link, as when Cite is used on selected text. Only plain text can be wrapped (no formatting or link inside it). |
 | `placement` | `footnote` for Chicago Notes-Bibliography and OSCOLA, else `text` | `text` puts the citation in the text; `footnote` (notes styles only) adds a core footnote holding it. |

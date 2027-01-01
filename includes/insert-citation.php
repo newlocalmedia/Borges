@@ -177,6 +177,24 @@ function bibliography_builder_insert_region_chars( $content, $start, $end ) {
 	foreach ( false === $parts ? array() : $parts as $part ) {
 		list( $text, $at ) = $part;
 
+		// A line break reads as whitespace, so an anchor can span it.
+		if ( 1 === preg_match( '/^<br\b/i', $text ) ) {
+			$from = $start + $at;
+			$last = count( $chars ) - 1;
+
+			if ( $last >= 0 && ' ' === $chars[ $last ]['char'] ) {
+				$from = $chars[ $last ]['start'];
+				array_pop( $chars );
+			}
+
+			$chars[] = array(
+				'char'  => ' ',
+				'start' => $from,
+				'end'   => $start + $at + strlen( $text ),
+			);
+			continue;
+		}
+
 		if ( '' === $text || '<' === $text[0] ) {
 			continue;
 		}

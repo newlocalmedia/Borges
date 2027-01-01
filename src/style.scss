@@ -88,7 +88,10 @@
 	white-space: nowrap;
 }
 
-.wp-block-bibliography-builder-bibliography .bibliography-builder-list-vancouver > li::before {
+// Vancouver, AMA 11, and Nature number their reference lists "1.".
+.wp-block-bibliography-builder-bibliography .bibliography-builder-list-vancouver > li::before,
+.wp-block-bibliography-builder-bibliography .bibliography-builder-list-ama-11 > li::before,
+.wp-block-bibliography-builder-bibliography .bibliography-builder-list-nature > li::before {
 	content: counter(bibliography-item) ". ";
 }
 

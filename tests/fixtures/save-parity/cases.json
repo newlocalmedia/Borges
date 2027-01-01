@@ -3820,6 +3820,112 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "ama-11-numeric",
+			"note": "AMA 11 keeps input order in an ordered list; the NLM journal abbreviation prints without periods and is still italicized, the article title is in sentence case, and the book title keeps its capitals.",
+			"attributes": {
+				"citationStyle": "ama-11",
+				"headingText": "References",
+				"citations": [
+					{
+						"id": "green",
+						"csl": {
+							"type": "article-journal",
+							"title": "Metadata Drift in Institutional Repositories",
+							"author": [
+								{
+									"family": "Green",
+									"given": "Samuel"
+								}
+							],
+							"container-title": "Journal of Library Systems",
+							"container-title-short": "J. Libr. Syst.",
+							"volume": "27",
+							"issue": "2",
+							"page": "97-111",
+							"DOI": "10.1234/jls.2020.0027",
+							"issued": {
+								"date-parts": [[2020, 4]]
+							}
+						},
+						"formattedText": "Green S. Metadata drift in institutional repositories. J Libr Syst. 2020;27(2):97-111. doi:10.1234/jls.2020.0027"
+					},
+					{
+						"id": "alvarez",
+						"csl": {
+							"type": "book",
+							"title": "The Architecture of Small Libraries",
+							"author": [
+								{
+									"family": "Alvarez",
+									"given": "Marta Inés"
+								}
+							],
+							"edition": "3",
+							"publisher": "Northfield University Press",
+							"publisher-place": "Chicago",
+							"issued": {
+								"date-parts": [[2019]]
+							}
+						},
+						"formattedText": "Alvarez MI. The Architecture of Small Libraries. 3rd ed. Northfield University Press; 2019."
+					}
+				]
+			}
+		},
+		{
+			"name": "nature-numeric",
+			"note": "Nature keeps input order in an ordered list; the journal abbreviation keeps its periods and is italicized, the article title is in sentence case, and the book title keeps its capitals.",
+			"attributes": {
+				"citationStyle": "nature",
+				"headingText": "References",
+				"citations": [
+					{
+						"id": "green",
+						"csl": {
+							"type": "article-journal",
+							"title": "Metadata Drift in Institutional Repositories",
+							"author": [
+								{
+									"family": "Green",
+									"given": "Samuel"
+								}
+							],
+							"container-title": "Journal of Library Systems",
+							"container-title-short": "J. Libr. Syst.",
+							"volume": "27",
+							"issue": "2",
+							"page": "97-111",
+							"DOI": "10.1234/jls.2020.0027",
+							"issued": {
+								"date-parts": [[2020, 4]]
+							}
+						},
+						"formattedText": "Green, S. Metadata drift in institutional repositories. J. Libr. Syst. 27, 97–111 (2020)."
+					},
+					{
+						"id": "alvarez",
+						"csl": {
+							"type": "book",
+							"title": "The Architecture of Small Libraries",
+							"author": [
+								{
+									"family": "Alvarez",
+									"given": "Marta Inés"
+								}
+							],
+							"edition": "3",
+							"publisher": "Northfield University Press",
+							"publisher-place": "Chicago",
+							"issued": {
+								"date-parts": [[2019]]
+							}
+						},
+						"formattedText": "Alvarez, M. I. The Architecture of Small Libraries 3rd edn (Northfield University Press, Chicago, 2019)."
+					}
+				]
+			}
 		}
 	]
 }

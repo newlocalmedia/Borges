@@ -75,6 +75,10 @@ describe( 'getBorgesStyleKey', () => {
 		).toBe( 'mla-9' );
 		expect( getBorgesStyleKey( 'ieee' ) ).toBe( 'ieee' );
 		expect( getBorgesStyleKey( 'american-medical-association' ) ).toBe(
+			'ama-11'
+		);
+		expect( getBorgesStyleKey( 'nature' ) ).toBe( 'nature' );
+		expect( getBorgesStyleKey( 'bluebook-law-review' ) ).toBe(
 			'chicago-notes-bibliography'
 		);
 		expect( getBorgesStyleKey( undefined ) ).toBe(

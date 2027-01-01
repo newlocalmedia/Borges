@@ -162,19 +162,19 @@
 		}
 	],
 	"features": [
-		"<strong>Citation Style</strong> (block sidebar): nine styles, Chicago Notes-Bibliography and Author-Date, APA 7, MLA 9, Harvard, IEEE, Vancouver, OSCOLA, and ABNT. Section 3 has an example of each. Switching reformats the generated text and keeps your manual edits.",
+		"<strong>Citation Style</strong> (block sidebar): eleven styles, Chicago Notes-Bibliography and Author-Date, APA 7, MLA 9, Harvard, IEEE, Vancouver, AMA 11, Nature, OSCOLA, and ABNT (AMA and Nature need Borges 1.27.0 or later). Section 3 has an example of each. Switching reformats the generated text and keeps your manual edits.",
 		"<strong>Heading</strong>: type the heading in the block, and choose its level in the sidebar: H2 (where a new block starts) to H6, or <em>Paragraph</em> for styled text that stays out of the page outline. the <em>Align heading</em> menu in the block toolbar (the sidebar's <em>Heading Alignment</em> in Borges 1.20.0) centers it, as APA, MLA, Chicago, and ABNT ask, or sets it to the start of the line; the Vancouver example in section 3 uses Start. Leave it empty for no heading.",
 		"<strong>Edit fields</strong>: click any citation to correct its authors, title, year, DOI, and other fields; only the fields you change are saved. The pencil edits the displayed text instead, and <em>Reset edits</em> restores the generated text.",
 		"<strong>Manual Entry</strong>: next to <em>Paste / Import</em>, add a citation field by field when there is nothing to paste. Paste a link on its own, such as <code>https://clinicalgenome.org/site/assets/files/3635/clingen_vcep_protocol_version_11_november2023-1.pdf</code>, and Manual Entry opens with the link filled in, ready for its title: a link alone has no title, author, or date to cite.",
 		"<strong>Duplicates</strong>: paste a DOI that is already in the list; it is skipped, not added twice. Works that only share a title are not duplicates: the CSL-JSON samples in section 2 have NINDS’s and MedlinePlus’s pages on restless legs syndrome, and both are added, since their authors and URLs differ (Borges 1.24.2 or later; earlier versions skipped the second).",
-		"<strong>Order</strong>: notes and author-date styles sort alphabetically. Numeric styles (IEEE, Vancouver) keep your order; use <em>Move citation up/down</em>.",
+		"<strong>Order</strong>: notes and author-date styles sort alphabetically. Numeric styles (IEEE, Vancouver, AMA 11, Nature) keep your order; use <em>Move citation up/down</em>.",
 		"<strong>Confirmations</strong>: scroll down the list and move, copy, or edit an entry. “Moved … to position 2 of 5.” and the like appear at the bottom of the editor, like WordPress’s own “Post updated.”, and the list stays put when they go. Warnings that need reading, such as a skipped duplicate, stay next to the add form until you close them. Needs Borges 1.23.0 or later.",
 		"<strong>Exports</strong> (block toolbar): copy the bibliography as text, or download BibTeX, BibLaTeX, RIS, or CSL-JSON.",
 		"<strong>Per-entry Cite / Export</strong> (sidebar, off by default): gives readers copy and download links under each entry on the published page. The Chicago Notes-Bibliography example in section 3 has it on.",
 		"<strong>Repeated authors</strong> (sidebar, for MLA, OSCOLA, Chicago, and ABNT): MLA’s three hyphens and OSCOLA’s double em dash can give way to the names written out, and Chicago and ABNT can bring back their older marks, the 3-em dash and the underscore line. Section 3’s Chicago Notes-Bibliography and ABNT examples use them.",
 		"<strong>Machine-readable output</strong> (sidebar): JSON-LD for search engines (on by default), COinS for Zotero, and embedded CSL-JSON. The examples in section 3 show each on and off.",
 		"<strong>Block settings</strong>: like other blocks, a bibliography takes an HTML anchor and extra CSS classes (<em>Advanced</em>), a font size, and top and bottom margin and padding.",
-		"<strong>Hanging indent</strong>: entries hang 2em, or 2.75em in IEEE and Vancouver, and links in an entry stay in place even when a theme makes links inline-block. To change the depth, add <code>.wp-block-bibliography-builder-bibliography { --bibliography-builder-hang: 0.5in; }</code> in <em>Appearance &gt; Editor &gt; Styles &gt; Additional CSS</em>; the editor and the published page both follow it. Needs Borges 1.25.0 or later.",
+		"<strong>Hanging indent</strong>: entries hang 2em, or 2.75em in the numbered styles, and links in an entry stay in place even when a theme makes links inline-block. To change the depth, add <code>.wp-block-bibliography-builder-bibliography { --bibliography-builder-hang: 0.5in; }</code> in <em>Appearance &gt; Editor &gt; Styles &gt; Additional CSS</em>; the editor and the published page both follow it. Needs Borges 1.25.0 or later.",
 		"<strong>Front end</strong>: use <em>View Post</em> to see the published bibliography, then open <a href=\"/wp-json/bibliography/v1/posts/1/bibliographies\">its read-only REST data</a>."
 	],
 	"examples": [
@@ -656,6 +656,121 @@
 					"DOI": "10.1038/s41586-021-03819-2",
 					"PMID": "34265844",
 					"issued": { "date-parts": [[2021, 8]] }
+				}
+			]
+		},
+		{
+			"title": "AMA 11: medical references",
+			"description": "The AMA Manual of Style, 11th edition, as JAMA and many medical journals use it. Numbered entries with NLM journal abbreviations without periods (“N Engl J Med”), initials without periods, and seven or more authors cut to the first three and “et al.”; an article title in sentence case, while the book keeps its capitals; a DOI as <code>doi:</code> with no final period, and an article number (“e124”) in place of pages. The NEJM title protects “Covid-19” from sentence case, as a reference manager’s case protection does. <strong>Settings:</strong> COinS on for Zotero, beside the default JSON-LD; heading <em>References</em> at level H4. Needs Borges 1.27.0 or later.",
+			"attributes": {
+				"bibliographyId": "demo-ama",
+				"citationStyle": "ama-11",
+				"headingText": "References",
+				"headingLevel": 4,
+				"outputJsonLd": true,
+				"outputCoins": true,
+				"outputCslJson": false,
+				"outputCiteExport": false
+			},
+			"citations": [
+				{
+					"type": "article-journal",
+					"title": "Safety and Efficacy of the BNT162b2 mRNA <span class=\"nocase\">Covid-19</span> Vaccine",
+					"author": [
+						{ "family": "Polack", "given": "Fernando P." },
+						{ "family": "Thomas", "given": "Stephen J." },
+						{ "family": "Kitchin", "given": "Nicholas" },
+						{ "family": "Absalon", "given": "Judith" },
+						{ "family": "Gurtman", "given": "Alejandra" },
+						{ "family": "Lockhart", "given": "Stephen" },
+						{ "family": "Perez", "given": "John L." }
+					],
+					"container-title": "New England Journal of Medicine",
+					"container-title-short": "N. Engl. J. Med.",
+					"volume": "383",
+					"issue": "27",
+					"page": "2603-2615",
+					"DOI": "10.1056/NEJMoa2034577",
+					"issued": { "date-parts": [[2020, 12, 31]] }
+				},
+				{
+					"type": "article-journal",
+					"title": "Why Most Published Research Findings Are False",
+					"author": [{ "family": "Ioannidis", "given": "John P. A." }],
+					"container-title": "PLoS Medicine",
+					"container-title-short": "PLoS Med.",
+					"volume": "2",
+					"issue": "8",
+					"page": "e124",
+					"DOI": "10.1371/journal.pmed.0020124",
+					"issued": { "date-parts": [[2005, 8]] }
+				},
+				{
+					"type": "book",
+					"title": "AMA Manual of Style: A Guide for Authors and Editors",
+					"author": [{ "literal": "JAMA Network Editors" }],
+					"edition": "11",
+					"publisher": "Oxford University Press",
+					"publisher-place": "New York",
+					"issued": { "date-parts": [[2020]] }
+				}
+			]
+		},
+		{
+			"title": "Nature: natural-science references",
+			"description": "Nature’s formatting guide, as Nature and many Springer Nature journals use it. Numbered entries; authors as “Watson, J. D. &amp; Crick, F. H. C.”, with six or more cut to the first and “et al.”; an article title in sentence case, then the abbreviated journal in italics, the volume, the full page range, and the year in parentheses (Nature sets the volume in bold, which Borges leaves in the body weight); a book with its publisher, city, and year in parentheses. <strong>Settings:</strong> the default output (JSON-LD only); heading <em>References</em> at level H4. Needs Borges 1.27.0 or later.",
+			"attributes": {
+				"bibliographyId": "demo-nature",
+				"citationStyle": "nature",
+				"headingText": "References",
+				"headingLevel": 4,
+				"outputJsonLd": true,
+				"outputCoins": false,
+				"outputCslJson": false,
+				"outputCiteExport": false
+			},
+			"citations": [
+				{
+					"type": "article-journal",
+					"title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+					"author": [
+						{ "family": "Watson", "given": "J. D." },
+						{ "family": "Crick", "given": "F. H. C." }
+					],
+					"container-title": "Nature",
+					"container-title-short": "Nature",
+					"volume": "171",
+					"issue": "4356",
+					"page": "737-738",
+					"DOI": "10.1038/171737a0",
+					"issued": { "date-parts": [[1953, 4, 25]] }
+				},
+				{
+					"type": "article-journal",
+					"title": "Highly Accurate Protein Structure Prediction with AlphaFold",
+					"author": [
+						{ "family": "Jumper", "given": "John" },
+						{ "family": "Evans", "given": "Richard" },
+						{ "family": "Pritzel", "given": "Alexander" },
+						{ "family": "Green", "given": "Tim" },
+						{ "family": "Figurnov", "given": "Michael" },
+						{ "family": "Ronneberger", "given": "Olaf" }
+					],
+					"container-title": "Nature",
+					"container-title-short": "Nature",
+					"volume": "596",
+					"issue": "7873",
+					"page": "583-589",
+					"DOI": "10.1038/s41586-021-03819-2",
+					"issued": { "date-parts": [[2021, 8]] }
+				},
+				{
+					"type": "book",
+					"title": "On the Origin of Species by Means of Natural Selection",
+					"author": [{ "family": "Darwin", "given": "Charles" }],
+					"publisher": "John Murray",
+					"publisher-place": "London",
+					"issued": { "date-parts": [[1859]] }
 				}
 			]
 		},

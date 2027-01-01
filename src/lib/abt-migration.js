@@ -60,6 +60,8 @@ const STYLE_PREFIXES = [
 	[ 'harvard', 'harvard' ],
 	[ 'ieee', 'ieee' ],
 	[ 'vancouver', 'vancouver' ],
+	[ 'american-medical-association', 'ama-11' ],
+	[ 'nature', 'nature' ],
 	[ 'oscola', 'oscola' ],
 	[ 'associacao-brasileira-de-normas-tecnicas', 'abnt' ],
 ];

@@ -411,15 +411,9 @@ Planned next:
     justifies it
 -   consider a SQLite lane if a concrete compatibility risk appears
 
-Under consideration: **raising the PHP floor from 7.4 to 8.x.** Research
-first; no decision. See the pending todo
-`2026-10-14-research-php-8x-floor.md` for the brief and the first findings.
-In short, the 2026-10-14 check found almost no gain: no PHP 8 syntax would
-simplify the current code, and only one helper exists because of 7.4.
-WordPress core still supports 7.4. Revisit when core raises its own minimum
-or 7.4 falls below about 5% of WordPress.org installs; if the floor is
-raised, go straight to 8.1. Meanwhile, the refactor memo's Phase D (Psalm
-tightening) gets most of the maintainability benefit with nobody left behind.
+**PHP floor: done.** 1.22.0 raised the minimum from PHP 7.4 to 8.1 (#305);
+the runtime matrix tests PHP 8.1 through 8.5. The research is in the completed
+todo `2026-10-14-research-php-8x-floor.md`.
 
 ## WordPress.org launch status
 
@@ -471,7 +465,14 @@ valid. Still to do by hand:
 -   **Formatter notice.** In the editor, no "Formatter unavailable" notice
     while switching among three styles.
 
-## Immediate next-task priorities (2026-10-29, after 1.17.0)
+## Immediate next-task priorities (2026-10-29, after 1.17.0; updated 2027-01-01)
+
+**Status on 2027-01-01, after 1.26.0:** items 2.1 and 2.2 shipped in 1.18.0,
+and item 3 is finished (#231 closed). Nature and AMA (item 2.3) is built
+(#376, for 1.27.0). Note citations PR 4
+([#243](https://github.com/newlocalmedia/Borges/issues/243)), which brings note
+citations to the read model, validate, the write routes, bulk, and WP-CLI, runs
+alongside it; see "Note and footnote mode" below.
 
 Epic-OSCOLA shipped in 1.17.0 (#220), with the markup-value fixes from the
 same round (#223, #225, #227); OSCOLA 5 §1.7's repeated-author dash and
@@ -488,7 +489,7 @@ Chicago author-date 1%.
       catalog, Internet Archive, Abilities)
 2. **Style conformance for the most-used styles**, in this order:
     1. **Journal abbreviations for IEEE and Vancouver** (both manuals require
-       them; about 19% of use). **Built 2026-10-29**: the record's
+       them; about 19% of use). **Shipped in 1.18.0.** Built 2026-10-29: the record's
        `container-title-short` when it has one, the full title otherwise.
        Follow-ups done 2026-11-02 (#249): RIS `J2` in the per-entry export
        and the RIS download (behind a 1.18.0 deprecation), and a Playground
@@ -496,7 +497,7 @@ Chicago author-date 1%.
        `container-title-short`.
     2. **APA sentence case** for article, chapter, and book titles (56% of
        use; Vancouver and IEEE need it too). **Built 2026-10-29**, as the
-       owner chose: the formatter converts a copy of the title
+       owner chose (**shipped in 1.18.0**): the formatter converts a copy of the title
        (`includes/sentence-case.php`), the stored title never changes, and a
        per-entry "Keep title capitalization as entered" checkbox covers the
        proper nouns the heuristic cannot see. Harvard joined on 2026-11-02
@@ -506,9 +507,11 @@ Chicago author-date 1%.
        rule for English ones; NBR 6023's own text is still to be checked.
        Follow-up if users ask: a way to protect one word rather than the
        whole title.
-    3. **Nature and AMA**, the most-used styles Borges does not ship. Written
+    3. **Nature and AMA**, the most-used styles Borges did not ship. Written
        from their manuals, as the other styles were; AMA is close to
-       Vancouver.
+       Vancouver. **Built 2027-01-01** as `nature` and `ama-11`
+       (`docs/csl-styles.md`); Nature's bold volume is not applied, since
+       the block saves plain text.
     4. **Smaller manual gaps found on 2026-10-29** by reading the goldens
        against the manuals: Chicago and MLA print page ranges in full
        ("301–322", where CMOS 9.64 and MLA 9 abbreviate to "301–22"; needs a
@@ -532,9 +535,11 @@ Chicago author-date 1%.
    import chunk, never on the front end. Scoped in
    `docs/planning/free-text-styles-plan.md`, which adds a Phase 0 first: the
    parser misreads labelled IEEE and ABNT articles as books today, and drops
-   the confidence it computes. Phases 0 (#267) and 1 (#274) are merged and
-   Phase 2 (IEEE and Vancouver) is built; that is the stop-or-go point, and
-   ABNT and OSCOLA wait for demand
+   the confidence it computes. **Done.** Phases 0 to 2 (#267, #274, #276:
+   the style hint, Harvard, IEEE, and Vancouver) shipped in 1.20.0, and
+   Phases 3 and 4 (#320: ABNT, and OSCOLA secondary sources) in 1.23.0. #231
+   was closed on 2027-01-01. OSCOLA cases, legislation, and treaties are still
+   declined; they would be a new issue, opened only if users ask
 4. **Decide whether the write routes should ever be on by default.** The
    Phase 05 memo left this open; today they need the
    `bibliography_builder_enable_write_routes` filter
@@ -572,14 +577,14 @@ longer waiting for a user to ask:
     citations, and a server-side Update citations), then insert.
 
 The readme now also answers "I used Academic Blogger's Toolkit. Can Borges
-replace it?" A converter for that plugin's stored citations stays
-unscheduled until someone brings a sample site.
+replace it?" The converter for that plugin's stored citations shipped in
+1.26.0 (#363); migrating from WP Munich's Citations is follow-up #361.
 
 Still parked: Papers, RefWorks, and BibDesk exports once samples exist, a
 URL resolver, Option B child blocks, the remaining "Evaluate"
-identifiers (ISSN, ORCID enrichment), niche media identifiers, the PHP 8.x
-floor (todo `2026-10-14-research-php-8x-floor.md`), and the Secrets API key
-lookup.
+identifiers (ISSN, ORCID enrichment), niche media identifiers, and the
+Secrets API key lookup. The PHP 8.x floor is no longer parked: 1.22.0 raised
+it to PHP 8.1 (#305).
 
 ## Code quality backlog
 

@@ -231,7 +231,9 @@ final class StyleDataTest extends TestCase {
 	/**
 	 * `pageLabel` (src/lib/citation-locator.js, #349) marks the styles whose
 	 * in-text page locators read "p. 12" rather than "12": APA 7, Harvard,
-	 * ABNT, IEEE, and Vancouver. Chicago, MLA 9, and OSCOLA print bare pages.
+	 * ABNT, and the numeric styles (IEEE, Vancouver, AMA 11, Nature), where a
+	 * bare page in "[3, 12]" would read as a second reference number.
+	 * Chicago, MLA 9, and OSCOLA print bare pages.
 	 */
 	public function test_page_label_is_well_formed() {
 		$on = array();
@@ -245,7 +247,7 @@ final class StyleDataTest extends TestCase {
 			$on[] = $key;
 		}
 
-		$this->assertSame( array( 'apa-7', 'harvard', 'ieee', 'vancouver', 'abnt' ), $on );
+		$this->assertSame( array( 'apa-7', 'harvard', 'ieee', 'vancouver', 'ama-11', 'nature', 'abnt' ), $on );
 	}
 
 	/**
@@ -279,11 +281,11 @@ final class StyleDataTest extends TestCase {
 			$on[] = $key;
 
 			$this->assertSame( array( 'scope', 'subtitle' ), array_keys( $style['sentenceCase'] ), $key );
-			$this->assertContains( $style['sentenceCase']['scope'], array( 'works', 'parts' ), $key );
+			$this->assertContains( $style['sentenceCase']['scope'], array( 'works', 'parts', 'articles' ), $key );
 			$this->assertContains( $style['sentenceCase']['subtitle'], array( 'capitalize', 'lowercase' ), $key );
 		}
 
-		$this->assertSame( array( 'apa-7', 'harvard', 'ieee', 'vancouver' ), $on );
+		$this->assertSame( array( 'apa-7', 'harvard', 'ieee', 'vancouver', 'ama-11', 'nature' ), $on );
 	}
 
 	/**

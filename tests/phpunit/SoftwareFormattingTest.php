@@ -31,12 +31,14 @@ final class SoftwareFormattingTest extends TestCase {
 	 */
 	private const ACCESSED = array(
 		'abnt'                       => '24 nov. 2026',
+		'ama-11'                     => 'November 24, 2026',
 		'apa-7'                      => 'November 24, 2026',
 		'chicago-author-date'        => 'November 24, 2026',
 		'chicago-notes-bibliography' => 'November 24, 2026',
 		'harvard'                    => '24 November 2026',
 		'ieee'                       => 'Nov. 24, 2026',
 		'mla-9'                      => '24 Nov. 2026',
+		'nature'                     => '24 November 2026',
 		'oscola'                     => '24 November 2026',
 		'vancouver'                  => '2026 Nov 24',
 	);

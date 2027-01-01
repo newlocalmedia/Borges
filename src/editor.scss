@@ -141,7 +141,9 @@
 		white-space: nowrap;
 	}
 
-	.bibliography-builder-list-vancouver > .bibliography-builder-entry::before {
+	.bibliography-builder-list-vancouver > .bibliography-builder-entry::before,
+	.bibliography-builder-list-ama-11 > .bibliography-builder-entry::before,
+	.bibliography-builder-list-nature > .bibliography-builder-entry::before {
 		content: counter(bibliography-item) ". ";
 	}
 

@@ -19,7 +19,7 @@
  * - `author-date` (Chicago author-date, APA, Harvard, ABNT): "(Family Year,
  *   locator)". MLA, an author-date style with no year, gives "(Family
  *   locator)".
- * - `numeric` (IEEE, Vancouver): "[n]" or "[n, locator]", where n is the
+ * - `numeric` (IEEE, Vancouver, AMA 11, Nature): "[n]" or "[n, locator]", where n is the
  *   entry's position in its list.
  *
  * Names: one author gives "Family", two give "A and B", three or more give

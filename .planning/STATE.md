@@ -1,6 +1,6 @@
 # Project State
 
-_Last reviewed: 2026-12-20._
+_Last reviewed: 2027-01-01._
 
 ## Current Focus
 
@@ -8,7 +8,25 @@ _Last reviewed: 2026-12-20._
    agree across the plugin header, `package.json`, `block.json`, and
    `readme.txt` (`Stable tag: 1.26.0`, `Tested up to: 7.2`). Treat the live
    WordPress.org plugin page as canonical for the publicly available version.
-1. **1.16.0** imports RIS, prints BC dates and years before 1000, adds
+1. **1.26.0** converts Academic Blogger's Toolkit posts, asks once for a
+   WordPress.org review, and gives a neutral citation's year once (#362,
+   #363, #365). **1.25.0** keeps works that only share a title apart when
+   deduplicating, keeps entry links in place under inline-block themes, and
+   keeps cited social posts as `CreativeWork` (#355, #356, #358).
+   **1.24.1** prints page locators in each style's form, sets OSCOLA journal
+   names in roman, and ships `uninstall.php` again (#344–#352). **1.24.0**
+   adds Cite in a footnote for Chicago Notes-Bibliography and OSCOLA, with
+   full note forms from `/format`, OSCOLA's own short form, and the Jetpack
+   Search cleanup; tested up to WordPress 7.2 (#317, #326, #328, #337, #338,
+   #342). **1.23.0** and **1.23.1** read pasted ABNT and OSCOLA citations,
+   resolve DataCite DOIs, set annotations apart, and fix an initials-paste
+   freeze (#314–#330). **1.22.0** requires PHP 8.1 and ships the Folio
+   WordPress.org art and the end-user readme (#298, #303, #305). **1.17.0** through
+   **1.21.0** add OSCOLA tables and repeated authors, sentence case and journal
+   abbreviations, in-text and margin citations, annotated bibliographies,
+   microformats, Harvard/IEEE/Vancouver free-text paste, the Repeated authors
+   setting, and Storybook (from #220; see `CHANGELOG.md`).
+   **1.16.0** imports RIS, prints BC dates and years before 1000, adds
    JSON-LD containers and full COinS author lists at render time, sorts a
    single author first in notes styles and skips Portuguese leading articles
    in ABNT, fixes the import quirks the real reference-manager corpus found,
@@ -77,18 +95,33 @@ _Last reviewed: 2026-12-20._
 
 ## Current Priority Order
 
-See "Immediate next-task priorities (2026-10-28)" in `ROADMAP.md` for the full
-ordering, confirmed by the owner on 2026-10-28 (Epic-OSCOLA is next). In short:
+See "Immediate next-task priorities" in `ROADMAP.md` for the full ordering
+(set by the owner on 2026-10-29, updated 2027-01-01). In short:
 
 1. **CI, runtime, and Playground hygiene** (standing)
-2. **Epic-OSCOLA grouped bibliographies** (large; needs a `save()` deprecation)
-3. **Decide whether the write routes should ever be on by default**
-4. **Remaining WP-CLI commands**: `preview` and per-citation writes
-5. **Phase 06 CI optimization**: measure first
-6. **First-wave official language packs**
+2. **Nature and AMA styles** (built in #376 for 1.27.0), then the smaller
+   manual gaps and an independent check of the goldens
+3. **Note citations PR 4** (#243): the read model, validate, write routes,
+   bulk, and WP-CLI learn note citations; then `borges/insert-citation`
+4. **Decide whether the write routes should ever be on by default**
+5. **Remaining WP-CLI commands**: `preview` and per-citation writes
+6. **Phase 06 CI optimization**: measure first
+7. **First-wave official language packs**
 
 ## Last Activity
 
+- 2027-01-01: The released-version Playground demo installs from WordPress.org,
+  not through the CORS proxy (#373, #374).
+- 2026-12-20: Released 1.26.0 (#362, #363, #365).
+- 2026-12-17: Released 1.25.0 (#355, #356, #358).
+- 2026-12-09: Released 1.24.1 (#344–#352).
+- 2026-12-08: Released 1.24.0 (#317–#342).
+- 2026-11-30: Released 1.23.0 and 1.23.1 (#314–#330).
+- 2026-11-29: Released 1.22.0 (PHP 8.1 floor, #305).
+- 2026-11-09: Released 1.19.1, 1.20.0, and 1.21.0.
+- 2026-11-06: Released 1.19.0 (in-text citations, annotations, microformats).
+- 2026-11-01: Released 1.18.0 (sentence case, journal abbreviations).
+- 2026-10-28: Released 1.17.0 (Epic-OSCOLA, #220).
 - 2026-10-28: Released 1.16.0 (#194–#218).
 - 2026-10-25: Released 1.15.0 (#188–#191).
 - 2026-10-23: Released 1.14.0 (#183–#185).
@@ -136,10 +169,12 @@ ordering, confirmed by the owner on 2026-10-28 (Epic-OSCOLA is next). In short:
 
 ## Pending Todos
 
-Two in `.planning/todos/pending/`:
+One in `.planning/todos/pending/`:
 
 - Coordinate first-wave language packs (2026-06-14).
-- Research raising the PHP floor from 7.4 to 8.x (2026-10-14).
+
+The PHP floor todo (2026-10-14) is completed: 1.22.0 raised the floor to
+PHP 8.1 (#305).
 
 The reference-manager exports todo (2026-06-23) is completed: real Zotero and
 Mendeley exports are in the corpus and RIS import shipped in 1.16.0.
@@ -150,7 +185,7 @@ Phase B split shipped in 1.12.0.
 ## Roadmap Alignment
 
 Shipped lines: 1.3.x (`v1.3.0`–`v1.3.4`), 1.4.x (`v1.4.0`–`v1.4.2`), 1.5.x
-(`v1.5.0`, `v1.5.1`), and 1.6.0 through 1.16.0. Phases 04 (Cite/Export) and 07
+(`v1.5.0`, `v1.5.1`), and 1.6.0 through 1.26.0. Phases 04 (Cite/Export) and 07
 (embedded identifiers) are shipped and archived. Phase 05 is complete: its read-only
 Abilities cut shipped in 1.6.0, M0–M3 in 1.7.0, the write abilities (M5) in
 1.12.0, and the bulk routes (M4) in 1.15.0. Phase 06 is an unplanned sketch. Future

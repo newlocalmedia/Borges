@@ -43,12 +43,14 @@ final class ReviewFormattingTest extends TestCase {
 	 */
 	private const REVIEWED_WORK = array(
 		'abnt'                       => 'Resenha da obra de: GABRIEL, Mary. Madonna: A Rebel Life.',
+		'ama-11'                     => 'Review of Madonna: A Rebel Life, by Gabriel M.',
 		'apa-7'                      => '[Review of the book Madonna: A rebel life, by M. Gabriel]',
 		'chicago-author-date'        => 'Review of Madonna: A Rebel Life, by Mary Gabriel.',
 		'chicago-notes-bibliography' => 'Review of Madonna: A Rebel Life, by Mary Gabriel.',
 		'harvard'                    => 'review of Madonna: a rebel life, by M. Gabriel,',
 		'ieee'                       => 'review of Madonna: A Rebel Life, by M. Gabriel,',
 		'mla-9'                      => 'Review of Madonna: A Rebel Life, by Mary Gabriel.',
+		'nature'                     => 'Review of Madonna: A Rebel Life, by Gabriel, M.',
 		'oscola'                     => '(review of Madonna: A Rebel Life, by Mary Gabriel)',
 		'vancouver'                  => '[review of Madonna: a rebel life, by Gabriel M]',
 	);
@@ -58,12 +60,14 @@ final class ReviewFormattingTest extends TestCase {
 	 */
 	private const NEWSPAPER_DATE = array(
 		'abnt'                       => '8 out. 2023',
+		'ama-11'                     => 'October 8, 2023',
 		'apa-7'                      => '(2023, October 8)',
 		'chicago-author-date'        => 'October 8, 2023',
 		'chicago-notes-bibliography' => 'October 8, 2023',
 		'harvard'                    => '8 October',
 		'ieee'                       => 'Oct. 8, 2023',
 		'mla-9'                      => '8 Oct. 2023',
+		'nature'                     => '(8 October 2023)',
 		'oscola'                     => '(8 October 2023)',
 		'vancouver'                  => '2023 Oct 8',
 	);

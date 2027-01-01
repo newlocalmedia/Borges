@@ -271,6 +271,8 @@ describe( 'save', () => {
 			'harvard',
 			'ieee',
 			'vancouver',
+			'ama-11',
+			'nature',
 			'oscola',
 			'abnt',
 		] );

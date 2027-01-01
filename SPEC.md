@@ -432,7 +432,7 @@ Bibliographies use a **hanging indent**: each entry's first line starts at the m
 }
 ```
 
-Numbered lists (IEEE, Vancouver) hang by the width of the number column: the number is an inline-block `::before` that width wide, so the first line's text lines up with the wrapped lines.
+Numbered lists (IEEE, Vancouver, AMA 11, Nature) hang by the width of the number column: the number is an inline-block `::before` that width wide, so the first line's text lines up with the wrapped lines.
 
 -   **`--bibliography-builder-hang`** sets the hang depth for every style. The block never sets it, so a theme can set it on the block, on `body`, or on `:root`. Unset, unordered lists hang 2em and numbered lists 2.75em. The editor's unordered list reads it too; its numbered list keeps its own number column.
 -   **Descendants of the entry text reset `text-indent` to 0.** `text-indent` is inherited, and an inline-block element applies it to its own first line, so a theme that makes links inline-block would otherwise pull a link's text back over the words before it. Inline elements ignore `text-indent`, so the reset changes nothing else.
@@ -476,7 +476,7 @@ Built in the editor from the entry's CSL-JSON, by the bibliography's style famil
 | `notes` | Chicago Notes-Bibliography | Chicago short note: `Family, Short Title, 12`. Book-like types (book, report, dataset, software, map, and similar) italicize the title; articles, chapters, theses, web pages, and the rest put it in quotation marks, with the comma inside: `Family, "Short Title," 12`. |
 | `notes`, with `shortForm: "oscola"` | OSCOLA | OSCOLA 5's short form (since 1.24.0): `Family 12`, the pinpoint after a space with no comma, and a leading "p." or "pp." dropped. Names: "A and B", "A, B and C", more than three "A and others". A case is cited by its short title (CSL `title-short`, else its full name) in italics, `*Donoghue* 580`; an Act, statutory instrument, bill, or treaty by its title in roman, with the year from `issued` added to an Act or instrument whose title has none and a comma before the pinpoint, `Human Rights Act 1998, s 6`. Other works with no names lead with the short title, italic for book-like types, else in single quotation marks. In a later footnote (note citations, #243) the number of the first note follows the name, `Hart (n 1) 135`, except for legislation and treaties. Before 1.24.0, OSCOLA got the Chicago short note. |
 | `author-date` | Chicago Author-Date, APA 7, Harvard, ABNT, MLA 9 | `(Family Year, 12)`; MLA leaves out the year: `(Family 12)`. |
-| `numeric` | IEEE, Vancouver | `[n]` or `[n, 12]`, where n is the entry's position in its list, in `save()` order. |
+| `numeric` | IEEE, Vancouver, AMA 11, Nature | `[n]` or `[n, 12]`, where n is the entry's position in its list, in `save()` order. |
 
 -   **Names:** authors, else editors; the family name with any non-dropping particle ("van Gogh"), or an organization's literal name. One name gives "A", two "A and B", three or more "A et al." (Chicago 18th ed.); OSCOLA joins them its own way (above).
 -   **Short title:** CSL `title-short`, else the title up to the first colon. With no names, the short title stands in for them; with no year, "n.d.".

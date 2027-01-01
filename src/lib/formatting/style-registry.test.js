@@ -63,6 +63,14 @@ describe( 'style registry', () => {
 				value: 'vancouver',
 			},
 			{
+				label: 'AMA 11',
+				value: 'ama-11',
+			},
+			{
+				label: 'Nature',
+				value: 'nature',
+			},
+			{
 				label: 'OSCOLA',
 				value: 'oscola',
 			},

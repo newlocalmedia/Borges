@@ -371,4 +371,92 @@ final class NoteCitationsTest extends TestCase {
 		$this->assertStringContainsString( 'Hart (n 1) 140', self::notes()['fn-2'] );
 		$this->assertSame( bibliography_builder_post_etag( get_post( self::POST_ID ) ), $result['etag'] );
 	}
+
+	public function test_repoint_moves_only_mapped_citation_links(): void {
+		$html = '<a href="#ref-a">plain</a> <a class="bibliography-builder-citation h-cite" href="#ref-b" data-bibliography-ref="b">B</a> <a class="bibliography-builder-citation h-cite" href="#ref-c" data-bibliography-ref="c">C</a>';
+
+		$this->assertSame(
+			'<a href="#ref-a">plain</a> <a class="bibliography-builder-citation h-cite" href="#ref-a" data-bibliography-ref="a">B</a> <a class="bibliography-builder-citation h-cite" href="#ref-c" data-bibliography-ref="c">C</a>',
+			bibliography_builder_repoint_citation_links( $html, array( 'b' => 'a' ) )
+		);
+		$this->assertSame( $html, bibliography_builder_repoint_citation_links( $html, array() ) );
+	}
+
+	public function test_bulk_deduplicate_points_note_and_text_citations_at_the_kept_copy(): void {
+		if ( ! bibliography_builder_can_render_save_markup() || ! class_exists( '\\Seboettg\\CiteProc\\CiteProc' ) ) {
+			$this->markTestSkipped( 'intl and citeproc-php are required.' );
+		}
+
+		$hart  = array(
+			'type'      => 'book',
+			'title'     => 'The Concept of Law',
+			'author'    => array(
+				array(
+					'family' => 'Hart',
+					'given'  => 'H. L. A.',
+				),
+			),
+			'publisher' => 'Clarendon Press',
+			'issued'    => array( 'date-parts' => array( array( 1961 ) ) ),
+		);
+		$attrs = array(
+			'bibliographyId' => 'notes',
+			'citationStyle'  => 'chicago-notes-bibliography',
+			'citations'      => array(
+				array(
+					'id'            => 'hart',
+					'csl'           => $hart,
+					'formattedText' => 'Hart, H. L. A. The Concept of Law. Clarendon Press, 1961.',
+				),
+				array(
+					'id'            => 'hart-copy',
+					'csl'           => $hart,
+					'formattedText' => 'Hart, H. L. A. The Concept of Law. Clarendon Press, 1961.',
+				),
+			),
+		);
+		$link    = static fn( $ref, $locator ) => '<a class="bibliography-builder-citation h-cite" href="#ref-' . $ref . '" data-bibliography-ref="' . $ref . '" data-locator="' . $locator . '">';
+		$html    = bibliography_builder_render_save_markup( bibliography_builder_decode_save_attributes( wp_json_encode( $attrs ) ) );
+		$content = "<!-- wp:paragraph -->\n<p>One<sup data-fn=\"fn-1\" class=\"fn\"><a href=\"#fn-1\" id=\"fn-1-link\">1</a></sup> two<sup data-fn=\"fn-2\" class=\"fn\"><a href=\"#fn-2\" id=\"fn-2-link\">2</a></sup> " . $link( 'hart-copy', '9' ) . "(Hart 9)</a></p>\n<!-- /wp:paragraph -->\n\n"
+			. bibliography_builder_serialize_bibliography_block( $attrs, $html ) . "\n";
+
+		bibliography_builder_test_set_post( self::POST_ID, 'publish', $content );
+		bibliography_builder_test_set_parsed_blocks( $content, ( new WP_Block_Parser() )->parse( $content ) );
+		bibliography_builder_test_set_current_user( self::USER_ID );
+		bibliography_builder_test_grant_cap( self::USER_ID, 'edit_post', self::POST_ID );
+		bibliography_builder_test_grant_cap( self::USER_ID, 'edit_others_posts', 0 );
+		add_filter( 'bibliography_builder_enable_write_routes', '__return_true' );
+		update_post_meta(
+			self::POST_ID,
+			'footnotes',
+			wp_slash(
+				(string) wp_json_encode(
+					array(
+						array(
+							'id'      => 'fn-1',
+							'content' => $link( 'hart', '135' ) . 'Hart, <em>The Concept of Law</em>, 135</a>.',
+						),
+						array(
+							'id'      => 'fn-2',
+							'content' => 'As ' . $link( 'hart-copy', '140' ) . 'Hart, <em>The Concept of Law</em>, 140</a> says.',
+						),
+					),
+					JSON_UNESCAPED_SLASHES
+				)
+			)
+		);
+
+		$preview = bibliography_builder_bulk_deduplicate_post( self::POST_ID, true );
+		$result  = bibliography_builder_bulk_deduplicate_post( self::POST_ID, false, $preview['etag'] );
+
+		$this->assertSame( 'changed', $result['status'] );
+		$this->assertSame( 'hart', $result['bibliographies'][0]['changes']['removed'][0]['duplicateOf'] );
+		$this->assertSame( 0, $result['bibliographies'][0]['changes']['noteCitations']['missing'] );
+		$this->assertSame( 'As ' . $link( 'hart', '140' ) . 'Hart, <em>The Concept of Law</em>, 140</a> says.', self::notes()['fn-2'] );
+		$this->assertStringStartsWith( $link( 'hart', '135' ) . 'H. L. A. Hart, <em>The Concept of Law</em>', self::notes()['fn-1'] );
+
+		$saved = (string) get_post( self::POST_ID )->post_content;
+		$this->assertStringContainsString( $link( 'hart', '9' ) . '(Hart 9)</a>', $saved );
+		$this->assertStringNotContainsString( 'data-bibliography-ref="hart-copy"', $saved );
+	}
 }

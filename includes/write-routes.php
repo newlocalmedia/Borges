@@ -93,9 +93,11 @@ function bibliography_builder_post_etag( $post ) {
  * @param int    $post_id Post ID.
  * @param string $content Post content as it will be saved.
  * @param int[]  $indices Block indices of the bibliographies written.
+ * @param array  $repoint Old citation ID => new, for links to citations the
+ *                        write removed in favour of another copy.
  * @return array{meta: string|null, notes: array<int, array<string, int>>}
  */
-function bibliography_builder_write_note_changes( $post_id, $content, $indices ) {
+function bibliography_builder_write_note_changes( $post_id, $content, $indices, $repoint = array() ) {
 	/**
 	 * Filters whether a write to a bibliography also brings the citations in
 	 * the post's footnotes up to date (1.27.0). Only citations whose text
@@ -116,7 +118,8 @@ function bibliography_builder_write_note_changes( $post_id, $content, $indices )
 	return bibliography_builder_refresh_note_citations(
 		$content,
 		bibliography_builder_get_footnotes_meta( $post_id ),
-		$indices
+		$indices,
+		array( 'repoint' => $repoint )
 	);
 }
 

@@ -162,8 +162,10 @@ function bibliography_builder_bulk_error_data( WP_Error $error ) {
  *
  * @param int      $post_id Post ID.
  * @param callable $mutate  Called with each block's attributes (as plain
- *                          arrays) and its index; returns `{ attrs, changes }`,
- *                          null to leave that block as it is, or a WP_Error.
+ *                          arrays) and its index; returns `{ attrs, changes }`
+ *                          (plus an optional `repoint` map, old citation ID =>
+ *                          new, for the post's citation links), null to leave
+ *                          that block as it is, or a WP_Error.
  * @param bool     $dry_run Preview without saving.
  * @param string   $etag    The ETag the caller based the change on; needed to save.
  * @return array Result: `postId`, `status`, and `etag`, `bibliographies`, or `error`.
@@ -224,6 +226,7 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 
 	$updated        = $content;
 	$bibliographies = array();
+	$repoint        = array();
 
 	foreach ( $ranges as $index => $range ) {
 		// Splicing earlier blocks moves later ones but never changes their
@@ -257,6 +260,7 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 
 		$id               = $change['attrs']['bibliographyId'] ?? null;
 		$updated          = $splice;
+		$repoint          = array_merge( $repoint, $change['repoint'] ?? array() );
 		$bibliographies[] = array(
 			'index'          => $index,
 			'bibliographyId' => null === $id ? null : (string) $id,
@@ -264,7 +268,15 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 		);
 	}
 
-	$notes = bibliography_builder_write_note_changes( $post->ID, $updated, array_column( $bibliographies, 'index' ) );
+	// Links to a citation the change removed follow it to the copy it kept,
+	// in the post's text and in its notes.
+	$updated = bibliography_builder_repoint_citation_links( $updated, $repoint );
+	$notes   = bibliography_builder_write_note_changes(
+		$post->ID,
+		$updated,
+		array_column( $bibliographies, 'index' ),
+		$repoint
+	);
 
 	foreach ( $bibliographies as $position => $bibliography ) {
 		if ( isset( $notes['notes'][ $bibliography['index'] ] ) ) {
@@ -711,9 +723,18 @@ function bibliography_builder_bulk_deduplicate_post( $post_id, $dry_run, $etag =
 				? $citations
 				: bibliography_builder_sort_citations_for_save( $citations, $style );
 
+			$repoint = array();
+
+			foreach ( $split['removed'] as $removed ) {
+				if ( is_string( $removed['id'] ) && is_string( $removed['duplicateOf'] ) ) {
+					$repoint[ $removed['id'] ] = $removed['duplicateOf'];
+				}
+			}
+
 			return array(
 				'attrs'   => $attrs,
 				'changes' => array( 'removed' => $split['removed'] ),
+				'repoint' => $repoint,
 			);
 		},
 		$dry_run,

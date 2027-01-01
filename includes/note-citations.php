@@ -1669,6 +1669,48 @@ function bibliography_builder_get_footnotes_meta( $post_id ) {
 }
 
 /**
+ * Point citation links at other entries: each link whose
+ * `data-bibliography-ref` is a key of the map gets the mapped ID there and
+ * in its `#ref-…` href. Bulk deduplicate uses it to move links from a
+ * removed copy to the copy it keeps.
+ *
+ * @since 1.27.0
+ *
+ * @param string                $html HTML.
+ * @param array<string, string> $map  Old citation ID => new citation ID.
+ * @return string
+ */
+function bibliography_builder_repoint_citation_links( $html, $map ) {
+	if ( array() === $map ) {
+		return $html;
+	}
+
+	foreach ( array_reverse( bibliography_builder_find_citation_links( $html ) ) as $link ) {
+		if ( ! isset( $map[ $link['ref'] ] ) ) {
+			continue;
+		}
+
+		$escaped = bibliography_builder_note_escape_html_text( $map[ $link['ref'] ] );
+		$id      = str_replace( '"', '&quot;', $escaped );
+		$tag     = (string) preg_replace_callback(
+			'/\sdata-bibliography-ref\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+)/i',
+			static fn(): string => ' data-bibliography-ref="' . $id . '"',
+			$link['openTag'],
+			1
+		);
+		$tag     = (string) preg_replace_callback(
+			'/\shref\s*=\s*(?:"#ref-[^"]*"|\'#ref-[^\']*\'|#ref-[^\s"\'=<>`]+)/i',
+			static fn(): string => ' href="#ref-' . $id . '"',
+			$tag,
+			1
+		);
+		$html    = substr_replace( $html, $tag, $link['start'], strlen( $link['openTag'] ) );
+	}
+
+	return $html;
+}
+
+/**
  * Bring the generated note citations of some bibliographies up to date, for
  * content that is about to be saved. Each bibliography is planned in turn
  * over the notes the one before it left.
@@ -1676,7 +1718,9 @@ function bibliography_builder_get_footnotes_meta( $post_id ) {
  * @param string $content  Post content as it will be saved.
  * @param string $raw      The post's `footnotes` meta.
  * @param int[]  $indices  Block indices of the bibliographies to update.
- * @param array  $options  `renderer`, `includeReworded`.
+ * @param array  $options  `renderer`, `includeReworded`, and `repoint`
+ *                         (old citation ID => new), applied to every
+ *                         note's links before planning.
  * @return array{meta: string|null, notes: array<int, array<string, int>>} The
  *     new meta value (null when no note changes) and counts by block index.
  */
@@ -1697,6 +1741,16 @@ function bibliography_builder_refresh_note_citations( $content, $raw, $indices, 
 
 	$bibliographies = bibliography_builder_note_bibliographies_in_content( $content );
 	$changed        = false;
+	$repoint        = isset( $options['repoint'] ) && is_array( $options['repoint'] ) ? $options['repoint'] : array();
+
+	foreach ( $footnotes as $position => $note ) {
+		$moved = bibliography_builder_repoint_citation_links( $note['content'], $repoint );
+
+		if ( $moved !== $note['content'] ) {
+			$footnotes[ $position ]['content'] = $moved;
+			$changed                           = true;
+		}
+	}
 
 	foreach ( array_unique( array_map( 'intval', $indices ) ) as $index ) {
 		$plan = bibliography_builder_plan_note_citation_updates(

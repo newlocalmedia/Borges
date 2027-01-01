@@ -16,6 +16,12 @@
  *   await borgesWrite.reorder('demo-ieee', ['demo-ieee-3', 'demo-ieee-1', 'demo-ieee-2'], { commit: true })
  *   await borgesWrite.settings('demo-apa-7', { headingText: 'Sources', outputCoins: true }, { commit: true })
  *   await borgesWrite.reformat('demo-apa-7', 'mla-9', { commit: true })
+ *   await borgesWrite.cite('demo-apa-7', 'demo-apa-7-1', { anchor: 'some text in the post',
+ *       locator: '12' }, { commit: true })
+ *
+ * `cite` inserts a citation of one entry into the post's text, after (or
+ * `position: 'before'`, or `'wrap'`) the text given as `anchor`; for the
+ * notes styles it adds a footnote unless `placement: 'text'` is passed.
  *
  * `ref` is a block's bibliographyId or its zero-based index.
  */
@@ -124,6 +130,13 @@
 				`${ bibliography( ref ) }/reformat`,
 				'POST',
 				{ style },
+				options
+			),
+		cite: ( ref, id, body, options ) =>
+			write(
+				`${ citations( ref ) }/${ encodeURIComponent( id ) }/cite`,
+				'POST',
+				body,
 				options
 			),
 	};

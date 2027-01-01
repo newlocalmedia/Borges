@@ -496,6 +496,27 @@ function bibliography_builder_write_bibliography( WP_REST_Request $request, $mut
 		'bibliography' => bibliography_builder_write_record( $result['attrs'], $index ),
 	);
 
+	return bibliography_builder_write_respond( $request, $post, $etag, $dry_run, $body, $updated, $notes['meta'] );
+}
+
+/**
+ * Finish a write: answer a dry run with the change and the ETag, or check
+ * If-Match and save the content (and the `footnotes` meta, when it changed)
+ * in one wp_update_post() call.
+ *
+ * @since 1.27.0 Split from bibliography_builder_write_bibliography(), so the
+ *               insert-citation route saves the same way.
+ *
+ * @param WP_REST_Request $request REST request (for If-Match).
+ * @param WP_Post|object  $post    Post as read.
+ * @param string          $etag    The post's ETag as read.
+ * @param bool            $dry_run Whether to preview only.
+ * @param array           $body    Response body; `etag` is added.
+ * @param string          $content Post content to save.
+ * @param string|null     $meta    New `footnotes` meta, or null.
+ * @return WP_REST_Response|WP_Error
+ */
+function bibliography_builder_write_respond( $request, $post, $etag, $dry_run, $body, $content, $meta ) {
 	if ( $dry_run ) {
 		$body['etag'] = $etag;
 		$response     = rest_ensure_response( $body );
@@ -529,7 +550,7 @@ function bibliography_builder_write_bibliography( WP_REST_Request $request, $mut
 	}
 
 	$saved = wp_update_post(
-		bibliography_builder_write_post_fields( $post->ID, $updated, $notes['meta'] ),
+		bibliography_builder_write_post_fields( $post->ID, $content, $meta ),
 		true
 	);
 
@@ -1385,4 +1406,17 @@ function bibliography_builder_register_write_routes() {
 
 	// Cross-post bulk routes (includes/bulk-routes.php) share this opt-in.
 	bibliography_builder_register_bulk_routes();
+
+	// Insert a citation into the post's text (includes/insert-citation.php,
+	// 1.27.0). Registered last, so the earlier route indices are unchanged.
+	register_rest_route(
+		'bibliography/v1',
+		$base . '/(?P<citation_id>[^/\s]{1,128})/cite',
+		array(
+			'methods'             => 'POST',
+			'callback'            => 'bibliography_builder_rest_insert_citation',
+			'permission_callback' => 'bibliography_builder_rest_write_permissions_check',
+			'args'                => $args,
+		)
+	);
 }

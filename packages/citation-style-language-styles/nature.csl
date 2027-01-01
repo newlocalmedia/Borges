@@ -192,6 +192,10 @@
                       <if variable="page">
                         <text variable="page"/>
                       </if>
+                      <else-if variable="number">
+                        <!-- An article number in place of pages. -->
+                        <text variable="number"/>
+                      </else-if>
                       <else>
                         <text macro="link"/>
                       </else>

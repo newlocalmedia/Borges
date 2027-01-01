@@ -281,7 +281,7 @@ final class StyleDataTest extends TestCase {
 			$on[] = $key;
 
 			$this->assertSame( array( 'scope', 'subtitle' ), array_keys( $style['sentenceCase'] ), $key );
-			$this->assertContains( $style['sentenceCase']['scope'], array( 'works', 'parts' ), $key );
+			$this->assertContains( $style['sentenceCase']['scope'], array( 'works', 'parts', 'articles' ), $key );
 			$this->assertContains( $style['sentenceCase']['subtitle'], array( 'capitalize', 'lowercase' ), $key );
 		}
 

@@ -146,7 +146,7 @@
 			"locale": "en-US",
 			"inlineCitationMode": "numeric",
 			"headingPlaceholder": "References",
-			"sentenceCase": { "scope": "parts", "subtitle": "lowercase" }
+			"sentenceCase": { "scope": "articles", "subtitle": "lowercase" }
 		},
 		"nature": {
 			"label": "Nature",
@@ -161,7 +161,7 @@
 			"locale": "en-GB",
 			"inlineCitationMode": "numeric",
 			"headingPlaceholder": "References",
-			"sentenceCase": { "scope": "parts", "subtitle": "lowercase" }
+			"sentenceCase": { "scope": "articles", "subtitle": "lowercase" }
 		},
 		"oscola": {
 			"label": "OSCOLA",

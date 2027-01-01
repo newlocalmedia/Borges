@@ -5,16 +5,16 @@ book-edited	Okafor C, Lindqvist A, eds. Essays on Classification. Delta Academic
 chapter	Dubois C. Indexing the infinite. In: Okafor C, Lindqvist A, eds. Essays on Classification. Delta Academic; 2018:45-67.
 article-one-author	Green S. Metadata drift in institutional repositories. J Libr Syst. 2020;27(2):97-111. doi:10.1234/jls.2020.0027
 article-three-authors	Hughes R, Iqbal O, Jensen L. Citation styles as data. Scholarly Communication Review. 2022;12(4):301-322. doi:10.5555/scr.12.4.301
-article-eight-authors	Kim J-W, Lopez A, Moreau P, et al. A shared corpus of reference metadata. Data in Brief. 2023;41:107-118.
+article-eight-authors	Kim JW, Lopez A, Moreau P, et al. A shared corpus of reference metadata. Data in Brief. 2023;41:107-118.
 article-twenty-two-authors	Abbott A, Baker B, Clark C, et al. Large collaborations and author lists. Physical Review Letters. 2023;130(5):051801. doi:10.1103/example.130.051801
 article-magazine	Tanaka E. The return of the card catalogue. The Atlantic Review. March 15, 2021. https://example.com/magazine/card-catalogue
 article-newspaper	Usman B. City library opens new wing. The Daily Courier. November 2, 2022.
-webpage-organization	Open Research Alliance. Guide to Persistent Identifiers. Open Research Alliance. Published January 10, 2024. Accessed June 3, 2025. https://example.org/guides/pids
-webpage-no-date	About the Collection. Museum of Printed Books. Accessed February 14, 2025. https://example.org/about
+webpage-organization	Open Research Alliance. Guide to persistent identifiers. Open Research Alliance. Published January 10, 2024. Accessed June 3, 2025. https://example.org/guides/pids
+webpage-no-date	About the collection. Museum of Printed Books. Accessed February 14, 2025. https://example.org/about
 thesis	Varga D. Authority Control in Multilingual Catalogues. PhD diss. University of Toronto; 2017.
 report	National Library Council. State of Open Metadata. National Library Council; 2020. Report NLC-2020-4.
 paper-conference	Weber J, Xu L. Fast deduplication of bibliographic records. In: Proceedings of the Conference on Digital Libraries. ACM; 2019:210-219. doi:10.1145/0000000.0000001
-preprint	Young G, Zhao W. Learning Citation Formats from Examples. arXiv. Preprint posted online 2024. doi:10.48550/arXiv.2401.01234
+preprint	Young G, Zhao W. Learning citation formats from examples. arXiv. Preprint posted online 2024. doi:10.48550/arXiv.2401.01234
 book-no-author-no-date	A Handbook of Bookbinding. Guild Press; n.d.
 legal-case	Smith v Jones, UKSC 12 (2019).
 legislation	Copyright, Designs and Patents Act (1988).

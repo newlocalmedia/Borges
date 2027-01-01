@@ -9,12 +9,12 @@ article-eight-authors	Kim, J.-W. et al. A shared corpus of reference metadata. D
 article-twenty-two-authors	Abbott, A. et al. Large collaborations and author lists. Physical Review Letters 130, 051801 (2023).
 article-magazine	Tanaka, E. The return of the card catalogue. The Atlantic Review https://example.com/magazine/card-catalogue (2021).
 article-newspaper	Usman, B. City library opens new wing. The Daily Courier (2 November 2022).
-webpage-organization	Open Research Alliance. Guide to Persistent Identifiers. Open Research Alliance https://example.org/guides/pids (2024).
-webpage-no-date	About the Collection. Museum of Printed Books https://example.org/about (accessed 14 February 2025).
+webpage-organization	Open Research Alliance. Guide to persistent identifiers. Open Research Alliance https://example.org/guides/pids (2024).
+webpage-no-date	About the collection. Museum of Printed Books https://example.org/about (accessed 14 February 2025).
 thesis	Varga, D. Authority Control in Multilingual Catalogues. PhD diss., University of Toronto (2017).
 report	National Library Council. State of Open Metadata. Report NLC-2020-4 (National Library Council, Washington, DC, 2020).
 paper-conference	Weber, J. & Xu, L. Fast deduplication of bibliographic records. in Proceedings of the Conference on Digital Libraries 210–219 (ACM, New York, 2019).
-preprint	Young, G. & Zhao, W. Learning Citation Formats from Examples. Preprint at https://doi.org/10.48550/arXiv.2401.01234 (2024).
+preprint	Young, G. & Zhao, W. Learning citation formats from examples. Preprint at https://doi.org/10.48550/arXiv.2401.01234 (2024).
 book-no-author-no-date	A Handbook of Bookbinding (Guild Press, Boston, n.d.).
 legal-case	Smith v Jones, UKSC 12 (2019).
 legislation	Copyright, Designs and Patents Act (1988).

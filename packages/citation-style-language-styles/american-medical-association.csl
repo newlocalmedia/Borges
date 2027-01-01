@@ -7,7 +7,7 @@
   The block numbers entries itself, so no citation number is rendered.
 
   AMA 11 drops the place of publication, prints initials without periods
-  ("Green S"), lists up to six authors and cuts seven or more to three and
+  ("Green S", "Kim JW": no hyphen between initials), lists up to six authors and cuts seven or more to three and
   "et al.", gives inclusive page numbers in full with a hyphen ("301-322"),
   abbreviates journal names as the NLM does, without periods, and writes a
   DOI as "doi:10.xxxx" with no final period. Online sources give their
@@ -178,7 +178,15 @@
       <text macro="year"/>
       <text variable="volume" prefix=";"/>
       <text variable="issue" prefix="(" suffix=")"/>
-      <text variable="page" prefix=":"/>
+      <choose>
+        <if variable="page">
+          <text variable="page" prefix=":"/>
+        </if>
+        <else>
+          <!-- An e-locator (CrossRef's article number) in place of pages. -->
+          <text variable="number" prefix=":"/>
+        </else>
+      </choose>
     </group>
   </macro>
 

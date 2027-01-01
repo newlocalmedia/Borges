@@ -29,7 +29,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Bring your .bib from LaTeX.** Writing your paper in Overleaf or LaTeX? Paste the BibTeX or BibLaTeX entries you cite, up to 50 at a time, and your post gets the same references as your manuscript. Borges keeps the capitals you protected with braces, such as `{DNA}`, and reads the files JabRef, BibDesk, and Better BibTeX write. When you're done, download the bibliography as BibTeX to take it back.
 
-**Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
+**Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, AMA, Nature, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
 
 **Cite as you write.** Choose Cite in any paragraph to add a short citation, such as "(Illich 1973, 12)" or a Chicago short note, that links to its entry in the bibliography. It works in running text and in margin notes, and readers need no JavaScript to follow it. In Chicago notes-bibliography and OSCOLA, Cite can put the citation in a footnote instead, written out in full the first time and in short after that.
 
@@ -76,7 +76,7 @@ If Borges saves you time and brings a little order to your citations, you can [s
 
 = Which citation styles does Borges support? =
 
-Nine: Chicago Notes-Bibliography, Chicago Author-Date, APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT (NBR 6023:2025). Each follows its manual's current edition, including its sorting, numbering, and repeated-author rules. Every style is a [Citation Style Language](https://citationstyles.org/) file written for Borges.
+Eleven: Chicago Notes-Bibliography, Chicago Author-Date, APA 7, MLA 9, Harvard, Vancouver, AMA 11 (the AMA Manual of Style), Nature, IEEE, OSCOLA, and ABNT (NBR 6023:2025). Each follows its manual's current edition, including its sorting, numbering, and repeated-author rules. Every style is a [Citation Style Language](https://citationstyles.org/) file written for Borges.
 
 = What can I paste in? =
 

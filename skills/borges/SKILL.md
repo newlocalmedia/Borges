@@ -33,7 +33,7 @@ Read-only abilities run with `GET /wp-json/wp-abilities/v1/abilities/<name>/run`
 | `borges/add-citations` | `items` (1–50 CSL-JSON records) | Adds and formats them; skips and reports duplicates. |
 | `borges/update-citation` | `citation_id`, `fields` | Sets CSL-JSON fields (`null` removes one); `id` and `type` cannot change. |
 | `borges/delete-citation` | `citation_id` | Removes one entry and returns it. |
-| `borges/reorder-citations` | `ids` (every citation ID, in order) | Numeric styles (IEEE, Vancouver) only; other styles sort themselves. |
+| `borges/reorder-citations` | `ids` (every citation ID, in order) | Numeric styles (IEEE, Vancouver, AMA 11, Nature) only; other styles sort themselves. |
 | `borges/update-bibliography-settings` | `settings` | Heading and output switches; not the style. |
 | `borges/reformat-bibliography` | `style` | Switches the style and reformats every entry. |
 | `borges/bulk-reformat` | `style`, `posts` (up to 25 `{"id": 42}` objects) | Restyles every bibliography in those posts. Needs `edit_others_posts`. |
@@ -68,7 +68,7 @@ No ability or route writes in-text citations yet: they live in the post's own pa
 
 - `{id}` is the citation's ID from `borges/get-bibliographies`. Add the entry to the bibliography first; a link to an ID that isn't there is broken.
 - `data-locator` holds the locator exactly as it prints, such as `12` (MLA, Chicago, OSCOLA) or `p. 12` (APA, IEEE); leave the attribute out when there is none. Borges keeps it as written in every style, so after a switch between styles that do and don't use "p.", edit `data-locator` and the link text to match (OSCOLA alone drops a leading "p." itself).
-- The link text is the style's short form, for example `(Illich 1973, 12)` in Chicago author-date, `(LeCun and Bengio 2015, p. 437)` in APA, `(Illich 12)` in MLA, `[3]` or `[1, p. 5]` in IEEE and Vancouver (the entry's position in the bibliography), `Illich, <em>Tools for Conviviality</em>, 12` (a book title in `<em>`, an article title in quotation marks) in Chicago notes-bibliography, and `Hart 135` in OSCOLA.
+- The link text is the style's short form, for example `(Illich 1973, 12)` in Chicago author-date, `(LeCun and Bengio 2015, p. 437)` in APA, `(Illich 12)` in MLA, `[3]` or `[1, p. 5]` in the numeric styles (IEEE, Vancouver, AMA 11, Nature) (the entry's position in the bibliography), `Illich, <em>Tools for Conviviality</em>, 12` (a book title in `<em>`, an article title in quotation marks) in Chicago notes-bibliography, and `Hart 135` in OSCOLA.
 - **Update citations** rewrites only links whose text matches one of these short forms; anything else counts as the writer's own wording and is left alone. If you can't produce the exact form, write the numeric form (`[3]`, the entry's position) and tell the user to run Update citations, which turns it into the right form for the style.
 - Change only text you were asked to change. Never edit inside an existing citation link except its text and `data-locator`.
 
@@ -78,7 +78,7 @@ After any restyle, reorder, or deletion, tell the user to open the post and choo
 
 ## Choosing a style
 
-The style keys are `chicago-notes-bibliography`, `chicago-author-date`, `apa-7`, `mla-9`, `harvard`, `ieee`, `vancouver`, `oscola`, and `abnt`. If the user hasn't named one, pick by field and genre with `references/styles.md`, say which you chose and why, and preview it before reformatting.
+The style keys are `chicago-notes-bibliography`, `chicago-author-date`, `apa-7`, `mla-9`, `harvard`, `ieee`, `vancouver`, `ama-11`, `nature`, `oscola`, and `abnt`. If the user hasn't named one, pick by field and genre with `references/styles.md`, say which you chose and why, and preview it before reformatting.
 
 ## REST routes
 

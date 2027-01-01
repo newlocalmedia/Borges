@@ -314,6 +314,25 @@ describe( 'Vancouver style hint', () => {
 	} );
 } );
 
+describe( 'AMA 11 style hint', () => {
+	it( 'reads an AMA journal article with the Vancouver reader', () => {
+		const article =
+			'Ioannidis JPA. Why most published research findings are false. PLoS Med. 2005;2(8):e124. doi:10.1371/journal.pmed.0020124';
+		const parsed = parseFreeTextCitation( article, { styleKey: 'ama-11' } );
+
+		expect( parsed?.csl ).toMatchObject( {
+			type: 'article-journal',
+			title: 'Why most published research findings are false',
+			volume: '2',
+			issue: '8',
+			DOI: '10.1371/journal.pmed.0020124',
+		} );
+		expect( parsed ).toEqual(
+			parseFreeTextCitation( article, { styleKey: 'vancouver' } )
+		);
+	} );
+} );
+
 describe( 'Vancouver edge cases from review', () => {
 	it( 'keeps the PMID of a PubMed export trailer', () => {
 		expect(

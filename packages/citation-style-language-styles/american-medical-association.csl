@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AMA (reference list entries), following the AMA Manual of Style, 11th ed.
+  (2020), chapter 3. Project-authored for Borges Bibliography Builder from
+  those rules; GPL-2.0-or-later. Not derived from the CSL project's
+  american-medical-association.csl. Shared conventions: docs/csl-styles.md.
+  The block numbers entries itself, so no citation number is rendered.
+
+  AMA 11 drops the place of publication, prints initials without periods
+  ("Green S"), lists up to six authors and cuts seven or more to three and
+  "et al.", gives inclusive page numbers in full with a hyphen ("301-322"),
+  abbreviates journal names as the NLM does, without periods, and writes a
+  DOI as "doi:10.xxxx" with no final period. Online sources give their
+  dates in full ("Published January 10, 2024. Accessed June 3, 2025.") and
+  end with the URL. Article and chapter titles print in sentence case, by
+  the formatter (`sentenceCase` in includes/styles.json), book titles as
+  stored.
+-->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US" demote-non-dropping-particle="never" page-range-format="expanded" initialize-with-hyphen="true">
+  <info>
+    <title>Borges: AMA</title>
+    <id>https://github.com/newlocalmedia/Borges/styles/american-medical-association</id>
+    <author><name>Borges Bibliography Builder contributors</name></author>
+    <category citation-format="numeric"/>
+    <updated>2027-01-01T00:00:00+00:00</updated>
+    <rights license="https://www.gnu.org/licenses/gpl-2.0.html">GPL-2.0-or-later</rights>
+  </info>
+
+  <macro name="creators">
+    <choose>
+      <if variable="author">
+        <names variable="author">
+          <name delimiter=", " delimiter-precedes-et-al="always" name-as-sort-order="all" sort-separator=" " initialize-with=""/>
+        </names>
+      </if>
+      <else-if variable="editor">
+        <names variable="editor">
+          <name delimiter=", " delimiter-precedes-et-al="always" name-as-sort-order="all" sort-separator=" " initialize-with=""/>
+          <label form="short" prefix=", "/>
+        </names>
+      </else-if>
+    </choose>
+  </macro>
+
+  <macro name="container-editors">
+    <names variable="editor">
+      <name delimiter=", " delimiter-precedes-et-al="always" name-as-sort-order="all" sort-separator=" " initialize-with=""/>
+      <label form="short" prefix=", "/>
+    </names>
+  </macro>
+
+  <macro name="translators">
+    <names variable="translator">
+      <name delimiter=", " delimiter-precedes-et-al="always" name-as-sort-order="all" sort-separator=" " initialize-with=""/>
+      <label form="short" prefix=", "/>
+    </names>
+  </macro>
+
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <number variable="edition" form="ordinal"/>
+          <text term="edition" form="short"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
+
+  <macro name="year">
+    <choose>
+      <if variable="issued">
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+      </if>
+      <else>
+        <text term="no date" form="short"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- "March 15, 2021"; a date with only a year prints the year. -->
+  <macro name="full-date">
+    <date variable="issued">
+      <date-part name="month" suffix=" "/>
+      <date-part name="day" suffix=", "/>
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <macro name="published">
+    <choose>
+      <if variable="issued">
+        <group delimiter=" ">
+          <text value="Published"/>
+          <text macro="full-date"/>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
+  <macro name="accessed">
+    <choose>
+      <if variable="URL">
+        <group delimiter=" ">
+          <text term="accessed" text-case="capitalize-first"/>
+          <date variable="accessed">
+            <date-part name="month" suffix=" "/>
+            <date-part name="day" suffix=", "/>
+            <date-part name="year"/>
+          </date>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
+  <!-- "Publisher; 2019", or "Publisher; 2018:45-67" with a chapter's pages. -->
+  <macro name="publisher-year">
+    <group delimiter="; ">
+      <text variable="publisher"/>
+      <group delimiter=":">
+        <text macro="year"/>
+        <text variable="page"/>
+      </group>
+    </group>
+  </macro>
+
+  <macro name="doi">
+    <text variable="DOI" prefix="doi:"/>
+  </macro>
+
+  <!-- A URL is given only when there is no DOI (AMA 11 §3.15.1). -->
+  <macro name="online">
+    <choose>
+      <if variable="DOI">
+        <text macro="doi"/>
+      </if>
+      <else-if variable="URL">
+        <group delimiter=" ">
+          <text macro="accessed" suffix="."/>
+          <text variable="URL"/>
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+
+  <!-- AMA 11 has no review form; this follows its pattern for notes about a
+       work: "Review of Title, by Author A." after the review's title. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if type="review review-book" match="any">
+        <choose>
+          <if variable="reviewed-title">
+            <group delimiter=", ">
+              <group delimiter=" ">
+                <text value="Review of"/>
+                <text variable="reviewed-title"/>
+              </group>
+              <group delimiter=" ">
+                <text term="reviewed-author" form="verb"/>
+                <names variable="reviewed-author">
+                  <name delimiter=", " name-as-sort-order="all" sort-separator=" " initialize-with=""/>
+                </names>
+              </group>
+            </group>
+          </if>
+        </choose>
+      </if>
+    </choose>
+  </macro>
+
+  <macro name="journal-locator">
+    <group delimiter="">
+      <text macro="year"/>
+      <text variable="volume" prefix=";"/>
+      <text variable="issue" prefix="(" suffix=")"/>
+      <text variable="page" prefix=":"/>
+    </group>
+  </macro>
+
+  <bibliography hanging-indent="false" et-al-min="7" et-al-use-first="3">
+    <layout>
+      <group delimiter=" ">
+        <text macro="creators" suffix="."/>
+        <choose>
+          <if type="article-journal review review-book" match="any">
+            <text variable="title" suffix="."/>
+            <text macro="reviewed-work" suffix="."/>
+            <text variable="container-title" form="short" strip-periods="true" suffix="."/>
+            <choose>
+              <if variable="volume issue" match="any">
+                <text macro="journal-locator" suffix="."/>
+              </if>
+              <else>
+                <text macro="full-date" suffix="."/>
+              </else>
+            </choose>
+            <text macro="online"/>
+          </if>
+          <else-if type="article-magazine article-newspaper" match="any">
+            <text variable="title" suffix="."/>
+            <text variable="container-title" suffix="."/>
+            <text macro="full-date" suffix="."/>
+            <text macro="online"/>
+          </else-if>
+          <else-if type="webpage post post-weblog" match="any">
+            <text variable="title" suffix="."/>
+            <text variable="container-title" suffix="."/>
+            <text macro="published" suffix="."/>
+            <text macro="online"/>
+          </else-if>
+          <else-if type="chapter paper-conference entry entry-encyclopedia entry-dictionary" match="any">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text value="In:"/>
+              <text macro="container-editors" suffix="."/>
+              <text variable="container-title"/>
+            </group>
+            <text macro="edition" suffix="."/>
+            <text macro="publisher-year" suffix="."/>
+            <text macro="online"/>
+          </else-if>
+          <else-if type="software">
+            <text variable="title" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text term="version" text-case="capitalize-first"/>
+              <text variable="version"/>
+            </group>
+            <choose>
+              <if variable="issued">
+                <text macro="publisher-year" suffix="."/>
+              </if>
+              <else-if variable="URL" match="none">
+                <text macro="publisher-year" suffix="."/>
+              </else-if>
+            </choose>
+            <text macro="online"/>
+          </else-if>
+          <else-if type="thesis">
+            <text variable="title" suffix="."/>
+            <choose>
+              <if variable="genre">
+                <text variable="genre" suffix="."/>
+              </if>
+              <else>
+                <text value="Thesis."/>
+              </else>
+            </choose>
+            <text macro="publisher-year" suffix="."/>
+            <text macro="online"/>
+          </else-if>
+          <else-if type="report">
+            <text variable="title" suffix="."/>
+            <text macro="publisher-year" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text value="Report"/>
+              <text variable="number"/>
+            </group>
+            <text macro="online"/>
+          </else-if>
+          <else-if type="article">
+            <text variable="title" suffix="."/>
+            <text variable="publisher" suffix="."/>
+            <group delimiter=" " suffix=".">
+              <text value="Preprint posted online"/>
+              <text macro="full-date"/>
+            </group>
+            <text macro="online"/>
+          </else-if>
+          <else-if type="legal_case legislation regulation" match="any">
+            <group delimiter=" " suffix=".">
+              <group delimiter=", ">
+                <text variable="title"/>
+                <group delimiter=" ">
+                  <text variable="container-title"/>
+                  <text variable="number"/>
+                </group>
+              </group>
+              <text macro="year" prefix="(" suffix=")"/>
+            </group>
+          </else-if>
+          <else>
+            <text variable="title" suffix="."/>
+            <choose>
+              <if variable="author">
+                <text macro="container-editors" suffix="."/>
+              </if>
+            </choose>
+            <text macro="translators" suffix="."/>
+            <text macro="edition" suffix="."/>
+            <text macro="publisher-year" suffix="."/>
+            <text macro="online"/>
+          </else>
+        </choose>
+      </group>
+    </layout>
+  </bibliography>
+</style>

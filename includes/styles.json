@@ -133,6 +133,36 @@
 			"headingPlaceholder": "References",
 			"sentenceCase": { "scope": "works", "subtitle": "lowercase" }
 		},
+		"ama-11": {
+			"label": "AMA 11",
+			"enabled": true,
+			"backend": "csl",
+			"cslTemplate": "american-medical-association",
+			"demoteNonDroppingParticle": "never",
+			"listType": "ol",
+			"family": "numeric",
+			"yearSuffix": false,
+			"pageLabel": true,
+			"locale": "en-US",
+			"inlineCitationMode": "numeric",
+			"headingPlaceholder": "References",
+			"sentenceCase": { "scope": "parts", "subtitle": "lowercase" }
+		},
+		"nature": {
+			"label": "Nature",
+			"enabled": true,
+			"backend": "csl",
+			"cslTemplate": "nature",
+			"demoteNonDroppingParticle": "never",
+			"listType": "ol",
+			"family": "numeric",
+			"yearSuffix": false,
+			"pageLabel": true,
+			"locale": "en-GB",
+			"inlineCitationMode": "numeric",
+			"headingPlaceholder": "References",
+			"sentenceCase": { "scope": "parts", "subtitle": "lowercase" }
+		},
 		"oscola": {
 			"label": "OSCOLA",
 			"enabled": true,

@@ -1,0 +1,27 @@
+book-one-author	Alvarez MI. The Architecture of Small Libraries. 3rd ed. Northfield University Press; 2019.
+book-two-authors	Becker TJ, Nakamura Y. Reading Machines: Catalogues, Indexes, and the Order of Knowledge. Harbor House; 2021.
+book-translated	Ferreira JP. The Garden of Forking Paths. Wright H, trans. Meridian Books; 2015.
+book-edited	Okafor C, Lindqvist A, eds. Essays on Classification. Delta Academic; 2018.
+chapter	Dubois C. Indexing the infinite. In: Okafor C, Lindqvist A, eds. Essays on Classification. Delta Academic; 2018:45-67.
+article-one-author	Green S. Metadata drift in institutional repositories. J Libr Syst. 2020;27(2):97-111. doi:10.1234/jls.2020.0027
+article-three-authors	Hughes R, Iqbal O, Jensen L. Citation styles as data. Scholarly Communication Review. 2022;12(4):301-322. doi:10.5555/scr.12.4.301
+article-eight-authors	Kim J-W, Lopez A, Moreau P, et al. A shared corpus of reference metadata. Data in Brief. 2023;41:107-118.
+article-twenty-two-authors	Abbott A, Baker B, Clark C, et al. Large collaborations and author lists. Physical Review Letters. 2023;130(5):051801. doi:10.1103/example.130.051801
+article-magazine	Tanaka E. The return of the card catalogue. The Atlantic Review. March 15, 2021. https://example.com/magazine/card-catalogue
+article-newspaper	Usman B. City library opens new wing. The Daily Courier. November 2, 2022.
+webpage-organization	Open Research Alliance. Guide to Persistent Identifiers. Open Research Alliance. Published January 10, 2024. Accessed June 3, 2025. https://example.org/guides/pids
+webpage-no-date	About the Collection. Museum of Printed Books. Accessed February 14, 2025. https://example.org/about
+thesis	Varga D. Authority Control in Multilingual Catalogues. PhD diss. University of Toronto; 2017.
+report	National Library Council. State of Open Metadata. National Library Council; 2020. Report NLC-2020-4.
+paper-conference	Weber J, Xu L. Fast deduplication of bibliographic records. In: Proceedings of the Conference on Digital Libraries. ACM; 2019:210-219. doi:10.1145/0000000.0000001
+preprint	Young G, Zhao W. Learning Citation Formats from Examples. arXiv. Preprint posted online 2024. doi:10.48550/arXiv.2401.01234
+book-no-author-no-date	A Handbook of Bookbinding. Guild Press; n.d.
+legal-case	Smith v Jones, UKSC 12 (2019).
+legislation	Copyright, Designs and Patents Act (1988).
+regulation	Air Navigation Order 2016, SI 2016/765 (2016).
+software-undated-online	WordPress.org. Migrate to WordPress.com. Version 1.0. Accessed November 24, 2026. https://wordpress.org/plugins/wpcom-migration/
+software-dated	MacFarlane J. Pandoc. Version 3.1.11. Pandoc; 2024. Accessed November 24, 2026. https://github.com/jgm/pandoc
+software-undated-offline	Corporation for Digital Scholarship. Zotero. Corporation for Digital Scholarship; n.d.
+review-book-newspaper	Jacobs A. The muchness of madonna. Review of Madonna: A Rebel Life, by Gabriel M. New York Times. October 8, 2023.
+review-book-journal	Okafor N. Reading the borderlands. Review of Borders and Belonging: A History, by Martín E. Journal of Modern History. 2023;95(2):410-412.
+review-no-reviewed-author	Brody R. A bomb in the desert. Review of Oppenheimer. The New Yorker. July 21, 2023.

@@ -506,9 +506,11 @@ Chicago author-date 1%.
        rule for English ones; NBR 6023's own text is still to be checked.
        Follow-up if users ask: a way to protect one word rather than the
        whole title.
-    3. **Nature and AMA**, the most-used styles Borges does not ship. Written
+    3. **Nature and AMA**, the most-used styles Borges did not ship. Written
        from their manuals, as the other styles were; AMA is close to
-       Vancouver.
+       Vancouver. **Built 2027-01-01** as `nature` and `ama-11`
+       (`docs/csl-styles.md`); Nature's bold volume is not applied, since
+       the block saves plain text.
     4. **Smaller manual gaps found on 2026-10-29** by reading the goldens
        against the manuals: Chicago and MLA print page ranges in full
        ("301–322", where CMOS 9.64 and MLA 9 abbreviate to "301–22"; needs a

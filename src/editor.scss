@@ -424,7 +424,7 @@
 
 .bibliography-builder-citation-picker__results {
 	// Shorter in a short window, so the page field below stays in view.
-	max-height: min(16rem, 35vh);
+	max-height: min(16rem, 25vh);
 	overflow-y: auto;
 
 	ul {

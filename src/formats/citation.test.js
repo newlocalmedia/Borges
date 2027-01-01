@@ -14,6 +14,7 @@ import {
 	getCitationFormat,
 	getCitationRange,
 	registerCitationFormat,
+	keepLocatorInView,
 	removeCitation,
 	scrollEntryIntoList,
 } from './citation';
@@ -686,5 +687,58 @@ describe( 'scrollEntryIntoList', () => {
 		scrollEntryIntoList( list, at( 20, 40 ) );
 
 		expect( list.scrollTop ).toBe( 140 );
+	} );
+} );
+
+describe( 'keepLocatorInView', () => {
+	const makeForm = () => {
+		const box = document.createElement( 'div' );
+		box.innerHTML =
+			'<form><div class="bibliography-builder-citation-picker__locator"><input></div></form>';
+		document.body.appendChild( box );
+		const form = box.querySelector( 'form' );
+		const input = form.querySelector( 'input' );
+		input.scrollIntoView = jest.fn();
+
+		return { box, form, input };
+	};
+
+	afterEach( () => {
+		document.body.innerHTML = '';
+		delete window.ResizeObserver;
+	} );
+
+	it( 'scrolls the page field into view at once', () => {
+		const { form, input } = makeForm();
+
+		expect( keepLocatorInView( form ) ).toBeUndefined();
+		expect( input.scrollIntoView ).toHaveBeenCalledWith( {
+			block: 'nearest',
+		} );
+	} );
+
+	it( 'does it again as the popover resizes, until the writer acts', () => {
+		let onResize;
+		const disconnect = jest.fn();
+		window.ResizeObserver = jest.fn( ( callback ) => {
+			onResize = callback;
+
+			return { observe: jest.fn(), disconnect };
+		} );
+		const { box, form, input } = makeForm();
+
+		const stop = keepLocatorInView( form );
+		onResize();
+
+		expect( input.scrollIntoView ).toHaveBeenCalledTimes( 2 );
+
+		fireEvent.pointerDown( box );
+
+		expect( disconnect ).toHaveBeenCalled();
+		expect( typeof stop ).toBe( 'function' );
+	} );
+
+	it( 'does nothing without a page field', () => {
+		expect( keepLocatorInView( null ) ).toBeUndefined();
 	} );
 } );

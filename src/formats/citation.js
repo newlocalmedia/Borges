@@ -401,6 +401,54 @@ export function scrollEntryIntoList( list, entry ) {
 		Math.max( 0, ( listRect.height - entryRect.height ) / 2 );
 }
 
+/**
+ * Keeps the picker's page field in view while the popover settles.
+ *
+ * The popover gets its height, and becomes a scrolling box, only once it is
+ * positioned, after the picker mounts, so the field is scrolled to whenever
+ * the popover changes size in its first second, until the writer scrolls,
+ * clicks, or types.
+ *
+ * @param {HTMLElement|null} form The picker's form.
+ * @return {(() => void)|undefined} Stops watching.
+ */
+export function keepLocatorInView( form ) {
+	const field = form?.querySelector(
+		'.bibliography-builder-citation-picker__locator input'
+	);
+	const box = form?.parentElement;
+
+	if ( ! field || ! box || typeof field.scrollIntoView !== 'function' ) {
+		return undefined;
+	}
+
+	const reveal = () => field.scrollIntoView( { block: 'nearest' } );
+	const view = form.ownerDocument.defaultView;
+
+	reveal();
+
+	if ( typeof view?.ResizeObserver !== 'function' ) {
+		return undefined;
+	}
+
+	const observer = new view.ResizeObserver( reveal );
+	const stop = () => {
+		observer.disconnect();
+		view.clearTimeout( timer );
+		box.removeEventListener( 'wheel', stop );
+		box.removeEventListener( 'pointerdown', stop );
+		box.removeEventListener( 'keydown', stop );
+	};
+	const timer = view.setTimeout( stop, 1000 );
+
+	observer.observe( box );
+	box.addEventListener( 'wheel', stop, { passive: true } );
+	box.addEventListener( 'pointerdown', stop );
+	box.addEventListener( 'keydown', stop );
+
+	return stop;
+}
+
 export function CitationPicker( {
 	bibliographies,
 	initialRef,
@@ -470,7 +518,9 @@ export function CitationPicker( {
 				scrollEntryIntoList( resultsRef.current, entry );
 			}
 
-			return;
+			// In a short window the popover scrolls too: bring the page
+			// field up beside the entry, the next thing an edit changes.
+			return keepLocatorInView( formRef.current );
 		}
 
 		formRef.current?.querySelector( 'input' )?.focus();
@@ -615,6 +665,7 @@ export function CitationPicker( {
 				<TextControl
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
+					className="bibliography-builder-citation-picker__locator"
 					label={ __(
 						'Page, chapter or section (optional)',
 						'borges-bibliography-builder'

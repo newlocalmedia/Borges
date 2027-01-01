@@ -471,9 +471,45 @@ function bibliography_builder_get_validation_report( $post_id, $ref, $kind = 'au
 	$entries       = array();
 	$error_count   = 0;
 	$warning_count = 0;
+	$post          = get_post( absint( $post_id ) );
+	$notes         = is_object( $post )
+		? bibliography_builder_note_citation_report( $post, (int) $bibliography['index'] )
+		: array(
+			'counts'    => bibliography_builder_note_empty_counts(),
+			'citations' => array(),
+		);
+	$stale_notes   = array();
+
+	foreach ( $notes['citations'] as $note_citation ) {
+		if ( 'stale' === $note_citation['status'] ) {
+			$stale_notes[ $note_citation['ref'] ][] = $note_citation['note'];
+		}
+	}
 
 	foreach ( $bibliography['citations'] as $index => $citation ) {
 		$issues = bibliography_builder_validate_citation( $citation );
+		$id     = bibliography_builder_get_citation_id( $citation );
+
+		// A generated note citation that no longer reads as its position
+		// and style call for (1.27.0). Reworded ones are the writer's.
+		$stale_in = is_string( $id ) && isset( $stale_notes[ $id ] ) ? array_unique( $stale_notes[ $id ] ) : array();
+
+		foreach ( $stale_in as $note_number ) {
+			$issues[] = bibliography_builder_validation_issue(
+				'warning',
+				'note_citation_out_of_date',
+				'footnotes',
+				sprintf(
+					/* translators: %d: footnote number. */
+					__(
+						'The citation in note %d is out of date. Run Update citations in the editor, or reformat.',
+						'borges-bibliography-builder'
+					),
+					$note_number
+				)
+			);
+		}
+
 		$errors = count(
 			array_filter(
 				$issues,
@@ -496,10 +532,14 @@ function bibliography_builder_get_validation_report( $post_id, $ref, $kind = 'au
 	return array_merge(
 		bibliography_builder_review_response_base( $post_id, $bibliography ),
 		array(
-			'valid'        => 0 === $error_count,
-			'errorCount'   => $error_count,
-			'warningCount' => $warning_count,
-			'entries'      => $entries,
+			'valid'         => 0 === $error_count,
+			'errorCount'    => $error_count,
+			'warningCount'  => $warning_count,
+			'entries'       => $entries,
+			// Citations of this bibliography in the post's footnotes: counts
+			// as the editor's Update citations reports them, and `stale`
+			// for generated ones an update would change.
+			'noteCitations' => $notes['counts'],
 		)
 	);
 }

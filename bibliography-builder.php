@@ -776,6 +776,7 @@ require_once __DIR__ . '/includes/plugin-row-links.php';
 require_once __DIR__ . '/includes/email-output.php';
 require_once __DIR__ . '/includes/jetpack-search.php';
 require_once __DIR__ . '/includes/block-locator.php';
+require_once __DIR__ . '/includes/note-citations.php';
 require_once __DIR__ . '/includes/write-routes.php';
 require_once __DIR__ . '/includes/rate-limit.php';
 require_once __DIR__ . '/includes/bulk-routes.php';

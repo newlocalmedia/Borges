@@ -691,6 +691,7 @@ function CitationEdit( {
 					value,
 					range ? range.start : value.start
 				),
+				ibid: entry.ibid === true,
 			} );
 			const segments = place.position
 				? getNoteCitationSegments( entry, cleanLocator, place.position )

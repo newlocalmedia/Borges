@@ -172,43 +172,74 @@ describe( 'Playground demo examples', () => {
 		( example ) => example.notesProse?.length
 	);
 
+	// The post as demo-content.php writes it: core numbers footnotes across
+	// the whole post, so a later example's notes start where the one before
+	// stopped, and OSCOLA's "(n X)" counts from the first note on the page.
+	const footnotes = [];
+	const blocks = [];
+
+	for ( const example of withNotes ) {
+		const notes = [ ...example.notes ];
+		const html = example.notesProse
+			.join( ' ' )
+			.replace( /\{\{fn\}\}/g, () => {
+				const id = `borges-demo-fn-${ footnotes.length + 1 }`;
+
+				footnotes.push( { id, content: notes.shift() } );
+
+				return `<sup data-fn="${ id }" class="fn"><a href="#${ id }" id="${ id }-link">${ footnotes.length }</a></sup>`;
+			} );
+		const { bibliographyId, citationStyle, noteIbid } = example.attributes;
+
+		blocks.push(
+			{
+				clientId: `p-${ bibliographyId }`,
+				name: 'core/paragraph',
+				attributes: { content: html },
+				innerBlocks: [],
+			},
+			{
+				clientId: bibliographyId,
+				name: 'bibliography-builder/bibliography',
+				// `noteIbid` as the example sets it (1.27.0).
+				attributes: {
+					citationStyle,
+					noteIbid: noteIbid === true,
+					citations: example.citations.map( ( csl, index ) => ( {
+						id: `${ bibliographyId }-${ index + 1 }`,
+						csl,
+					} ) ),
+				},
+				innerBlocks: [],
+			}
+		);
+	}
+
 	it.each( withNotes.map( ( example ) => [ example.title, example ] ) )(
 		'%s cites its entries in footnotes in their current note form',
 		( title, example ) => {
 			const { bibliographyId, citationStyle } = example.attributes;
-			const footnotes = [];
-			// As demo-content.php writes them.
-			const html = example.notesProse
-				.join( ' ' )
-				.replace( /\{\{fn\}\}/g, () => {
-					const id = `borges-demo-fn-${ footnotes.length + 1 }`;
-
-					footnotes.push( {
-						id,
-						content: example.notes[ footnotes.length ],
-					} );
-
-					return `<sup data-fn="${ id }" class="fn"><a href="#${ id }" id="${ id }-link">${ footnotes.length }</a></sup>`;
-				} );
-			const citations = example.citations.map( ( csl, index ) => ( {
-				id: `${ bibliographyId }-${ index + 1 }`,
-				csl,
-			} ) );
+			const prefix = `${ bibliographyId }-`;
 			const byId = new Map(
-				citations.map( ( citation ) => [ citation.id, citation.csl ] )
+				example.citations.map( ( csl, index ) => [
+					`${ prefix }${ index + 1 }`,
+					csl,
+				] )
 			);
 
-			expect( footnotes ).toHaveLength( example.notes.length );
+			expect(
+				example.notesProse.join( ' ' ).match( /\{\{fn\}\}/g )
+			).toHaveLength( example.notes.length );
 
-			// The full notes are the formatter's (CslNoteGoldenTest checks
-			// them in PHP); take them from the demo so the later notes, the
-			// part worked out in the editor, are what this checks.
+			// The full notes are the formatter's (PlaygroundDemoNotesTest
+			// checks them in PHP); take them from the demo so the later
+			// notes, the part worked out in the editor, are what this checks.
 			const positions = getNotePositions(
 				getNotesForPositions(
 					footnotes.map( ( note ) => note.id ),
 					footnotes
 				)
-			);
+			).filter( ( item ) => item.ref.startsWith( prefix ) );
 
 			for ( const position of positions.filter(
 				( item ) => item.position === 'first'
@@ -230,22 +261,9 @@ describe( 'Playground demo examples', () => {
 			}
 
 			const plan = planNoteCitationUpdates( {
-				blocks: [
-					{
-						clientId: 'p',
-						name: 'core/paragraph',
-						attributes: { content: html },
-						innerBlocks: [],
-					},
-					{
-						clientId: 'bib',
-						name: 'bibliography-builder/bibliography',
-						attributes: { citationStyle, citations },
-						innerBlocks: [],
-					},
-				],
+				blocks,
 				footnotes,
-				clientId: 'bib',
+				clientId: bibliographyId,
 			} );
 
 			expect( plan.counts.total ).toBe( positions.length );

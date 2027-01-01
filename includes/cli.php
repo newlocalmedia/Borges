@@ -160,6 +160,8 @@ function bibliography_builder_cli_list_rows( $post ) {
 				'outputCslJson'      => $bibliography['outputCslJson'],
 				'showAnnotations'    => $bibliography['showAnnotations'],
 				'repeatedAuthorMark' => $bibliography['repeatedAuthorMark'],
+				'noteIbid'           => $bibliography['noteIbid'],
+				'noteCitationCount'  => $bibliography['noteCitationCount'],
 			);
 		},
 		bibliography_builder_get_bibliographies_for_post( $post )

@@ -264,9 +264,17 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 		);
 	}
 
+	$notes = bibliography_builder_write_note_changes( $post->ID, $updated, array_column( $bibliographies, 'index' ) );
+
+	foreach ( $bibliographies as $position => $bibliography ) {
+		if ( isset( $notes['notes'][ $bibliography['index'] ] ) ) {
+			$bibliographies[ $position ]['changes']['noteCitations'] = $notes['notes'][ $bibliography['index'] ];
+		}
+	}
+
 	$result['bibliographies'] = $bibliographies;
 
-	if ( $updated === $content ) {
+	if ( $updated === $content && null === $notes['meta'] ) {
 		return $result + array(
 			'status' => 'unchanged',
 			'etag'   => $current,
@@ -306,10 +314,7 @@ function bibliography_builder_bulk_write_post( $post_id, $mutate, $dry_run, $eta
 	}
 
 	$saved = wp_update_post(
-		array(
-			'ID'           => $post->ID,
-			'post_content' => wp_slash( $updated ),
-		),
+		bibliography_builder_write_post_fields( $post->ID, $updated, $notes['meta'] ),
 		true
 	);
 

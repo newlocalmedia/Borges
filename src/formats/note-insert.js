@@ -213,19 +213,21 @@ export function countCitationsBefore( value, end ) {
  *
  * @since 1.24.0
  *
- * @param {Object} args                   Arguments.
- * @param {Array}  args.blocks            Block tree.
- * @param {Array}  args.footnotes         Footnotes from the meta.
- * @param {string} args.ref               The entry cited.
- * @param {string} args.locator           Pinpoint.
- * @param {string} [args.noteId]          The note cited in, or '' for a new
- *                                        note.
- * @param {string} [args.newNoteId]       ID for the new note.
- * @param {string} [args.clientId]        For a new note: the block edited.
- * @param {number} [args.markersBefore]   For a new note: markers before the
- *                                        caret in that block.
- * @param {number} [args.citationsBefore] In a note: citations before the
- *                                        caret.
+ * @param {Object}  args                   Arguments.
+ * @param {Array}   args.blocks            Block tree.
+ * @param {Array}   args.footnotes         Footnotes from the meta.
+ * @param {string}  args.ref               The entry cited.
+ * @param {string}  args.locator           Pinpoint.
+ * @param {string}  [args.noteId]          The note cited in, or '' for a new
+ *                                         note.
+ * @param {string}  [args.newNoteId]       ID for the new note.
+ * @param {string}  [args.clientId]        For a new note: the block edited.
+ * @param {number}  [args.markersBefore]   For a new note: markers before the
+ *                                         caret in that block.
+ * @param {number}  [args.citationsBefore] In a note: citations before the
+ *                                         caret.
+ * @param {boolean} [args.ibid]            Whether the entry's bibliography
+ *                                         uses "Ibid." (entry.ibid; 1.27.0).
  * @return {NoteCitationPlace} Place.
  */
 export function placeNoteCitation( {
@@ -238,6 +240,7 @@ export function placeNoteCitation( {
 	clientId = '',
 	markersBefore = 0,
 	citationsBefore = 0,
+	ibid = false,
 } ) {
 	const order = getFootnoteOrder( blocks );
 	const notes = getNotesForPositions( order, footnotes );
@@ -249,7 +252,7 @@ export function placeNoteCitation( {
 		const citations = [ ...notes[ noteIndex ].citations ];
 
 		citations.splice( citationsBefore, 0, citation );
-		notes[ noteIndex ] = { id, citations };
+		notes[ noteIndex ] = { ...notes[ noteIndex ], id, citations };
 	} else {
 		// A new note, or one whose marker is gone: count it where the caret is.
 		id = noteId || newNoteId;
@@ -260,7 +263,7 @@ export function placeNoteCitation( {
 	}
 
 	const index = noteId && order.includes( noteId ) ? citationsBefore : 0;
-	const position = getNotePositions( notes ).find(
+	const position = getNotePositions( notes, { ibid } ).find(
 		( candidate ) => candidate.noteId === id && candidate.index === index
 	);
 
@@ -416,6 +419,7 @@ export async function citeInNewFootnote( {
 		newNoteId: id,
 		clientId,
 		markersBefore: countMarkersBefore( value, value.end ),
+		ibid: entry.ibid === true,
 	} );
 	const { segments, fullNoteFailed } = await getPlacedSegments(
 		entry,
@@ -534,6 +538,7 @@ export async function getSegmentsInNote( {
 		locator,
 		noteId: context.noteId,
 		citationsBefore: countCitationsBefore( value, start ),
+		ibid: entry.ibid === true,
 	} );
 
 	return getPlacedSegments( entry, locator, place, fetch );

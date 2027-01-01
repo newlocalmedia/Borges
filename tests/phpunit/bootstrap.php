@@ -51,6 +51,7 @@ function bibliography_builder_test_reset_state() {
 	$GLOBALS['bibliography_builder_test_filters']             = array();
 	$GLOBALS['bibliography_builder_test_post_updates']        = array();
 	$GLOBALS['bibliography_builder_test_update_error']        = null;
+	$GLOBALS['bibliography_builder_test_post_meta']           = array();
 }
 
 /**
@@ -266,7 +267,27 @@ function wp_update_post( $postarr, $wp_error = false ) {
 	$GLOBALS['bibliography_builder_test_posts'][ $post_id ]->post_content = stripslashes( $postarr['post_content'] );
 	$GLOBALS['bibliography_builder_test_post_updates'][]                 = $postarr;
 
+	foreach ( $postarr['meta_input'] ?? array() as $key => $value ) {
+		update_post_meta( $post_id, $key, $value );
+	}
+
 	return $post_id;
+}
+
+/**
+ * Post meta for tests: `bibliography_builder_test_post_meta[ id ][ key ]`,
+ * then the ABT migration tests' own store.
+ */
+function get_post_meta( $post_id, $key = '', $single = false ) {
+	return $GLOBALS['bibliography_builder_test_post_meta'][ $post_id ][ $key ]
+		?? $GLOBALS['bibliography_builder_test_abt_meta'][ $post_id ][ $key ]
+		?? '';
+}
+
+function update_post_meta( $post_id, $key, $value ) {
+	$GLOBALS['bibliography_builder_test_post_meta'][ $post_id ][ $key ] = stripslashes( $value );
+
+	return true;
 }
 
 function ba11yc_register_block_check( $block_type, $args ) {

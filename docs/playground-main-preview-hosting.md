@@ -66,8 +66,10 @@ directly and the CORS proxy is out of the path.
 The stable demo (`playground/blueprint.json`) needs neither option: since
 January 2027 (#373) it installs the current release from WordPress.org with
 Playground's `wordpress.org/plugins` resource, which Playground downloads
-without its CORS proxy. The proxy had been stalling that demo in Chromium and
-Firefox since December 30, 2026. The WordPress.org copy is the same build as
+without its CORS proxy. From December 30, 2026 that demo's ZIP download through
+the proxy failed in every Chromium load (`net::ERR_FAILED`, then "Could not
+download" for blueprint step #2). That month's Firefox failures had another
+cause; see "GitHub rate limits on the blueprint file" below. The WordPress.org copy is the same build as
 the latest GitHub Release (`release.yml` dispatches `wp-deploy.yml`), so for a
 few minutes after a release the demo can still install the previous version.
 WordPress.org's own Preview button installs the plugin itself.
@@ -84,6 +86,27 @@ To check either host, run the **Demo Link Monitor** (`demo-links.yml`, which
 requests every blueprint's install URL) and, for a real browser load, the
 **Playground Live Probe** (`playground-live-probe.yml`) from the Actions tab. The live probe also runs daily and opens a `playground-monitor` issue when the demos look unhealthy, so a broken host shows up there first.
 
-The remaining demo failures come from Playground itself, not from either host.
-`docs/playground-self-hosting.md` covers serving our own copy of Playground
-instead, and what a first experiment found.
+The remaining demo failures come from Playground itself or from GitHub, not
+from either host. `docs/playground-self-hosting.md` covers serving our own
+copy of Playground instead, and what a first experiment found.
+
+### GitHub rate limits on the blueprint file
+
+Each demo link passes Playground a `blueprint-url` on `raw.githubusercontent.com`,
+and Playground fetches that JSON before it installs anything. On December 30 and
+31, 2026, Firefox loads in the daily live probe got `HTTP 429` (too many
+requests) for that JSON, about 10 seconds after asking, twice in a row, and then
+stopped with "Blueprint file could not be resolved". That failed every Firefox
+load of the Release demo on both days and one Main build load on December 30,
+while Chromium and WebKit in the same runs fetched the same file fine. Neither
+the CORS proxy nor the install source is involved, so #374 does not prevent it;
+the 429s simply stopped, and a manual probe on January 1, 2027 (run
+53227834904) passed 18 of 18 loads. The likely cause is GitHub rate-limiting the
+shared Actions runner's address, which would mostly affect the probe rather than
+readers' own browsers, but that is not proven.
+
+The `playground-monitor` issue only counts failed loads, so it does not show the
+429. Look for `✗ HTTP 429` beside the blueprint URL in the probe job's log (each
+fetch is logged) before blaming the proxy or Playground. If it keeps happening
+for readers too, the blueprints could be served from GitHub Pages like the Main
+build ZIP.
